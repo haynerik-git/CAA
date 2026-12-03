@@ -12,6 +12,20 @@ const app = Fastify({ logger: { level: config.production ? 'info' : 'debug' }, t
 
 await app.register(cookie);
 
+// Erreurs → réponses JSON lisibles, sans détails internes.
+// Déclaré AVANT les routes : chaque plugin garde le gestionnaire en place au moment où il est enregistré.
+app.setErrorHandler((err, req, reply) => {
+  if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+  if (err instanceof ZodError) {
+    return reply.status(400).send({ error: 'Requête invalide', details: err.issues.map((i) => i.message) });
+  }
+  // Erreurs de Fastify lui-même (JSON mal formé, corps trop gros…) : on garde leur code 4xx.
+  const status = (err as { statusCode?: number }).statusCode;
+  if (status && status >= 400 && status < 500) return reply.status(status).send({ error: 'Requête invalide' });
+  req.log.error(err);
+  return reply.status(500).send({ error: 'Erreur interne' });
+});
+
 // Images des pictos et des pages : dossiers existants du projet Symfony.
 await app.register(fastifyStatic, {
   root: config.imagesDirs,
@@ -30,16 +44,6 @@ await app.register(profileRoutes);
 app.get('/api/health', async () => {
   await pool.query('SELECT 1');
   return { ok: true };
-});
-
-// Erreurs → réponses JSON lisibles, sans détails internes.
-app.setErrorHandler((err, req, reply) => {
-  if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
-  if (err instanceof ZodError) {
-    return reply.status(400).send({ error: 'Requête invalide', details: err.issues.map((i) => i.message) });
-  }
-  req.log.error(err);
-  return reply.status(500).send({ error: 'Erreur interne' });
 });
 
 await app.listen({ port: config.port, host: '0.0.0.0' });

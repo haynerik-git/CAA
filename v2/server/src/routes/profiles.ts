@@ -1,6 +1,8 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import { createSession, destroySession, hashSecret, HttpError, requireRole, verifySecret } from '../auth.js';
+import {
+  clearFailures, createSession, destroySession, hashSecret, HttpError, recordFailure, requireRole, tooManyAttempts, verifySecret,
+} from '../auth.js';
 import { buildBoard } from '../board.js';
 import { execute, query } from '../db.js';
 
@@ -32,7 +34,7 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
     const id = profileId(req);
     const body = z.object({ settings: z.record(z.unknown()), pin: z.string().optional() }).parse(req.body);
     const { role } = await requireRole(req, id, 'device');
-    if (role === 'device' || role === 'viewer') await checkPin(id, body.pin);
+    if (role === 'device' || role === 'viewer') await checkPin(id, body.pin, `pin|${id}|${req.ip}`);
     await execute('UPDATE profile SET settings = ? WHERE id = ?', [JSON.stringify(body.settings), id]);
     return { ok: true };
   });
@@ -42,7 +44,7 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
     const id = profileId(req);
     await requireRole(req, id, 'device');
     const body = z.object({ pin: z.string().optional() }).parse(req.body ?? {});
-    const pinSet = await checkPin(id, body.pin);
+    const pinSet = await checkPin(id, body.pin, `pin|${id}|${req.ip}`);
     return { ok: true, pinSet };
   });
 
@@ -119,12 +121,21 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
   });
 }
 
-/** Vérifie le PIN s'il existe. Renvoie true si un PIN est défini. */
-async function checkPin(profileId: number, pin: string | undefined): Promise<boolean> {
+/**
+ * Vérifie le PIN s'il existe. Renvoie true si un PIN est défini.
+ * Un PIN de 4 chiffres se devine vite : mêmes limites que la connexion
+ * (10 essais par 15 minutes et par appareil).
+ */
+async function checkPin(profileId: number, pin: string | undefined, key: string): Promise<boolean> {
   const rows = await query<{ pin_hash: string | null }>('SELECT pin_hash FROM profile WHERE id = ?', [profileId]);
   const stored = rows[0]?.pin_hash;
   if (!stored) return false;
-  if (!pin || !(await verifySecret(stored, pin)).ok) throw new HttpError(403, 'Code PIN incorrect');
+  if (tooManyAttempts(key)) throw new HttpError(429, 'Trop d\'essais. Réessayez dans 15 minutes.');
+  if (!pin || !(await verifySecret(stored, pin)).ok) {
+    recordFailure(key);
+    throw new HttpError(403, 'Code PIN incorrect');
+  }
+  clearFailures(key);
   return true;
 }
 

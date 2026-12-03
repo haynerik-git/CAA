@@ -73,11 +73,29 @@ npm run dev                 # http://localhost:3000
 | GET / PUT / DELETE | `/api/profiles/:id/members[/:userId]` | `owner` : partage du profil |
 | GET | `/media/<fichier>` | images des dossiers Symfony existants |
 
-## Prototype
+## Interface
 
 `prototype/index.html` est l'interface actuelle (grille `nb_col × nb_row` et feuilles,
 défilement infini entre pages, voix synchronisée, signes, modèles d'écran / couleurs / pictos,
-contacteur…). Elle lit pour l'instant des fichiers générés à partir d'un dump :
+contacteur…). Servie par le serveur (`npm run dev`, puis http://localhost:3000), elle est
+branchée sur l'API :
+
+| Situation | Ce que voit l'appareil |
+|---|---|
+| Personne n'est connecté | écran de connexion (identifiant ou e-mail + mot de passe) |
+| Un adulte vient de se connecter | choix du profil : **Ouvrir sur cet appareil** ou **Relier cette tablette** (`editor`+) |
+| Tablette reliée | la grille du profil s'ouvre directement, sans mot de passe |
+
+- Pages, pictos et libellés viennent de `/api/profiles/:id/board`, les images de `/media/…`.
+- **Mode aidant** (bouton en bas à droite, maintenir appuyé) : sur une tablette reliée, il demande
+  le **code PIN** du profil (pavé numérique ; 10 essais par 15 minutes). La rubrique **Compte**
+  permet de définir le PIN, changer de profil, relier ou délier la tablette, se déconnecter.
+- **Réglages** enregistrés sur le serveur et partagés par les appareils du profil, sauf la voix
+  et la taille des pictos, propres à chaque appareil. L'historique « Mes phrases » est propre à
+  chaque profil.
+
+Sans serveur (fichier ouvert seul, ou `python3 -m http.server`), l'interface retombe sur les
+fichiers générés à partir d'un dump :
 
 ```bash
 cd v2/tools
@@ -93,8 +111,7 @@ Les fichiers générés (`data.json`, `images-*.json`) et les vidéos de signes 
 
 ## Prochaines étapes
 
-1. Brancher l'interface sur l'API (`/api/me`, `/api/profiles/:id/board`, `/media/…`) avec écran
-   de connexion et liaison de la tablette.
+1. ~~Brancher l'interface sur l'API avec écran de connexion et liaison de la tablette.~~ Fait.
 2. Passer l'interface en PWA React + TypeScript (Vite) : hors-ligne (service worker, cache des
    images et des sons), installable, puis emballage Android (APK) avec Capacitor.
 3. Voix d'enfant neuronale pré-générée par mot (Azure), cache hors-ligne.

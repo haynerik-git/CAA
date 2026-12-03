@@ -270,6 +270,33 @@ html[data-ecr=side] .cats{flex-direction:column;overflow-y:auto;overflow-x:hidde
 html[data-ecr=side] .cat{flex:none;width:100%;height:auto;min-height:64px}
 html[data-ecr=side] .area{min-width:0}
 @media(max-width:700px){html[data-ecr=side] .app{grid-template-columns:120px 1fr}html[data-ecr=side] .cat{flex-direction:column;font-size:13px;padding:6px;text-align:center}}
+/* ===== Connexion, choix du profil, code PIN ===== */
+.gate{position:fixed;inset:0;z-index:20;background:var(--area,#f5faff);display:none;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.gate.on{display:flex}
+#pinw{background:rgba(10,12,16,.55)}
+.gbox{width:min(480px,100%);margin:auto;background:#fff;color:#17181c;border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(40,110,170,.2);display:flex;flex-direction:column;gap:14px}
+.gbox h1{margin:0;font-size:28px;line-height:1.15}
+.gbox p{margin:0;color:#5b5f69;font-size:17px}
+.gbox form{display:flex;flex-direction:column;gap:14px}
+.gbox label{font-weight:700;display:flex;flex-direction:column;gap:6px}
+.gbox input{font:inherit;font-size:20px;height:58px;border-radius:14px;border:2px solid #b7d8ef;padding:0 14px;background:#fff;color:#17181c;-webkit-user-select:text;user-select:text}
+.gbox input:focus{outline:3px solid var(--say);outline-offset:1px}
+.gbox .pri,.gbox .sec2{min-height:60px;border-radius:16px;font-weight:700;font-size:19px;padding:8px 16px}
+.gbox .pri{border:0;background:linear-gradient(180deg,#4f7ff0 0%,var(--say) 55%,#173fae 100%);color:#fff}
+.gbox .sec2{border:2px solid #b7d8ef;background:#fff}
+.gbox button:disabled{opacity:.6}
+.gerr{color:#c62828;font-weight:700;min-height:1.4em}
+.gerr:empty{min-height:0}
+.prof{display:flex;flex-direction:column;gap:10px;padding:16px;border:2px solid #b7d8ef;border-radius:18px}
+.prof b{font-size:24px}.prof .r{font-size:15px;color:#5b5f69;margin-top:-8px}
+.pin{display:flex;justify-content:center;gap:14px;height:44px;align-items:center}
+.pin i{width:22px;height:22px;border-radius:50%;border:3px solid #17181c}.pin i.f{background:#17181c}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:72px;border-radius:16px;border:2px solid #b7d8ef;background:#fff;font-size:30px;font-weight:700;color:#17181c}
+.pad button.ok{background:var(--say);border-color:var(--say);color:#fff;font-size:22px}
+#acct .srow{flex-wrap:wrap}#acct .srow button{flex:1 1 40%}
+#acct .pinrow{display:flex;gap:10px;margin-top:8px}
+#acct .pinrow input{flex:1;font:inherit;font-size:18px;height:48px;border-radius:10px;border:2px solid var(--line);padding:0 10px;-webkit-user-select:text;user-select:text}
 </style>
 </head>
 <body>
@@ -345,8 +372,20 @@ html[data-ecr=side] .area{min-width:0}
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
     <div class="row"><label>Vitesse du défilement</label><div class="seg" id="ss"></div></div>
+    <div id="acct"></div>
     <button class="close" id="close">Fermer</button>
     <p class="credit">Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), Gouvernement d'Aragon – licence CC BY-NC-SA.</p>
+  </div>
+</div>
+
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gt"><div class="gbox" id="gbox"></div></div>
+<div class="gate" id="pinw" role="dialog" aria-modal="true" aria-labelledby="pt1">
+  <div class="gbox">
+    <h1 id="pt1">Mode aidant</h1><p>Entrez le code PIN.</p>
+    <div class="pin" id="pind" aria-live="polite"></div>
+    <div class="gerr" id="pine" role="alert"></div>
+    <div class="pad" id="pad"></div>
+    <button class="sec2" id="pinx">Annuler</button>
   </div>
 </div>
 
@@ -361,6 +400,8 @@ const S0={size:'M',hc:false,voice:'',pitch:1.5,rate:0.9,spk:true,home:false,db:3
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
+/* image : clé d'une image du prototype (base64) ou URL servie par le serveur (/media/…) */
+const src=k=>esc(IMG[k]||(k&&/^(\/|https?:|data:)/.test(k)?k:''));
 
 /* ---------- grammaire (français) ---------- */
 const P6=s=>s.split(',');
@@ -408,15 +449,15 @@ function speak(t){return new Promise(res=>{if(!syn||!t)return res();let done=fal
   u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*140/set.rate);syn.speak(u)}catch(e){fin()}})}
 
 /* ---------- rendu ---------- */
-const im=n=>n?`<img src="${IMG[n]||''}" data-k="${n}" alt="" draggable="false" loading="lazy">`:'';
+const im=n=>n?`<img src="${src(n)}" data-k="${n}" alt="" draggable="false" loading="lazy">`:'';
 const FOLD='<span class="fold"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>';
-function chipHTML(w){return `<span class="chip" style="--c:${C[w.c]||C.misc}">${w.img?`<img src="${IMG[w.img]||''}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}${esc(L(w))}</span>`}
+function chipHTML(w){return `<span class="chip" style="--c:${C[w.c]||C.misc}">${w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}${esc(L(w))}</span>`}
 function drawStrip(){const ch=$('chips');ch.innerHTML=toks.length?toks.map(chipHTML).join(''):'<span class="empty">Touche les images pour faire une phrase</span>';ch.scrollLeft=ch.scrollWidth;$('said').textContent=phrase()}
 const HOUSE='<span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" stroke="#17181c" stroke-width="2.2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span>';
 function drawCats(){if(set.ecr==='home'){const t=cur==='home'?'Toutes mes pages':cur==='hist'?'Mes phrases':esc(L(PAGES[cur]));
-    $('cats').innerHTML=`<button class="cat" data-cat="home" aria-pressed="${cur==='home'}">${HOUSE}Accueil</button>`+(stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'')+`<span class="here">${cur!=='home'&&cur!=='hist'&&PAGES[cur].img?`<img src="${IMG[PAGES[cur].img]||''}" alt="">`:''}${t}</span>`;return}
+    $('cats').innerHTML=`<button class="cat" data-cat="home" aria-pressed="${cur==='home'}">${HOUSE}Accueil</button>`+(stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'')+`<span class="here">${cur!=='home'&&cur!=='hist'&&PAGES[cur].img?`<img src="${src(PAGES[cur].img)}" alt="">`:''}${t}</span>`;return}
   const back=stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'';
-  $('cats').innerHTML=back+NAV.map(id=>{const p=PAGES[id];return `<button class="cat" data-cat="${id}" aria-pressed="${String(id)===String(cur)}">${p.img?`<img src="${IMG[p.img]||''}" data-k="${p.img}" alt="">`:''}${esc(L(p))}</button>`}).join('')+
+  $('cats').innerHTML=back+NAV.map(id=>{const p=PAGES[id];return `<button class="cat" data-cat="${id}" aria-pressed="${String(id)===String(cur)}">${p.img?`<img src="${src(p.img)}" data-k="${p.img}" alt="">`:''}${esc(L(p))}</button>`}).join('')+
   `<button class="cat" data-cat="hist" aria-pressed="${cur==='hist'}"><span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" stroke="#17181c" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Mes phrases</button>`;
   const on=$('cats').querySelector('[aria-pressed=true]');if(on){on.scrollIntoView({inline:'nearest',block:'nearest'});flash(on)}}
 let sIdx=0,nSheets=1;
@@ -429,8 +470,8 @@ const navIdx=()=>NAV.indexOf(cur);
 const infOn=()=>set.inf&&navIdx()>=0;
 const adj=d=>{const i=navIdx();return i<0?null:PAGES[NAV[(i+d+NAV.length)%NAV.length]]};
 let vLock=false;
-function vpeekHTML(t,d){return `<div class="vpeek ${d<0?'up':'down'}"><div class="pk">${t.img?`<img src="${IMG[t.img]||''}" data-k="${t.img}" alt="">`:''}<span><small>${d<0?'▲ Page précédente':'▼ Page suivante'}</small>${esc(L(t))}</span></div></div>`}
-function peekHTML(t,d){return `<div class="feuille peek"><div class="pk">${d<0?'<span class="pa">‹</span>':''}${t.img?`<img src="${IMG[t.img]||''}" data-k="${t.img}" alt="">`:''}<span><small>${d<0?'Page précédente':'Page suivante'}</small>${esc(L(t))}</span>${d>0?'<span class="pa">›</span>':''}</div></div>`}
+function vpeekHTML(t,d){return `<div class="vpeek ${d<0?'up':'down'}"><div class="pk">${t.img?`<img src="${src(t.img)}" data-k="${t.img}" alt="">`:''}<span><small>${d<0?'▲ Page précédente':'▼ Page suivante'}</small>${esc(L(t))}</span></div></div>`}
+function peekHTML(t,d){return `<div class="feuille peek"><div class="pk">${d<0?'<span class="pa">‹</span>':''}${t.img?`<img src="${src(t.img)}" data-k="${t.img}" alt="">`:''}<span><small>${d<0?'Page précédente':'Page suivante'}</small>${esc(L(t))}</span>${d>0?'<span class="pa">›</span>':''}</div></div>`}
 function drawGrid(keep){const g=$('grid'),area=$('area');if(!keep)sIdx=0;
   area.className='area';$('dots').innerHTML='';off=0;
   if(cur==='home'){g.className='grid home';g.style.removeProperty('--cols');
@@ -483,7 +524,8 @@ function flash(el,x,y){if(!el||el.id==='gear'||!el.matches('.tile,.cat,.btn,.pta
   const sp=document.createElement('span');sp.className='rip';sp.style.cssText=`width:${d}px;height:${d}px;left:${x-r.left-d/2}px;top:${y-r.top-d/2}px`;el.appendChild(sp);sp.addEventListener('animationend',()=>sp.remove());
   el.classList.add('press');clearTimeout(el._pt);el._pt=setTimeout(()=>el.classList.remove('press'),160)}
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!st)flash(b,e.clientX,e.clientY)});
-function addHist(s){hist=[s,...hist.filter(h=>h!==s)].slice(0,20);store.set('hist',hist)}
+const histKey=()=>PROF?'hist.'+PROF.id:'hist';
+function addHist(s){hist=[s,...hist.filter(h=>h!==s)].slice(0,20);store.set(histKey(),hist)}
 
 $('grid').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!guard())return;
   if(b.dataset.h){speak(hist[+b.dataset.h]);return}
@@ -503,11 +545,11 @@ addEventListener('resize',()=>{if(cur!=='hist'&&cur!=='home'&&cur!==null&&!st)dr
 
 /* ---------- mode aidant ---------- */
 let ht=null;const gear=$('gear');
-gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');openSet()},1500)});
+gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');aide()},1500)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{if(ht){clearTimeout(ht);ht=null;if(gear.classList.contains('hold')){$('tip').classList.add('on');setTimeout(()=>$('tip').classList.remove('on'),1800)}}gear.classList.remove('hold')}));
 gear.addEventListener('click',e=>e.preventDefault());
-function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignList();$('close').focus()}
-function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
+function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignList();drawAcct();$('close').focus()}
+function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);syncOut();apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
 $('close').onclick=closeSet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
 function seg(id,opts,key,cb){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
@@ -540,8 +582,8 @@ function step(){if(sl[si])sl[si].classList.remove('scan');si=(si+1)%sl.length;co
 function startScan(){stopScan();buildScan();step();st=setInterval(step,set.ss)}
 function stopScan(){clearInterval(st);st=null;document.querySelectorAll('.scan').forEach(x=>x.classList.remove('scan'))}
 function pick(){const el=sl[si];if(!el)return;flash(el);last=0;synthClick=true;el.click();synthClick=false;startScan()}
-document.addEventListener('pointerdown',e=>{if(!st||e.target.closest('#gear,#sheet,#signs'))return;e.preventDefault();e.stopPropagation();pick()},true);
-document.addEventListener('click',e=>{if(st&&!synthClick&&!e.target.closest('#gear,#sheet,#signs')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('pointerdown',e=>{if(!st||e.target.closest('#gear,#sheet,#signs,#gate,#pinw'))return;e.preventDefault();e.stopPropagation();pick()},true);
+document.addEventListener('click',e=>{if(st&&!synthClick&&!e.target.closest('#gear,#sheet,#signs,#gate,#pinw')){e.preventDefault();e.stopPropagation()}},true);
 document.addEventListener('keydown',e=>{if(st&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();pick()}});
 
 /* ---------- signes ---------- */
@@ -594,7 +636,7 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     else if(d){stage.classList.remove('vid');stage.classList.add('anim');$('anim').innerHTML=d.anim;$('anim').querySelectorAll('.prop,.prop-arm,.whirl').forEach(x=>x.style.animationDuration=(parseFloat(getComputedStyle(x).animationDuration)/set.sv)+'s');
       $('nosign').textContent='Personnage de démonstration';await Promise.all([voice,wait(2400/set.sv)]);stage.classList.remove('anim');$('anim').innerHTML=''}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
-      c.innerHTML=w.img?`<img src="${IMG[w.img]||''}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(900/set.sv)])}
+      c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(900/set.sv)])}
     await wait(250)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
 function closeSigns(){run++;try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan)startScan()}
@@ -604,7 +646,7 @@ let target=null,WORDS=[];
 async function drawSignList(){const have=new Set(await signKeys()||[]),q=norm($('sq').value||'');
   const list=WORDS.filter(w=>!q||norm(L(w)).includes(q));
   $('scount').textContent=`${WORDS.filter(w=>have.has('w'+w.id)).length} signe(s) filmé(s) sur ${WORDS.length} pictos.`;
-  $('slist').innerHTML=list.slice(0,80).map(w=>{const h=have.has('w'+w.id),d=demoOf(w);return `<div class="si">${w.img?`<img src="${IMG[w.img]||''}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}<span>${esc(L(w))}<em class="${h||d?'ok':''}">${h?'Signe enregistré':d?'Démo incluse':'À filmer'}</em></span>${h||d?`<button data-play="${w.id}">Voir</button>`:''}${h?`<button data-del="${w.id}">Supprimer</button>`:''}<button data-add="${w.id}">${h?'Remplacer':'Filmer / importer'}</button></div>`}).join('')+
+  $('slist').innerHTML=list.slice(0,80).map(w=>{const h=have.has('w'+w.id),d=demoOf(w);return `<div class="si">${w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}<span>${esc(L(w))}<em class="${h||d?'ok':''}">${h?'Signe enregistré':d?'Démo incluse':'À filmer'}</em></span>${h||d?`<button data-play="${w.id}">Voir</button>`:''}${h?`<button data-del="${w.id}">Supprimer</button>`:''}<button data-add="${w.id}">${h?'Remplacer':'Filmer / importer'}</button></div>`}).join('')+
   (list.length>80?`<p>… ${list.length-80} autres : utilisez la recherche.</p>`:'')}
 $('sq').oninput=drawSignList;
 $('slist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -618,17 +660,127 @@ $('vf').onchange=async e=>{const f=e.target.files[0];if(!f||!target)return;if(f.
 $('grid').innerHTML='<p class="loading">Chargement…</p>';
 function fillImgs(){document.querySelectorAll('img[data-k]').forEach(i=>{if(!i.getAttribute('src')&&IMG[i.dataset.k])i.src=IMG[i.dataset.k]})}
 const addImgs=o=>{for(const [k,v] of Object.entries(o))IMG[k]='data:image/webp;base64,'+v};
-(async()=>{try{
-  /* 1) les pages + les images de l'écran d'ouverture (≈ 370 Ko) : l'appli s'affiche tout de suite */
-  const [d,first]=await Promise.all([fetch('data.json').then(r=>r.json()),fetch('images-1.json').then(r=>r.json())]);
-  addImgs(first);
+/* démarre l'interface sur un tableau { pages:[…] } (même forme pour le serveur et data.json) */
+function start(d){PAGES={};NAV=[];WORDS=[];toks=[];stack=[];cur=null;hist=store.get(histKey(),[]);
   for(const p of d.pages)PAGES[p.id]=p;NAV=d.pages.filter(p=>p.nav).map(p=>p.id);
+  if(!NAV.length&&d.pages.length)NAV=[d.pages[0].id];
   const seen=new Set();for(const p of d.pages)for(const c of p.cells)if(c&&c.k==='w'&&!seen.has(c.id)){seen.add(c.id);WORDS.push(c)}
   WORDS.sort((a,b)=>L(a).localeCompare(L(b),'fr'));
-  apply();go(set.ecr==='home'?'home':NAV[0],false);drawStrip();
+  apply();drawStrip();
+  if(!NAV.length){$('cats').innerHTML='';$('grid').className='grid';$('grid').innerHTML='<p class="loading">Ce profil n\'a encore aucune page. Les pages se créent dans le mode aidant (bouton en bas à droite, maintenir appuyé).</p>';return}
+  go(set.ecr==='home'?'home':NAV[0],false)}
+/* prototype seul (sans serveur) : fichiers générés par tools/export_board.py */
+async function loadStatic(){try{
+  /* 1) les pages + les images de l'écran d'ouverture (≈ 370 Ko) : l'appli s'affiche tout de suite */
+  const [d,first]=await Promise.all([fetch('data.json').then(r=>r.json()),fetch('images-1.json').then(r=>r.json())]);
+  addImgs(first);start(d);
   /* 2) le reste des images en arrière-plan, posées dès qu'elles arrivent */
   fetch('images-2.json').then(r=>r.json()).then(o=>{addImgs(o);fillImgs()}).catch(()=>{});
-}catch(e){$('grid').innerHTML='<p class="loading">Impossible de charger les pages. Rechargez la page.</p>'}})();
+}catch(e){$('grid').innerHTML='<p class="loading">Impossible de charger les pages. Rechargez la page.</p>'}}
+
+/* ---------- serveur : connexion, profil, réglages ---------- */
+let ME=null,PROF=null,ROLE=null,PIN=null;
+const ROLES={owner:'propriétaire',editor:'peut modifier',viewer:'consultation',device:'tablette'};
+const canEdit=()=>ROLE==='owner'||ROLE==='editor';
+async function api(method,path,body){
+  const r=await fetch(path,{method,credentials:'same-origin',headers:body?{'content-type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error((j&&j.error)||'Le serveur ne répond pas. Vérifiez la connexion.');e.status=r.status;throw e}
+  return j}
+function gate(h){stopScan();const g=$('gbox');g.onclick=null;g.innerHTML=h;$('gate').classList.add('on');const f=g.querySelector('input,button');if(f)f.focus()}
+const ungate=()=>$('gate').classList.remove('on');
+/* confirmation en plein écran (pas de boîte système) */
+function ask(t,txt,ok){return new Promise(res=>{gate(`<h1 id="gt">${t}</h1><p>${txt}</p><button class="pri" data-y="1">${ok}</button><button class="sec2" data-n="1">Annuler</button>`);
+  $('gbox').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('gbox').onclick=null;res(!!b.dataset.y)}})}
+function showError(msg){gate(`<h1 id="gt">CAA Loui</h1><p>${esc(msg)}</p><button class="pri" data-r="1">Réessayer</button>`);
+  $('gbox').onclick=e=>{if(e.target.closest('[data-r]'))boot()}}
+
+function showLogin(msg){
+  gate(`<h1 id="gt">CAA Loui</h1><p>Connexion d'un adulte : parent, éducatrice, orthophoniste…</p>
+  <form id="lf" novalidate><label>Identifiant ou e-mail<input name="login" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+  <label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label>
+  <div class="gerr" id="le" role="alert">${esc(msg||'')}</div><button class="pri">Se connecter</button></form>`);
+  $('lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),b=e.target.querySelector('button');
+    if(!f.get('login')||!f.get('password')){$('le').textContent='Remplissez l\'identifiant et le mot de passe.';return}
+    b.disabled=true;$('le').textContent='';
+    try{await api('POST','/api/auth/login',{login:f.get('login'),password:f.get('password')});store.set('profile',null);await boot()}
+    catch(err){$('le').textContent=err.message;b.disabled=false}}}
+
+function showProfiles(){const ps=ME.profiles||[];
+  gate(`<h1 id="gt">Bonjour ${esc(ME.user.pseudo||ME.user.login)}</h1>`+
+    (ps.length?'<p>Quel profil ouvrir ?</p>'+ps.map(p=>`<div class="prof"><b>${esc(p.name)}</b><span class="r">Votre rôle : ${ROLES[p.role]||esc(p.role)}</span>
+      <button class="pri" data-open="${p.id}">Ouvrir sur cet appareil</button>${p.role==='owner'||p.role==='editor'?`<button class="sec2" data-link="${p.id}">Relier cette tablette à ${esc(p.name)}</button>`:''}</div>`).join('')
+    :'<p>Aucun profil n\'est encore partagé avec ce compte. Demandez au propriétaire du profil de vous l\'ouvrir.</p>')+
+    '<div class="gerr" id="le" role="alert"></div><button class="sec2" data-out="1">Se déconnecter</button>');
+  $('gbox').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=ps.find(x=>String(x.id)===(b.dataset.open||b.dataset.link));
+    try{if(b.dataset.open){store.set('profile',p.id);await openProfile(p,p.role)}
+      else if(b.dataset.link){if(!await linkDevice(p))showProfiles()}
+      else if(b.dataset.out){await api('POST','/api/auth/logout');await boot()}}
+    catch(err){if($('le'))$('le').textContent=err.message;else showError(err.message)}}}
+
+/* relier la tablette : l'enfant n'aura plus de mot de passe à taper */
+async function linkDevice(p){
+  if(!await ask('Relier cette tablette',`Elle s'ouvrira directement sur les pages de <b>${esc(p.name)}</b>, sans mot de passe, pendant un an (révocable). Vous serez déconnecté de cet appareil.<br><br>${p.pinSet?'Le mode aidant restera protégé par le code PIN du profil.':'<b>Aucun code PIN n\'est défini :</b> le mode aidant ne sera pas protégé. Vous pourrez en définir un dans les réglages, en vous connectant sur un autre appareil.'}`,'Relier la tablette'))return false;
+  await api('POST',`/api/profiles/${p.id}/link-device`);$('sheet').classList.remove('on');await boot();return true}
+
+async function openProfile(p,role){PROF=p;ROLE=role;PIN=null;ungate();
+  $('cats').innerHTML='';$('grid').className='grid';$('grid').innerHTML='<p class="loading">Chargement…</p>';
+  const [b,s]=await Promise.all([api('GET',`/api/profiles/${p.id}/board`),api('GET',`/api/profiles/${p.id}/settings`).catch(()=>({settings:{}}))]);
+  syncIn(s.settings);start(b)}
+
+/* réglages : communs au profil, sauf ceux propres à l'appareil (voix installées, taille de l'écran) */
+const LOCAL=['voice','size'];
+function syncIn(o){if(o&&typeof o==='object')for(const k of Object.keys(S0))if(!LOCAL.includes(k)&&k in o)set[k]=o[k];store.set('settings',set)}
+function syncOut(){if(!PROF)return;const o={};for(const k of Object.keys(S0))if(!LOCAL.includes(k))o[k]=set[k];
+  const body={settings:o};if(PIN)body.pin=PIN;PIN=null;
+  api('PUT',`/api/profiles/${PROF.id}/settings`,body).catch(()=>{})}
+
+/* mode aidant : sur une tablette reliée, le code PIN est demandé à chaque ouverture */
+function aide(){if(ROLE==='device'&&PROF&&PROF.pinSet&&!PIN)askPin();else openSet()}
+let pinv='';
+function drawPin(){$('pind').innerHTML=Array.from({length:Math.max(4,pinv.length)},(_,i)=>`<i class="${i<pinv.length?'f':''}"></i>`).join('')}
+$('pad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-d="${n}">${n}</button>`).join('')+'<button data-d="x" aria-label="Effacer">⌫</button><button data-d="0">0</button><button data-d="ok" class="ok">OK</button>';
+function pinKey(k){if(k==='x')pinv=pinv.slice(0,-1);else if(k==='ok'){tryPin();return}else if(pinv.length<8)pinv+=k;$('pine').textContent='';drawPin()}
+function askPin(){stopScan();pinv='';drawPin();$('pine').textContent='';$('pinw').classList.add('on')}
+function closePin(){$('pinw').classList.remove('on');if(set.scan&&!$('sheet').classList.contains('on'))startScan()}
+async function tryPin(){if(pinv.length<4){$('pine').textContent='Le code a au moins 4 chiffres.';return}
+  try{await api('POST',`/api/profiles/${PROF.id}/unlock`,{pin:pinv});PIN=pinv;$('pinw').classList.remove('on');openSet()}
+  catch(e){$('pine').textContent=e.status===403?'Code incorrect.':e.message;pinv='';drawPin()}}
+$('pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)pinKey(b.dataset.d)});
+$('pinx').onclick=closePin;
+document.addEventListener('keydown',e=>{if(!$('pinw').classList.contains('on'))return;
+  if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace')pinKey('x');else if(e.key==='Enter'){e.preventDefault();pinKey('ok')}else if(e.key==='Escape')closePin()});
+
+/* compte, dans le panneau des réglages */
+function drawAcct(){const a=$('acct');if(!PROF){a.innerHTML='';return}
+  const adult=ME&&ME.kind==='user';
+  a.innerHTML='<h3>Compte</h3>'+(adult?`<p>Connecté : <b>${esc(ME.user.pseudo||ME.user.login)}</b> (${ROLES[ROLE]||esc(ROLE)}) — profil <b>${esc(PROF.name)}</b>.</p>`:`<p>Cette tablette est reliée au profil <b>${esc(PROF.name)}</b>.</p>`)+
+    (adult&&canEdit()?`<div class="row" style="display:block"><label for="npin">Code PIN du mode aidant (4 à 8 chiffres) : <b>${PROF.pinSet?'défini':'pas encore défini'}</b></label><div class="pinrow"><input id="npin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"><button class="test" data-a="pin">${PROF.pinSet?'Changer':'Définir'}</button></div></div>`:'')+
+    '<div class="srow" style="margin-top:12px">'+(adult?((ME.profiles||[]).length>1?'<button data-a="prof">Changer de profil</button>':'')+(canEdit()?'<button data-a="link">Relier cette tablette</button>':'')+'<button data-a="out">Se déconnecter</button>'
+      :'<button data-a="unlink">Délier cette tablette</button>')+'</div><p id="ame" role="status"></p>'}
+$('acct').addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,msg=t=>$('ame').textContent=t;
+  try{
+    if(a==='pin'){const v=$('npin').value.trim();if(!/^\d{4,8}$/.test(v)){msg('Le code PIN doit contenir 4 à 8 chiffres.');return}
+      await api('PUT',`/api/profiles/${PROF.id}/pin`,{pin:v});PROF.pinSet=true;drawAcct();$('ame').textContent='Code PIN enregistré.'}
+    else if(a==='prof'){closeSet();store.set('profile',null);await boot()}
+    else if(a==='link'){closeSet();if(!await linkDevice(PROF))ungate()}
+    else if(a==='out'){closeSet();await api('POST','/api/auth/logout');await boot()}
+    else if(a==='unlink'){$('sheet').classList.remove('on');
+      if(!await ask('Délier cette tablette',`Elle ne s'ouvrira plus directement sur les pages de <b>${esc(PROF.name)}</b> : il faudra qu'un adulte se reconnecte.`,'Délier')){ungate();$('sheet').classList.add('on');return}
+      await api('POST','/api/auth/logout');await boot()}}
+  catch(err){if($('sheet').classList.contains('on'))msg(err.message);else showError(err.message)}});
+
+/* au démarrage : le serveur dit qui est connecté ; sans serveur, prototype seul */
+async function boot(){ME=null;PROF=null;ROLE=null;PIN=null;
+  let r=null;try{r=await fetch('/api/me',{credentials:'same-origin'})}catch(e){}
+  if(!r||!r.ok||!(r.headers.get('content-type')||'').includes('json'))return loadStatic();
+  try{ME=await r.json();
+    if(!ME.authenticated)return showLogin();
+    if(ME.kind==='device'){if(!ME.profile)return showLogin('Cette tablette n\'est plus reliée à un profil.');return await openProfile(ME.profile,'device')}
+    const want=store.get('profile',null),p=(ME.profiles||[]).find(x=>x.id===want);
+    return p?await openProfile(p,p.role):showProfiles()}
+  catch(e){if(e.status===401)showLogin('Session expirée : reconnectez-vous.');else showError(e.message)}}
+boot();
 }
 </script>
 </body>

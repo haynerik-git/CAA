@@ -48,14 +48,18 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     const auth = await readAuth(req);
     if (!auth) return { authenticated: false };
     if (auth.kind === 'device') {
-      const p = await query<{ id: number; name: string }>('SELECT id, name FROM profile WHERE id = ?', [auth.deviceProfileId]);
-      return { authenticated: true, kind: 'device', profile: p[0] ?? null };
+      const p = await query<{ id: number; name: string; pinSet: number }>(
+        'SELECT id, name, pin_hash IS NOT NULL AS pinSet FROM profile WHERE id = ?',
+        [auth.deviceProfileId],
+      );
+      return { authenticated: true, kind: 'device', profile: p[0] ? { ...p[0], pinSet: !!Number(p[0].pinSet) } : null };
     }
-    const profiles = await query<{ id: number; name: string; role: string }>(
-      `SELECT p.id, p.name, m.role FROM profile_member m JOIN profile p ON p.id = m.profile_id
+    const rows = await query<{ id: number; name: string; role: string; pinSet: number }>(
+      `SELECT p.id, p.name, m.role, p.pin_hash IS NOT NULL AS pinSet FROM profile_member m JOIN profile p ON p.id = m.profile_id
         WHERE m.user_id = ? ORDER BY p.name`,
       [auth.user!.id],
     );
+    const profiles = rows.map((r) => ({ ...r, pinSet: !!Number(r.pinSet) }));
     return { authenticated: true, kind: 'user', user: auth.user, profiles };
   });
 
