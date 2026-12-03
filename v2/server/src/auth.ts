@@ -161,3 +161,34 @@ export async function requireRole(req: FastifyRequest, profileId: number, min: R
   if (!atLeast(role, min)) throw new HttpError(403, 'Accès refusé à ce profil');
   return { auth, role: role! };
 }
+
+/**
+ * Vérifie le PIN s'il existe. Renvoie true si un PIN est défini.
+ * Un PIN de 4 chiffres se devine vite : mêmes limites que la connexion
+ * (10 essais par 15 minutes et par appareil).
+ */
+export async function checkPin(profileId: number, pin: string | undefined, key: string): Promise<boolean> {
+  const rows = await query<{ pin_hash: string | null }>('SELECT pin_hash FROM profile WHERE id = ?', [profileId]);
+  const stored = rows[0]?.pin_hash;
+  if (!stored) return false;
+  if (tooManyAttempts(key)) throw new HttpError(429, 'Trop d\'essais. Réessayez dans 15 minutes.');
+  if (!pin || !(await verifySecret(stored, pin)).ok) {
+    recordFailure(key);
+    throw new HttpError(403, 'Code PIN incorrect');
+  }
+  clearFailures(key);
+  return true;
+}
+
+/**
+ * Droit de MODIFIER le tableau du profil : adulte « editor » ou « owner »,
+ * ou tablette / « viewer » avec le code PIN du mode aidant (en-tête x-aide-pin).
+ */
+export async function requireEditor(req: FastifyRequest, profileId: number): Promise<{ auth: Auth; role: Role }> {
+  const r = await requireRole(req, profileId, 'device');
+  if (!atLeast(r.role, 'editor')) {
+    const pin = req.headers['x-aide-pin'];
+    await checkPin(profileId, typeof pin === 'string' ? pin : undefined, `pin|${profileId}|${req.ip}`);
+  }
+  return r;
+}

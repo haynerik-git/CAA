@@ -1,8 +1,6 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import { z } from 'zod';
-import {
-  clearFailures, createSession, destroySession, hashSecret, HttpError, recordFailure, requireRole, tooManyAttempts, verifySecret,
-} from '../auth.js';
+import { checkPin, createSession, destroySession, hashSecret, HttpError, requireRole } from '../auth.js';
 import { buildBoard } from '../board.js';
 import { execute, query } from '../db.js';
 
@@ -119,24 +117,6 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
     await execute('DELETE FROM profile_member WHERE profile_id = ? AND user_id = ?', [id, uid]);
     return { ok: true };
   });
-}
-
-/**
- * Vérifie le PIN s'il existe. Renvoie true si un PIN est défini.
- * Un PIN de 4 chiffres se devine vite : mêmes limites que la connexion
- * (10 essais par 15 minutes et par appareil).
- */
-async function checkPin(profileId: number, pin: string | undefined, key: string): Promise<boolean> {
-  const rows = await query<{ pin_hash: string | null }>('SELECT pin_hash FROM profile WHERE id = ?', [profileId]);
-  const stored = rows[0]?.pin_hash;
-  if (!stored) return false;
-  if (tooManyAttempts(key)) throw new HttpError(429, 'Trop d\'essais. Réessayez dans 15 minutes.');
-  if (!pin || !(await verifySecret(stored, pin)).ok) {
-    recordFailure(key);
-    throw new HttpError(403, 'Code PIN incorrect');
-  }
-  clearFailures(key);
-  return true;
 }
 
 /** Un profil doit toujours garder au moins un propriétaire. */

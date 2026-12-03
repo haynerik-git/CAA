@@ -8,7 +8,7 @@ import { query } from './db.js';
  */
 
 /** Couleur Fitzgerald (catégorie) d'après word_configuration */
-const CMAP: Record<number, string> = {
+export const CMAP: Record<number, string> = {
   1: 'verb', 10: 'verb', 11: 'verb', 22: 'verb',
   2: 'noun', 16: 'noun', 21: 'noun',
   3: 'soc',
@@ -34,8 +34,13 @@ export const mediaUrl = (filename: string | null) => (filename ? `/media/${encod
 type Labels = Record<string, string>;
 
 export interface BoardCell {
-  k: 'w' | 'p' | 's';
+  /** w : mot, p : lien vers une page, s : phrase ; en mode édition aussi e : case vide, x : case d'un type non géré */
+  k: 'w' | 'p' | 's' | 'e' | 'x';
   id?: number; to?: number; img?: string | null; c?: string; r?: string;
+  /** type de mot (word_configuration) */
+  t?: number | null;
+  /** case masquée (mode édition seulement) */
+  h?: 1;
   [lang: string]: unknown;
 }
 export interface BoardPage {
@@ -44,7 +49,13 @@ export interface BoardPage {
   [lang: string]: unknown;
 }
 
-export async function buildBoard(profileId: number): Promise<{ langs: string[]; pages: BoardPage[] }> {
+/**
+ * `edit` : vue du mode édition. Chaque ligne de page_order donne une case, à la même
+ * position (cases masquées et vides comprises) : l'index d'une case est sa place réelle.
+ * Hors édition, les cases masquées ou vides valent null (même alignement).
+ */
+export async function buildBoard(profileId: number, opts: { edit?: boolean } = {}): Promise<{ langs: string[]; pages: BoardPage[] }> {
+  const edit = !!opts.edit;
   const langs = await query<{ id: number; name: string }>('SELECT id, name FROM lang ORDER BY id');
   const langName = new Map(langs.map((l) => [l.id, l.name]));
 
@@ -105,22 +116,26 @@ export async function buildBoard(profileId: number): Promise<{ langs: string[]; 
   for (const c of cells) {
     const list = byPage.get(c.page_id) ?? [];
     byPage.set(c.page_id, list);
-    if (c.hidden === 1 || !['word', 'page', 'sentence'].includes(c.type)) { list.push(null); continue; }
+    let cell: BoardCell | null = null;
     if (c.type === 'word' && c.word_id) {
       const lab = withFallback(wordTr.get(c.word_id), c.w_name ?? '');
-      list.push({ k: 'w', id: c.word_id, ...lab, img: mediaUrl(c.w_file), c: (c.w_type && CMAP[c.w_type]) || 'misc', r: grammarRole(lab.fr, c.w_type) });
+      cell = { k: 'w', id: c.word_id, ...lab, img: mediaUrl(c.w_file), c: (c.w_type && CMAP[c.w_type]) || 'misc', r: grammarRole(lab.fr, c.w_type), t: c.w_type };
     } else if (c.type === 'page' && c.page_picto_id && pageIds.includes(c.page_picto_id)) {
-      list.push({ k: 'p', to: c.page_picto_id });
+      cell = { k: 'p', to: c.page_picto_id };
     } else if (c.type === 'sentence' && c.sentence_id) {
-      list.push({ k: 's', id: c.sentence_id, ...withFallback(sentTr.get(c.sentence_id), c.s_name ?? ''), img: mediaUrl(c.s_file) });
-    } else list.push(null);
+      cell = { k: 's', id: c.sentence_id, ...withFallback(sentTr.get(c.sentence_id), c.s_name ?? ''), img: mediaUrl(c.s_file) };
+    }
+    if (!edit) { list.push(c.hidden === 1 ? null : cell); continue; }
+    if (!cell) cell = { k: c.type === 'empty' || c.type === 'word' || c.type === 'sentence' || c.type === 'page' ? 'e' : 'x' };
+    if (c.hidden === 1 && cell.k !== 'e') cell.h = 1;
+    list.push(cell);
   }
 
   return {
     langs: langs.map((l) => l.name),
     pages: pages.map((p) => {
       const list = byPage.get(p.id) ?? [];
-      while (list.length && list[list.length - 1] === null) list.pop();
+      if (!edit) while (list.length && list[list.length - 1] === null) list.pop();
       return {
         id: p.id,
         ...withFallback(pageTr.get(p.id), p.title),

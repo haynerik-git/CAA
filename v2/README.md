@@ -94,6 +94,32 @@ branchée sur l'API :
   et la taille des pictos, propres à chaque appareil. L'historique « Mes phrases » est propre à
   chaque profil.
 
+### Mode modification
+
+Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou tablette après le PIN) :
+
+- toucher une case : modifier le mot, le remplacer, le **masquer** (il garde sa place) ou le **retirer**
+  (la case devient vide : les autres pictos ne bougent pas, l'enfant garde ses repères) ;
+- **glisser** une case sur une autre : elles échangent leur place ;
+- toucher une case vide **+** : y mettre un mot existant (recherche), une phrase, un lien vers une page,
+  ou **créer un nouveau mot** : nom, couleur (type de mot), traductions, et une image —
+  pictogramme **ARASAAC**, **photo** prise avec la tablette ou image importée (réduite à 512 px) ;
+- un mot de la bibliothèque commune (`word.user_id` vide) ne se modifie pas : on en crée une copie.
+
+Les modifications vont dans les tables Symfony (`page_order`, `word`, `word_translation`) et se voient
+aussi dans l'ancienne application. Les images sont enregistrées dans `assets/images` (`UPLOAD_DIR`).
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/profiles/:id/board/edit` | tableau avec cases masquées et vides (position = index) |
+| GET | `/api/profiles/:id/editor/meta` | langues et types de mots |
+| GET | `/api/profiles/:id/editor/words?q=` · `/sentences?q=` · `/arasaac?q=&lang=` | recherche |
+| GET / POST / PUT | `/api/profiles/:id/editor/words[/:wordId]` | lire, créer, modifier un mot |
+| PUT / PATCH | `/api/profiles/:id/pages/:pageId/cells/:index` | contenu / masquage d'une case |
+| POST | `/api/profiles/:id/pages/:pageId/move` `{from, to}` | échanger deux cases |
+
+Ces routes demandent `editor`+, ou, pour une tablette, le PIN dans l'en-tête `x-aide-pin`.
+
 Sans serveur (fichier ouvert seul, ou `python3 -m http.server`), l'interface retombe sur les
 fichiers générés à partir d'un dump :
 
@@ -115,7 +141,8 @@ Les fichiers générés (`data.json`, `images-*.json`) et les vidéos de signes 
 2. Passer l'interface en PWA React + TypeScript (Vite) : hors-ligne (service worker, cache des
    images et des sons), installable, puis emballage Android (APK) avec Capacitor.
 3. Voix d'enfant neuronale pré-générée par mot (Azure), cache hors-ligne.
-4. Mode édition : ajouter / déplacer des pictos, recherche ARASAAC, modèle par picto.
+4. Mode édition : ~~modifier les cases, créer un mot, ARASAAC~~ fait ; reste créer / renommer une page,
+   ses colonnes × lignes, sa visibilité, et créer une phrase.
 5. Vidéos de signes stockées sur le serveur et partagées entre les adultes du profil.
 
 ## ⚠️ Sécurité du dépôt

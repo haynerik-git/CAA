@@ -6,6 +6,7 @@ import { HttpError } from './auth.js';
 import { config } from './config.js';
 import { pool } from './db.js';
 import { authRoutes } from './routes/auth.js';
+import { editRoutes } from './routes/edit.js';
 import { profileRoutes } from './routes/profiles.js';
 
 const app = Fastify({ logger: { level: config.production ? 'info' : 'debug' }, trustProxy: true });
@@ -40,6 +41,7 @@ await app.register(fastifyStatic, { root: config.webDir, prefix: '/', decorateRe
 
 await app.register(authRoutes);
 await app.register(profileRoutes);
+await app.register(editRoutes);
 
 app.get('/api/health', async () => {
   await pool.query('SELECT 1');
