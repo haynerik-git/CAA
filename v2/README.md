@@ -1,0 +1,109 @@
+# CAA Loui — v2 (PWA + Node/TypeScript)
+
+Refonte du communicateur à pictogrammes : même base MySQL que l'application Symfony,
+nouvelle interface pensée pour des personnes avec des difficultés de communication
+(simple, épurée, grandes cibles), et gestion multi-utilisateurs.
+
+```
+v2/
+├── prototype/   Interface « parler » (une page HTML autonome) — sert de maquette fonctionnelle
+├── server/      API Node.js / TypeScript (Fastify) : comptes, profils, tableaux de pictos
+└── tools/       Scripts : conversion du dump MySQL, export des données du prototype
+```
+
+L'application Symfony n'est pas modifiée et continue de fonctionner : la migration est **additive**.
+
+## Comptes et profils
+
+| Notion | Qui | Contenu |
+|---|---|---|
+| **Compte** (`user`) | un adulte qui se connecte : parent, éducatrice, orthophoniste… | identifiant, e-mail, mot de passe |
+| **Profil** (`profile`) | la personne qui communique (Loui) | pages, phrases, réglages, code PIN du mode aidant |
+| **Accès** (`profile_member`) | relie un compte à un profil | rôle `owner`, `editor`, `viewer` ou `device` |
+
+- Un profil peut être partagé entre plusieurs adultes ; un adulte peut gérer plusieurs profils.
+- **L'enfant n'a pas de mot de passe** : un adulte se connecte une fois sur la tablette et la
+  *relie* au profil (`POST /api/profiles/:id/link-device`). La tablette s'ouvre ensuite directement
+  sur la grille pendant un an (révocable). Le mode aidant est protégé par un **code PIN**.
+- Les mots de passe Symfony existants (bcrypt `$2y$`) fonctionnent tels quels et sont
+  re-chiffrés en **argon2id** à la première connexion. Personne n'a à les changer.
+- Sessions par cookie `httpOnly` ; seule l'empreinte SHA-256 du jeton est en base.
+  10 tentatives de connexion max par 15 minutes.
+
+Reprise des comptes actuels (migration `001`) :
+
+| Compte | Rôle sur le profil « Loui » |
+|---|---|
+| `loui` | `device` (compte tablette) |
+| `papa` | `owner` |
+| `txell` | `editor` |
+
+Toutes les pages de `loui` et la page « Quick Speak » de `papa` rejoignent le profil Loui.
+
+## Mise en route du serveur
+
+Prérequis : Node.js 20+, la base MySQL 8 de l'application.
+
+```bash
+# 1. Sauvegarde, puis migration (additive)
+mysqldump -u … -p caa > sauvegarde-avant-v2.sql
+mysql -u … -p caa < v2/server/migrations/001_profils_multi_utilisateurs.sql
+
+# 2. Serveur
+cd v2/server
+cp .env.example .env        # puis renseigner DATABASE_URL
+npm install
+npm run dev                 # http://localhost:3000
+```
+
+### API
+
+| Méthode | Route | Accès |
+|---|---|---|
+| POST | `/api/auth/login` `{login, password}` | public (login ou e-mail) |
+| POST | `/api/auth/logout` | connecté |
+| GET | `/api/me` | connecté : compte + profils, ou tablette + profil |
+| POST | `/api/auth/password` `{current, next}` | adulte |
+| GET | `/api/profiles/:id/board` | `device`+ : pages, cases, libellés (fr, es, en, ca, de) |
+| GET / PUT | `/api/profiles/:id/settings` | lecture `device`+ ; écriture `editor`+, ou tablette avec PIN |
+| POST | `/api/profiles/:id/unlock` `{pin}` | `device`+ : ouvre le mode aidant |
+| PUT | `/api/profiles/:id/pin` `{pin}` | `editor`+ |
+| POST | `/api/profiles/:id/link-device` | `editor`+ : relie cet appareil au profil |
+| GET / DELETE | `/api/profiles/:id/devices[/:sessionId]` | `editor`+ : tablettes reliées, révocation |
+| GET / PUT / DELETE | `/api/profiles/:id/members[/:userId]` | `owner` : partage du profil |
+| GET | `/media/<fichier>` | images des dossiers Symfony existants |
+
+## Prototype
+
+`prototype/index.html` est l'interface actuelle (grille `nb_col × nb_row` et feuilles,
+défilement infini entre pages, voix synchronisée, signes, modèles d'écran / couleurs / pictos,
+contacteur…). Elle lit pour l'instant des fichiers générés à partir d'un dump :
+
+```bash
+cd v2/tools
+python3 mysql2sqlite.py /chemin/Dump.sql caa.sqlite
+pip install pillow
+python3 export_board.py --sqlite caa.sqlite --out ../prototype \
+    --images ../../public/img ../../assets/images
+# puis servir v2/prototype (ou lancer le serveur, qui le sert sur /)
+```
+
+Les fichiers générés (`data.json`, `images-*.json`) et les vidéos de signes contiennent des
+**données personnelles** : ils sont exclus du dépôt par `v2/.gitignore`.
+
+## Prochaines étapes
+
+1. Brancher l'interface sur l'API (`/api/me`, `/api/profiles/:id/board`, `/media/…`) avec écran
+   de connexion et liaison de la tablette.
+2. Passer l'interface en PWA React + TypeScript (Vite) : hors-ligne (service worker, cache des
+   images et des sons), installable, puis emballage Android (APK) avec Capacitor.
+3. Voix d'enfant neuronale pré-générée par mot (Azure), cache hors-ligne.
+4. Mode édition : ajouter / déplacer des pictos, recherche ARASAAC, modèle par picto.
+5. Vidéos de signes stockées sur le serveur et partagées entre les adultes du profil.
+
+## ⚠️ Sécurité du dépôt
+
+Le dépôt est **public**. Le mot de passe MySQL (`.env`) et deux clés API Gemini
+(`src/Controller/SpeakerController.php`) y sont visibles, y compris dans l'historique git.
+Il faut **révoquer les clés**, **changer le mot de passe** et déplacer ces valeurs dans un
+`.env.local` non versionné (ou passer le dépôt en privé).

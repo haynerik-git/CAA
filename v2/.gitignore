@@ -1,0 +1,15 @@
+# Secrets
+.env
+*.env.local
+
+# Dépendances / builds
+node_modules/
+dist/
+
+# Données personnelles : jamais dans le dépôt (il est public)
+*.sql
+!server/migrations/*.sql
+*.sqlite
+prototype/data.json
+prototype/images-*.json
+prototype/signes/
