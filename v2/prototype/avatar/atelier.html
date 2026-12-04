@@ -34,7 +34,7 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
   <section>
     <textarea id="csv" spellcheck="false"></textarea>
     <div class="row"><label>Fichier <select id="file"><option value="signes-fr.csv">signes-fr.csv : mots en LSF (français)</option><option value="signes-ca.csv">signes-ca.csv : mots en LSC (catalan)</option><option value="signes-es.csv">signes-es.csv : mots en LSE (espagnol)</option><option value="alphabet-fr.csv">alphabet-fr.csv : alphabet LSF</option></select></label></div>
-    <div class="row"><button id="apply">Essayer ces lignes</button><button class="w" id="reload">Revenir au fichier du serveur</button><button class="w" id="dl">Télécharger le CSV</button></div>
+    <div class="row"><button id="apply">Essayer ces lignes</button><button class="w" id="reload">Revenir au fichier du serveur</button><button class="w" id="dl">Télécharger le CSV</button><button class="w" id="imp">Importer un CSV</button><input type="file" id="impf" accept=".csv,text/csv,text/plain" hidden></div>
     <div id="pbs"></div>
     <details><summary>Mots reconnus dans chaque colonne</summary><div id="vocab"></div></details>
   </section>
@@ -65,6 +65,12 @@ $('all').onclick = async () => { const list = [...new Set(signs.values())]; cons
 $('loop').onclick = () => { loop = !loop; $('loop').textContent = 'Répéter : ' + (loop ? 'oui' : 'non'); $('loop').classList.toggle('on', loop); };
 $('apply').onclick = () => { localStorage.setItem(KEY(), $('csv').value); load($('csv').value); };
 $('reload').onclick = async () => { localStorage.removeItem(KEY()); load(await fromServer()); };
+/* importer : remplace le texte par le fichier choisi (ou l'ajoute à la suite, sans répéter l'en-tête) */
+$('imp').onclick = () => $('impf').click();
+$('impf').onchange = async () => { const f = $('impf').files[0]; if (!f) return; let t = (await f.text()).replace(/^\uFEFF/, '');
+  const add = $('csv').value.trim() && confirm('Ajouter ces lignes à la suite ? (Annuler : remplacer tout le texte)');
+  if (add) t = $('csv').value.replace(/\s*$/, '\n') + t.split(/\r?\n/).filter((l, i) => !(i === 0 && /^mot;/i.test(l))).join('\n');
+  $('impf').value = ''; localStorage.setItem(KEY(), t); load(t); };
 $('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + $('csv').value], { type: 'text/csv' })); a.download = $('file').value; a.click(); };
 $('vocab').innerHTML = Object.entries({ 'forme': VOCAB.formes, 'lieu': VOCAB.lieux, 'décalages (après le lieu)': VOCAB.decalages, 'paume / doigts': VOCAB.directions, 'mouvement': VOCAB.mouvements, 'visage': VOCAB.visages })
   .map(([k, v]) => `<p><b>${k}</b> : ${v.map((x) => `<code>${esc(x)}</code>`).join(' ')}</p>`).join('');
