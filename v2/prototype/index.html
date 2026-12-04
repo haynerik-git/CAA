@@ -549,18 +549,25 @@ async function cached(u){try{return!!(await caches.match(u))}catch(e){return fal
    elle est rejouée mot par mot avec les voix gardées pour chaque picto. */
 function speak(t,seq){if(!t)return Promise.resolve();if(!useClip())return speakDevice(t);
   return(async()=>{
-    try{if(await cached(ttsUrl(t))||navigator.onLine){await playUrl(ttsUrl(t));return}}catch(e){}
-    if(seq&&seq.length){const fs=parts(seq);for(let i=0;i<seq.length;i++)await speakWord(fs[i],seq[i]);return}
+    try{if(await clipSoon(ttsUrl(t),4000)){await playUrl(ttsUrl(t));return}}catch(e){}
+    if(seq&&seq.length){const fs=parts(seq);for(let i=0;i<seq.length;i++)await speakWord(fs[i],seq[i],0);return}
     await speakDevice(t)})()}
 /* Un mot de la phrase : sa forme dans la phrase (« veux », « ballon ») si elle est gardée, sinon le mot
    tel qu'il est lu quand on touche le picto (« vouloir », « Ballon », gardé par le téléchargement
    hors connexion), sinon la voix de l'appareil pour ce mot seulement. */
-async function speakWord(form,w){const say=form||L(w);if(!useClip())return speakDevice(say);
+async function speakWord(form,w,ms=2500){const say=form||L(w);if(!useClip())return speakDevice(say);
+  const lab=L(w),same=!!lab&&norm(lab)===norm(say);
   const tryUrl=async u=>{try{await playUrl(u);return true}catch(e){return false}};
   if(await cached(ttsUrl(say))&&await tryUrl(ttsUrl(say)))return;
-  if(navigator.onLine&&await tryUrl(ttsUrl(say)))return;
-  if(L(w)&&L(w)!==say&&await cached(ttsUrl(L(w)))&&await tryUrl(ttsUrl(L(w))))return;
+  /* même mot à la majuscule près (« Voiture » / « voiture ») : la voix gardée du picto convient */
+  if(same&&lab!==say&&await cached(ttsUrl(lab))&&await tryUrl(ttsUrl(lab)))return;
+  if(await clipSoon(ttsUrl(say),ms)&&await tryUrl(ttsUrl(say)))return;
+  if(lab&&!same&&await cached(ttsUrl(lab))&&await tryUrl(ttsUrl(lab)))return;
   await speakDevice(say)}
+/* La voix est-elle prête (gardée, ou téléchargée en moins de `ms`) ? Sinon on n'attend pas :
+   le téléchargement continue en arrière-plan et servira la prochaine fois. */
+async function clipSoon(u,ms){if(await cached(u))return true;if(!navigator.onLine)return false;
+  const f=fetch(u).then(r=>r.ok).catch(()=>false);return Promise.race([f,new Promise(r=>setTimeout(()=>r(false),ms))])}
 function drawVoice(){const on=!!PROF&&TTS.enabled,lang=on&&TTS.langs.includes(set.lg),child=lang&&set.tts!=='appareil';
   $('sexl').textContent=PROF?PROF.name:'L\'enfant';$('ttsrow').hidden=!lang;
   /* les réglages de la voix de l'appareil ne servent que quand c'est elle qui parle */
