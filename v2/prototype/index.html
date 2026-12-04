@@ -32,15 +32,15 @@ button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--say);outline-offset:3px}
 .app{height:100dvh;display:flex;flex-direction:column}
 /* bande-phrase */
-.bar{display:flex;gap:10px;padding:10px;background:var(--panel);border-bottom:1px solid var(--line)}
-.strip{flex:1;display:flex;flex-direction:column;justify-content:center;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:6px 10px;min-height:104px;cursor:pointer;text-align:left}
+.bar{display:flex;flex-wrap:nowrap;gap:10px;padding:10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.strip{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;background:var(--bg);border:2px solid var(--line);border-radius:16px;padding:6px 10px;min-height:104px;cursor:pointer;text-align:left}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;align-items:center;min-height:72px}
 .chip{flex:none;display:flex;flex-direction:column;align-items:center;width:68px;font-size:13px;line-height:1.1;text-align:center}
 .chip img,.chip .sym{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;border-bottom:4px solid var(--c)}
 .chip .sym{display:grid;place-items:center;font-weight:700;font-size:13px;color:#17181c;padding:2px}
 .said{font-size:15px;color:var(--mute);min-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{color:var(--mute);font-size:18px}
-.acts{display:flex;gap:10px}
+.acts{display:flex;gap:10px;flex:none}
 .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:96px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:15px}
 .btn svg{width:38px;height:38px}
 .btn.say{width:130px;background:var(--say);color:var(--sayink);border-color:var(--say);font-size:20px}
@@ -218,12 +218,15 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 @media(max-width:700px){
   .tile.sent{grid-column:span 1;flex-direction:column}.tile.sent img{width:100%;height:auto}
-  .bar{flex-direction:column}
-  .acts{justify-content:stretch}.btn{flex:1;height:64px;flex-direction:row;font-size:14px}.btn.say{flex:2;width:auto}
+  /* bande et boutons toujours sur une ligne : les boutons se resserrent */
+  .bar{gap:6px;padding:6px}.acts{gap:6px}
+  .btn{width:64px;font-size:12px;gap:2px;border-radius:12px}.btn.say{width:72px}
   .btn svg{width:28px;height:28px}.btn.say svg{width:32px;height:32px}
-  .strip{min-height:90px}
+  .strip{min-height:84px;padding:4px 8px}
   .cat{height:58px;font-size:14px}.cat img,.cat .sym{width:42px;height:42px}
 }
+@media(max-width:420px){.bar{gap:4px;padding:4px}.acts{gap:4px}.btn{width:50px;font-size:11px}.btn.say{width:58px}.btn svg{width:24px;height:24px}.btn.say svg{width:28px;height:28px}
+  .chip{width:54px;font-size:11px}.chip img,.chip .sym{width:42px;height:42px}.chips{min-height:60px}.strip{min-height:76px}}
 @media(prefers-reduced-motion:reduce){.tile,.cat,.btn,.ptab{transition:none}.rip{animation-duration:.01s}.press{transform:none}}
 
 /* ===== Modèles de page ===== */
