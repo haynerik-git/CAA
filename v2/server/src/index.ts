@@ -47,6 +47,17 @@ await app.register(profileRoutes);
 await app.register(editRoutes);
 await app.register(ttsRoutes);
 
+// Lien entre le site et l'application Android (v2/android) : sans ce fichier, l'application
+// affiche une barre d'adresse en haut de l'écran.
+app.get('/.well-known/assetlinks.json', async (_req, reply) => {
+  const { appId, sha256 } = config.android;
+  if (!appId || !sha256.length) return reply.status(404).send([]);
+  return [{
+    relation: ['delegate_permission/common.handle_all_urls'],
+    target: { namespace: 'android_app', package_name: appId, sha256_cert_fingerprints: sha256 },
+  }];
+});
+
 app.get('/api/health', async () => {
   await pool.query('SELECT 1');
   return { ok: true };

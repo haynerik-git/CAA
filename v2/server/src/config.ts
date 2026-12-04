@@ -42,6 +42,15 @@ export const config = {
   /** Banque de pictogrammes ARASAAC (modifiable pour les tests) */
   arasaacApi: process.env.ARASAAC_API ?? 'https://api.arasaac.org/v1',
   arasaacStatic: process.env.ARASAAC_STATIC ?? 'https://static.arasaac.org',
+  /**
+   * Application Android (Trusted Web Activity, dossier v2/android) : identifiant et empreinte(s)
+   * SHA-256 de sa clé de signature, affichés par android/build-apk.sh. Publiés dans
+   * /.well-known/assetlinks.json : l'application s'ouvre alors sans barre d'adresse.
+   */
+  android: {
+    appId: process.env.ANDROID_APP_ID || null,
+    sha256: (process.env.ANDROID_CERT_SHA256 ?? '').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean),
+  },
   /** Voix générées (cache disque) */
   ttsDir: abs(process.env.TTS_DIR ?? './cache/tts'),
   /**
@@ -56,6 +65,8 @@ export const config = {
     voicesUrl: process.env.AZURE_VOICES_URL ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/voices/list`,
     format: process.env.AZURE_TTS_FORMAT ?? 'audio-24khz-48kbitrate-mono-mp3',
     maxPerHour: Number(process.env.AZURE_TTS_MAX_PER_HOUR ?? 2000),
+    /** Offre gratuite Azure : 20 demandes par minute ; on reste en dessous. */
+    perMinute: Number(process.env.AZURE_TTS_PER_MINUTE ?? 18),
     voices: Object.fromEntries(
       Object.entries(VOICE_DEFAULTS).map(([l, d]) => [l, {
         locale: d.locale,

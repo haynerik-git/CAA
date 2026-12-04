@@ -518,13 +518,23 @@ const LOC={fr:'fr-FR',es:'es-ES',en:'en-GB',ca:'ca-ES',de:'de-DE'};
 const vlang=v=>String(v.lang||'').replace('_','-').toLowerCase();
 /* voix de l'appareil dans la langue choisie (relue à chaque fois : la langue peut venir des réglages du profil) */
 const devVoices=()=>syn?syn.getVoices().filter(v=>vlang(v).startsWith(set.lg)):[];
+/* les navigateurs ne disent pas si une voix est d'homme ou de femme : on le devine d'après son nom
+   (Edge, Apple, Microsoft…) ; à défaut, la première voix de la langue. Un adulte peut toujours choisir. */
+const VCHILD=/\b(eloise|maisie|ana|gisela|pierina)\b/i;
+const VMALE=/\b(thomas|nicolas|paul|henri|claude|antoine|jacques|jean|remy|rémy|alain|daniel|jorge|diego|juan|carlos|pablo|[aá]lvaro|enrique|ra[uú]l|dario|elias|ryan|george|arthur|oliver|conrad|killian|stefan|enric|male|man|homme|hombre|masculin[oe]?)\b/i;
+const VFEMALE=/\b(am[eé]lie|audrey|aur[eé]lie|marie|denise|julie|hortense|virginie|brigitte|celeste|c[eé]leste|vivienne|m[oó]nica|paulina|marisol|elvira|helena|laura|luc[ií]a|conchita|elena|sonia|libby|sonia|katja|anna|joana|herena|female|woman|femme|mujer|f[eé]minin[ae]?)\b/i;
+function bestVoice(vs,loc){const score=v=>{const n=v.name||'';let k=vlang(v)===loc?4:0;
+    if(set.sexe==='fille'){if(VCHILD.test(n))k+=8;else if(VFEMALE.test(n))k+=4;else if(VMALE.test(n))k-=4}
+    if(set.sexe==='garcon'){if(VMALE.test(n))k+=4;else if(VFEMALE.test(n)||VCHILD.test(n))k-=4}
+    return k};
+  return vs.slice().sort((a,b)=>score(b)-score(a))[0]}
 function loadVoices(){if(!syn)return;voices=devVoices();const sel=$('voice');
   sel.innerHTML='<option value="">Automatique</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=set.voice}
 if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
 function speakDevice(t){return new Promise(res=>{if(!syn||!t)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};
   try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LOC[set.lg]||set.lg;
   /* jamais une voix d'une autre langue : sans voix de cette langue, l'appareil choisit d'après u.lang */
-  const vs=devVoices(),v=vs.find(x=>x.voiceURI===set.voice)||vs.find(x=>vlang(x)===u.lang.toLowerCase())||vs[0];if(v)u.voice=v;u.pitch=set.pitch;u.rate=set.rate;
+  const vs=devVoices(),v=vs.find(x=>x.voiceURI===set.voice)||bestVoice(vs,u.lang.toLowerCase());if(v)u.voice=v;u.pitch=set.pitch;u.rate=set.rate;
   u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*140/set.rate);syn.speak(u)}catch(e){fin()}})}
 
 /* voix d'enfant : fichier audio généré une fois par le serveur, gardé ensuite sur l'appareil */
@@ -535,8 +545,14 @@ function azVoice(){const d=((TTS.defaults||{})[set.lg]||{})[set.sexe==='garcon'?
 const ttsUrl=t=>{const a=azVoice();return `/api/tts?l=${encodeURIComponent(set.lg)}${a.voice?`&v=${encodeURIComponent(a.voice)}`:''}&p=${a.pitch}&r=${Math.round(set.rate*20)/20}&t=${encodeURIComponent(t)}`};
 const useClip=()=>!!PROF&&TTS.enabled&&TTS.langs.includes(set.lg)&&set.tts!=='appareil';
 const player=new Audio();
-function playUrl(u){return new Promise((res,rej)=>{let done=false;const fin=ok=>{if(done)return;done=true;player.onended=player.onerror=null;ok?res():rej(new Error('audio'))};
-  try{syn&&syn.cancel()}catch(e){}player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=u;player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000)})}
+/* dernière erreur de la voix d'enfant (affichée dans le mode aidant, pour comprendre un retour à la voix de l'appareil) */
+let TTSERR=null;
+async function playUrl(u){
+  const r=await fetch(u);
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}TTSERR=m||(r.status===504?'hors connexion':'erreur '+r.status);throw new Error(TTSERR)}
+  const url=URL.createObjectURL(await r.blob());
+  return new Promise((res,rej)=>{let done=false;const fin=ok=>{if(done)return;done=true;player.onended=player.onerror=null;URL.revokeObjectURL(url);if(ok){TTSERR=null;res()}else{TTSERR='lecture impossible sur cet appareil';rej(new Error(TTSERR))}};
+    try{syn&&syn.cancel()}catch(e){}player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=url;player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000)})}
 async function cached(u){try{return!!(await caches.match(u))}catch(e){return false}}
 /* pp : la phrase mot par mot, pour la rejouer hors connexion avec les voix déjà gardées */
 function speak(t,pp){if(!t)return Promise.resolve();if(!useClip())return speakDevice(t);
@@ -554,8 +570,13 @@ async function drawVoice(){const on=!!PROF&&TTS.enabled,lang=on&&TTS.langs.inclu
     $('avoice').innerHTML=`<option value="">Automatique : ${esc(dn)} (${set.sexe==='garcon'?'garçon':set.sexe==='fille'?'fille':'garçon ou fille, à choisir ci-dessus'})</option>`+
       list.map(v=>`<option value="${esc(v.name)}">${esc(v.label)} — ${v.child?'voix d\'enfant':esc(v.gender)}${v.locale!==LOC[set.lg]?' · '+esc(v.locale):''}</option>`).join('');
     $('avoice').value=(set.av||{})[set.lg]||''}
-  $('vnote').textContent=on?(TTS.langs.includes(set.lg)?"Voix d'enfant : chaque mot est préparé une fois par le serveur puis gardé sur cet appareil, donc disponible hors connexion. La hauteur et le choix ci-dessus ne concernent que la voix de l'appareil.":"Pas de voix d'enfant pour cette langue : la voix de l'appareil est utilisée.")
-    :"Voix de l'appareil (navigateur). Une voix d'enfant identique sur tous les appareils peut être activée sur le serveur (voir le README).";}
+  /* quelle voix parle, et pourquoi (pour comprendre ce qu'on entend) */
+  const cur=devVoices().find(x=>x.voiceURI===set.voice)||bestVoice(devVoices(),(LOC[set.lg]||set.lg).toLowerCase()),dn=cur?` (${cur.name})`:'';
+  $('vnote').textContent=!on?`Pas de voix d'enfant sur ce serveur (clé Azure absente) : c'est la voix de l'appareil qui parle${dn}. Le réglage garçon / fille choisit une voix d'homme ou de femme quand son nom le permet ; sinon, choisissez-la ci-dessous.`
+    :!lang?`Pas de voix d'enfant pour cette langue : la voix de l'appareil est utilisée${dn}.`
+    :set.tts==='appareil'?`Voix de l'appareil${dn}.`
+    :TTSERR?`La voix d'enfant n'a pas répondu (${TTSERR}) : la voix de l'appareil${dn} a été utilisée à sa place.`
+    :"Voix d'enfant : chaque mot est préparé une fois par le serveur puis gardé sur cet appareil, donc disponible hors connexion. Le choix « Voix de l'appareil » ci-dessous ne sert que de secours.";}
 
 /* ---------- rendu ---------- */
 const im=n=>n?`<img src="${src(n)}" data-k="${n}" alt="" draggable="false" loading="lazy">`:'';
@@ -1116,7 +1137,7 @@ async function warm(){
   if(!navigator.onLine)return;
   await pool(list.filter((u,k)=>!hi[k]),4,async u=>{if(me!==warmRun)return;try{if((await fetch(u)).ok){WARM.img[0]++;drawOff()}}catch(e){}});
   for(const u of vs.filter((u,k)=>!hv[k])){if(me!==warmRun||!navigator.onLine)return;
-    for(let tries=0;tries<3;tries++){try{const r=await fetch(u);if(r.ok){WARM.voice[0]++;drawOff();break}if(r.status===503){await wait(30000);continue}}catch(e){}break}
+    for(let tries=0;tries<3;tries++){try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;drawOff();break}if(r.status===503){await wait(20000);continue}}catch(e){}break}
     await wait(300)}}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
   const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;

@@ -27,9 +27,28 @@ let windowStart = Date.now();
 let generated = 0;
 const inflight = new Map<string, Promise<Buffer>>();
 
-async function synthesize(voice: string, locale: string, rate: number, pitch: number, text: string): Promise<Buffer> {
+/**
+ * Débit vers Azure : au plus perMinute demandes par minute. Un mot touché par l'enfant attend
+ * son tour (8 s au plus) ; un téléchargement en arrière-plan (en-tête x-prefetch) laisse
+ * toujours de la place aux mots touchés et repasse plus tard.
+ */
+let stamps: number[] = [];
+async function slot(prefetch: boolean): Promise<void> {
+  for (let waited = 0; ; ) {
+    const now = Date.now();
+    stamps = stamps.filter((t) => now - t < 60_000);
+    if (config.azure.perMinute - stamps.length > (prefetch ? 3 : 0)) { stamps.push(now); return; }
+    if (prefetch || waited >= 8000) throw new HttpError(503, 'Service de voix occupé, réessayez dans un moment');
+    const ms = Math.max(100, Math.min(500, 60_000 - (now - stamps[0])));
+    await new Promise((r) => setTimeout(r, ms));
+    waited += ms;
+  }
+}
+
+async function synthesize(voice: string, locale: string, rate: number, pitch: number, text: string, prefetch: boolean): Promise<Buffer> {
   if (Date.now() - windowStart > 3600_000) { windowStart = Date.now(); generated = 0; }
   if (generated >= config.azure.maxPerHour) throw new HttpError(503, 'Trop de voix générées cette heure-ci');
+  await slot(prefetch);
   const pct = Math.round((rate - 1) * 100);
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}%`;
   const ssml = `<speak version="1.0" xml:lang="${locale}"><voice name="${xml(voice)}"><prosody rate="${sign(pct)}" pitch="${sign(pitch)}">${xml(text)}</prosody></voice></speak>`;
@@ -134,7 +153,7 @@ export async function ttsRoutes(app: FastifyInstance): Promise<void> {
       let p = inflight.get(key);
       if (!p) {
         p = (async () => {
-          const buf = await synthesize(voice, `${voice.split('-')[0]}-${voice.split('-')[1]}`, rate, pitch, q.t);
+          const buf = await synthesize(voice, `${voice.split('-')[0]}-${voice.split('-')[1]}`, rate, pitch, q.t, req.headers['x-prefetch'] === '1');
           await mkdir(path.dirname(file), { recursive: true });
           await writeFile(`${file}.tmp`, buf);
           await rename(`${file}.tmp`, file);

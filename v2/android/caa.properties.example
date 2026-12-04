@@ -1,0 +1,14 @@
+# Copier en caa.properties (jamais commité) puis lancer ./build-apk.sh
+#
+# Adresse HTTPS où tourne le serveur CAA Loui (celle que vous ouvrez dans le navigateur)
+caa.url=https://caa.exemple.fr
+# Nom sous l'icône
+caa.name=CAA Loui
+# Identifiant unique de l'application (ne plus le changer une fois installée)
+caa.appId=fr.caaloui.app
+# À augmenter à chaque nouvel APK (1, 2, 3…)
+caa.versionCode=1
+caa.versionName=1.0
+# Clé de signature : remplie par build-apk.sh à la première construction.
+# À SAUVEGARDER (fichier keystore/caa-loui.jks + ces lignes) : sans elle, impossible de
+# mettre l'application à jour sur les tablettes.

@@ -1,0 +1,8 @@
+# Réglages et clé de signature : propres à chaque installation, jamais dans le dépôt
+caa.properties
+keystore/
+*.apk
+local.properties
+.gradle/
+build/
+app/build/

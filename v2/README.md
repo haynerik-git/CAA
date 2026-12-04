@@ -138,11 +138,49 @@ langue (« Voix d'enfant ») et régler sa hauteur. Valeurs par défaut du serve
 `AZURE_VOICE_FR_GARCON=…`, `AZURE_PITCH_FR_GARCON=15`, etc. (voir `.env.example`). Les noms autres que
 français et anglais sont à vérifier dans le catalogue Azure.
 
+**Si la voix ne change pas** : le mode aidant (rubrique Voix) dit quelle voix parle et pourquoi : pas de
+clé Azure (c'est alors la voix de l'appareil, choisie masculine ou féminine d'après son nom quand c'est
+possible), ou dernière erreur d'Azure (« service occupé », « ne répond pas »…).
+
 Chaque texte n'est généré **qu'une fois** par voix (le serveur le garde dans `TTS_DIR`, la tablette aussi).
 Hors connexion, une phrase jamais entendue est rejouée mot par mot avec les voix déjà gardées, sinon avec la
 voix de l'appareil, toujours dans la langue choisie. L'offre gratuite Azure limite à 20 demandes par
-minute : le premier téléchargement des voix prend quelques minutes, l'appareil reprend tout seul. Limite de
-sécurité : `AZURE_TTS_MAX_PER_HOUR` (2000). Sans clé Azure, l'interface garde la voix de l'appareil.
+minute : le serveur ne dépasse pas 18 demandes par minute (`AZURE_TTS_PER_MINUTE`) et donne la priorité
+aux mots touchés par l'enfant ; le téléchargement en arrière-plan attend son tour (quelques minutes après
+un changement de voix). Limite de sécurité : `AZURE_TTS_MAX_PER_HOUR` (2000). Sans clé Azure, l'interface garde la voix de l'appareil.
+
+### Application Android (APK)
+
+`v2/android` est une **Trusted Web Activity** : une petite application Android qui ouvre le site en plein
+écran avec le moteur de Chrome. Même interface, même mode hors connexion, et les mises à jour du serveur
+arrivent sans republier l'APK. Il faut que le site soit en **HTTPS**, et Chrome (ou un navigateur
+compatible) sur la tablette ; sinon l'application s'affiche dans une WebView.
+
+Prérequis sur la machine qui construit : Java 17 ou plus, et le kit Android en ligne de commande :
+
+```bash
+mkdir -p ~/android-sdk/cmdline-tools && cd ~/android-sdk/cmdline-tools
+curl -LO https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+unzip commandlinetools-linux-*.zip && mv cmdline-tools latest
+yes | latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
+export ANDROID_HOME=~/android-sdk
+```
+
+Construction :
+
+```bash
+cd v2/android
+cp caa.properties.example caa.properties   # puis caa.url=https://votre-adresse
+./build-apk.sh                              # → android/caa-loui.apk
+```
+
+À la première construction, le script crée la **clé de signature** (`keystore/caa-loui.jks`, mot de passe
+dans `caa.properties`) : **sauvegardez ces deux fichiers**, sans eux les tablettes refuseront les mises à
+jour de l'application. Le script affiche ensuite deux lignes à ajouter dans `v2/server/.env`
+(`ANDROID_APP_ID`, `ANDROID_CERT_SHA256`) : le serveur publie alors `/.well-known/assetlinks.json` et
+l'application s'ouvre sans barre d'adresse. Pour installer : copier l'APK sur la tablette et l'ouvrir
+(autoriser « sources inconnues »), ou `adb install caa-loui.apk`. Nouvelle version : augmenter
+`caa.versionCode` puis relancer le script.
 
 ### Mode modification
 
@@ -210,8 +248,8 @@ PIN `1234`. Les modifications restent dans le navigateur ; « Réinitialiser la 
 ## Prochaines étapes
 
 1. ~~Brancher l'interface sur l'API avec écran de connexion et liaison de la tablette.~~ Fait.
-2. ~~Hors connexion, installable~~ fait. Reste : réécriture React + TypeScript (Vite) quand l'interface
-   se stabilise, emballage Android (APK) avec Capacitor si une vraie application est souhaitée.
+2. ~~Hors connexion, installable, APK Android~~ fait. Reste : réécriture React + TypeScript (Vite) quand
+   l'interface se stabilise.
 3. ~~Voix d'enfant Azure, gardée hors connexion~~ fait (clé Azure à fournir).
 4. ~~Mode édition complet~~ fait.
 5. Vidéos de signes stockées sur le serveur et partagées entre les adultes du profil.

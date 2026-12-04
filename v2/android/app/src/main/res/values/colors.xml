@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mêmes couleurs que l'interface (bandeau de la phrase, fond) -->
+    <color name="statusBar">#BFE2F8</color>
+    <color name="navigationBar">#F5FAFF</color>
+</resources>
