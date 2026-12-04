@@ -59,6 +59,7 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `tapoter` : toucher plusieurs fois ;
 - `cercle`, `zigzag`, `vibrer`, `agiter doigts` ;
 - `hocher` : le poignet se plie vers le bas et revient ;
+- `basculer` : la main penche vers le visage, comme un verre qu'on boit ;
 - `tracer j`, `tracer z` : dessiner la lettre ;
 - une direction (`haut`, `avant`, `soi`…) : la main se déplace, en aller-retour si
   `repetitions` est plus grand que 1 ;

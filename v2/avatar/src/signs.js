@@ -75,11 +75,11 @@ export const DIRS = { haut: [0, 1, 0], bas: [0, -1, 0], avant: [0, 0, 1], soi: [
 
 /** Mouvements. */
 export const MOUVEMENTS = ['tourner', 'balancer', 'secouer', 'tapoter', 'cercle', 'agiter doigts', 'zigzag', 'vibrer',
-  'hocher', 'tracer j', 'tracer z',
+  'hocher', 'basculer', 'tracer j', 'tracer z',
   'haut', 'bas', 'avant', 'arriere', 'soi', 'gauche', 'droite', 'dedans', 'dehors', 'vers <lieu>', 'devient <forme>', 'ouvrir', 'fermer'];
 const MOUV_ALIAS = { rotation: 'tourner', tourne: 'tourner', helice: 'tourner', tournoyer: 'tourner', pivoter: 'balancer', osciller: 'balancer',
   essuie: 'balancer', 'poignet': 'secouer', tourner_poignet: 'secouer', taper: 'tapoter', toucher: 'tapoter', frapper: 'tapoter',
-  rond: 'cercle', cercles: 'cercle', j: 'tracer j', z: 'tracer z', 'dessiner j': 'tracer j', 'dessiner z': 'tracer z', 'hochement': 'hocher', 'plier poignet': 'hocher', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
+  rond: 'cercle', cercles: 'cercle', pencher: 'basculer', boire: 'basculer', verser: 'basculer', j: 'tracer j', z: 'tracer z', 'dessiner j': 'tracer j', 'dessiner z': 'tracer z', 'hochement': 'hocher', 'plier poignet': 'hocher', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
   monter: 'haut', descendre: 'bas', avancer: 'avant', reculer: 'arriere', 'vers soi': 'soi' };
 
 export const VISAGES = ['neutre', 'sourire', 'sourcils leves', 'sourcils fronces', 'joues gonflees', 'bouche o', 'bouche ouverte',

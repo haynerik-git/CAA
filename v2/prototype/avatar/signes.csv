@@ -1,3 +1,8 @@
 mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
 hélicoptère / helicóptero;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le mât
 hélicoptère / helicóptero;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;La main à plat sur le bout de l'index : les pales qui tournent
+manger / comer;1;droite;index;neutre centre;soi;haut;;;0.35;;Index levé, main en position neutre
+manger / comer;2;droite;index;bouche bas loin;soi;haut;soi;2;1.3;;Vient deux fois vers la bouche
+boire / beber;1;droite;c;neutre centre;dedans;avant;;;0.35;;Main en C, comme si elle tenait un verre
+boire / beber;2;droite;c;neutre centre;dedans;avant;vers bouche avant + basculer;;1.3;;Monte vers la bouche en basculant
+encore / más;1;droite;plate;poitrine proche;soi;dedans;tapoter;2;1.1;;Main plate qui tape deux fois sur le torse
