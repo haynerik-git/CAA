@@ -35,3 +35,9 @@ obrir / ouvrir;2;droite;plate;neutre dehors loin;dedans;haut;;;0.6;;La main droi
 rentar / laver;1;droite;cinq;joue;soi;haut;cercle;2;1.2;;Mira què dic : main ouverte qui frotte la joue
 anar / aller;1;droite;plate;epaule;avant;haut;;;0.35;;Mira què dic : main levée
 anar / aller;2;droite;plate;neutre loin;bas;avant;;;0.6;;Elle part vers l'avant
+grua / grue;1;gauche;plate;poitrine haut avant;bas;droite;;;0.35;;Mira què dic : main gauche à plat, la flèche de la grue
+grua / grue;1;droite;pince;autre main dessous;avant;bas;;;0.35;;La main droite en pince accrochée dessous
+grua / grue;2;droite;pince;autre main dessous gauche;avant;bas;;;1;;Elle glisse le long de la flèche
+monopatí / skateboard;1;gauche;plate;neutre bas avant centre gauche;bas;avant;gauche;1;1.2;;Mira què dic : deux mains à plat, les pieds sur la planche, qui roulent
+monopatí / skateboard;1;droite;plate;neutre bas avant centre droite;bas;avant;gauche;1;1.2;;
+excavadora / pelleteuse;1;deux;griffe;neutre haut dehors;soi;bas;bas;2;1.5;;Mira què dic : deux mains en griffe qui creusent deux fois

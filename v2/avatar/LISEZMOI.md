@@ -91,6 +91,7 @@ hélicoptère;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonfl
 Chaque mot est fait à partir d'une vidéo de référence, regardée image par image :
 - LSF : le dictionnaire [Elix](https://dico.elix-lsf.fr) ;
 - LSC : [Mira què dic!](https://mqdic.edigital.cat) ;
+- LSE : [Spread the Sign](https://www.spreadthesign.com/es.es/) ;
 - sinon une description donnée par la famille.
 
 La colonne `note` dit d'où vient chaque geste. Les vidéos ne sont pas copiées dans

@@ -38,3 +38,12 @@ ouvrir;2;deux;plate;neutre dehors;dedans;haut;;;0.6;;Elles s'ouvrent comme les b
 laver;1;droite;cinq;devant visage proche;soi;haut;;;0.3;;Elix : main ouverte devant le visage
 laver;2;droite;cinq;poitrine haut avant;soi;haut;;;0.6;;Elle descend devant le visage
 aller;1;droite;index;poitrine avant;bas;avant;avant;1;0.8;;Signe courant, la vidéo Elix étant ambiguë : l'index part vers l'avant. À vérifier
+grue;1;gauche;bec;tete haut gauche gauche;bas;dedans;;;0.45;;Elix (engin de levage) : bras gauche levé, la main pliée en haut : le mât et la flèche
+grue;1;droite;crochet;epaule dehors loin;soi;bas;;;0.45;;La main droite pend comme le crochet
+grue;2;droite;crochet;epaule dehors loin;soi;bas;bas;2;1.4;joues gonflees;Le crochet descend et remonte
+skateboard;1;gauche;plate;neutre bas avant;haut;droite;;;0.35;;Elix : la main gauche à plat, la planche
+skateboard;1;droite;v;autre main;soi;bas;;;0.35;;L'index et le majeur, les jambes, debout sur la planche. À vérifier
+skateboard;2;gauche;plate;neutre bas avant gauche;haut;droite;;;0.8;;Ils roulent ensemble
+skateboard;2;droite;v;autre main;soi;bas;;;0.8;;
+pelleteuse;1;droite;griffe;poitrine avant gauche;soi;bas;;;0.35;;Elix : avant-bras à l'horizontale, la main en griffe vers le bas : le godet
+pelleteuse;2;droite;griffe;poitrine avant gauche;soi;bas;hocher;2;1.4;;Le godet creuse deux fois

@@ -1,1 +1,12 @@
 mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
+avión / avion;1;droite;y;epaule avant;bas;avant;;;0.35;;Spread the Sign : main en Y, paume vers le bas, près de l'épaule
+avión / avion;2;droite;y;neutre haut loin;bas;avant;;;0.7;;Elle vole vers l'avant
+grúa / grue;1;droite;crochet;poitrine avant;soi;bas;haut;2;1.4;bouche o;Spread the Sign : deux mains en crochet qui enroulent le câble
+grúa / grue;1;gauche;crochet;poitrine avant bas;soi;bas;bas;2;1.4;;
+monopatín / skateboard;1;gauche;plate;neutre bas avant;haut;droite;;;0.35;;Spread the Sign : la main gauche, la planche. À vérifier
+monopatín / skateboard;1;droite;v;autre main;soi;bas;;;0.35;;Les jambes (index et majeur) debout dessus
+monopatín / skateboard;2;gauche;plate;neutre bas avant gauche;haut;droite;;;0.8;;Ils avancent ensemble
+monopatín / skateboard;2;droite;v;autre main;soi;bas;;;0.8;;
+excavadora / pelleteuse;1;gauche;plate;neutre bas avant;bas;droite;;;0.35;;Spread the Sign : avant-bras gauche à l'horizontale, le bras de la machine
+excavadora / pelleteuse;1;droite;griffe;neutre gauche;soi;bas;;;0.35;;La main droite en griffe, le godet
+excavadora / pelleteuse;2;droite;griffe;neutre gauche;soi;bas;hocher;2;1.3;;Il creuse deux fois
