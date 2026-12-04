@@ -59,3 +59,22 @@ tigre;2;deux;cinq;poitrine proche;soi;dedans;dehors;2;1.2;;Puis sur la poitrine,
 girafa / girafe;1;droite;c;cou avant;soi;haut;;;0.4;;Mira què dic : main en C autour du cou
 girafa / girafe;2;droite;bec;tempe haut dehors;avant;avant;;;1;;Le bras se dresse, main pliée en haut : le long cou et la tête
 girafa / girafe;2;gauche;index;poitrine avant;bas;droite;;;1;;L'index gauche montre le coude droit
+aranya / araignée;1;droite;griffe;neutre haut droite;bas;avant;gauche + agiter doigts;;1.6;;Mira què dic : main en griffe, paume vers le bas, qui avance en agitant les doigts (les pattes)
+Escorpí / Scorpion;1;gauche;index;ventre haut avant;bas;droite;;;0.4;;Mira què dic : index gauche à l'horizontale, pointé vers le coude droit
+Escorpí / Scorpion;1;droite;index;epaule haut avant;avant;haut;;;0.4;;Avant-bras droit dressé, index levé : la queue
+Escorpí / Scorpion;2;droite;crochet;epaule haut avant;avant;haut;hocher;2;1.2;;L'index se plie deux fois : le dard
+Pop / Poulpe;1;droite;griffe;epaule haut avant dehors;bas;bas;agiter doigts;;1.5;;Mira què dic : main levée, doigts pendants vers le bas qui bougent : les tentacules
+Medusa / Méduse;1;droite;griffe;neutre haut;bas;dedans;;;0.4;;Mira què dic : main en griffe, doigts vers le milieu. À vérifier
+Medusa / Méduse;2;droite;griffe;epaule haut avant dehors;bas;avant;agiter doigts;;1.2;;Elle part sur le côté et vers le haut en bougeant les doigts, comme une méduse qui nage
+cranc / crabe;1;deux;v;neutre haut dehors;avant;avant dedans;devient pince;3;1.4;;Mira què dic : deux mains de chaque côté, les doigts se ferment comme des pinces. À vérifier
+pilota / ballon;1;deux;griffe;neutre;dedans;avant haut;;;1.2;;Mira què dic : deux mains en griffe face à face, comme tenant une balle
+pintar / peindre;1;droite;u;epaule haut avant dehors;avant;haut;;;0.4;;Mira què dic : deux doigts serrés levés, comme un pinceau
+pintar / peindre;2;droite;u;neutre avant dehors;bas;avant;hocher;2;1;;Ils descendent en coups de pinceau
+saltar / sauter;1;gauche;plate;neutre bas avant;haut;dedans;;;1.4;;Mira què dic : main gauche à plat, paume vers le haut : le sol
+saltar / sauter;1;droite;v;neutre haut loin;soi;bas;;;0.5;;Main droite en V renversé, levée : les jambes en l'air
+saltar / sauter;2;droite;v;autre main;soi;bas;;;0.5;;Elle retombe sur la paume gauche
+Estimar / aimer;1;droite;plate;poitrine gauche;soi;gauche haut;;;0.4;sourire;Mira què dic : bras croisés, mains à plat sur la poitrine
+Estimar / aimer;1;gauche;plate;poitrine droite;soi;droite haut;;;0.4;sourire;
+Estimar / aimer;2;droite;plate;poitrine gauche;soi;gauche haut;;;0.8;sourire;On serre contre soi
+Estimar / aimer;2;gauche;plate;poitrine droite;soi;droite haut;;;0.8;sourire;
+Plorar / pleurer;1;droite;index;joue haut;soi;haut;bas;2;1.2;sourcils froncés;Mira què dic : l'index sous l'œil descend deux fois sur la joue : les larmes

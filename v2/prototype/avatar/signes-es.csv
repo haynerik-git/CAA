@@ -30,3 +30,21 @@ león / lion;2;deux;griffe;epaule avant dehors;avant;haut;agiter doigts;;1;;Elle
 tigre;1;deux;cinq;poitrine proche centre;soi;dedans;;;0.4;;Spread the Sign : deux mains ouvertes sur la poitrine
 tigre;2;deux;griffe;poitrine proche dehors;soi;dedans;;;0.8;;Elles glissent vers l'extérieur en pliant les doigts : les rayures
 jirafa / girafe;1;droite;corne;epaule haut avant;avant;haut;haut;1;1;;Spread the Sign : main en corne levée à côté du visage, la tête et les cornes de la girafe. À vérifier
+araña / araignée;1;droite;griffe;neutre haut droite;bas;avant;gauche + agiter doigts;;1.6;;Spread the Sign : main en griffe, paume vers le bas, qui avance en agitant les doigts
+Escorpión / Scorpion;1;gauche;plate;ventre haut avant;bas;droite;;;0.4;;Spread the Sign : avant-bras gauche à l'horizontale, main à plat
+Escorpión / Scorpion;1;droite;index;neutre haut;avant;haut;;;0.4;;Avant-bras droit dressé, coude sur la main gauche, index levé : la queue
+Escorpión / Scorpion;2;droite;crochet;neutre haut;avant;haut;hocher;2;1.2;;L'index se plie deux fois : le dard
+Pulpo / Poulpe;1;droite;index;neutre haut droite;avant;haut;bas;2;1.3;;Spread the Sign : deux index qui montent et descendent en alternance : les tentacules. À vérifier
+Pulpo / Poulpe;1;gauche;index;neutre haut gauche;avant;bas;haut;2;1.3;;
+Medusa / Méduse;1;droite;griffe;neutre haut;bas;bas;haut + agiter doigts;2;1.5;;Spread the Sign : main en griffe, doigts vers le bas, qui monte et descend en bougeant les doigts (la signeuse est gauchère). À vérifier
+cangrejo / crabe;1;deux;pince;neutre haut dehors;avant;avant;devient poing;3;1.4;;Spread the Sign : deux mains en pince de chaque côté, qui pincent : les pinces du crabe. À vérifier
+pelota / ballon;1;deux;griffe;neutre haut dehors;dedans;haut;;;0.5;;Spread the Sign : deux mains en griffe qui dessinent une boule, d'en haut
+pelota / ballon;2;deux;griffe;neutre bas centre;haut;avant;;;0.7;;jusqu'en bas, paumes vers le haut
+Bicicleta / Velo;1;droite;a;neutre;bas;avant;cercle;2;1.4;;Spread the Sign : deux poings qui tournent l'un au-dessus de l'autre, comme des pédales. À vérifier
+Bicicleta / Velo;1;gauche;a;ventre haut avant;bas;avant;cercle;2;1.4;;
+pintar / peindre;1;droite;plate;neutre haut;avant;haut;hocher;3;1.3;;Spread the Sign : main à plat levée, le poignet se plie plusieurs fois comme un pinceau sur un mur
+saltar / sauter;1;gauche;plate;neutre bas avant;haut;dedans;;;1.4;;Spread the Sign : main gauche à plat, paume vers le haut : le sol
+saltar / sauter;1;droite;v;autre main haut;soi;bas;haut;3;1.4;;La main droite en V renversé saute plusieurs fois au-dessus
+Agradecido / Reconnaissant;1;deux;plate;epaule avant;soi;haut dedans;hocher;2;1.2;sourire;Spread the Sign : deux mains à plat près des épaules, qui se plient deux fois vers l'avant. À vérifier
+Amar / aimer;1;droite;cinq;poitrine gauche;soi;gauche;;;1.3;yeux fermes;Spread the Sign : main ouverte posée sur le cœur (majeur plié contre la poitrine). À vérifier
+Llorar / pleurer;1;deux;poing;joue dehors;soi;haut;secouer;3;1.4;sourcils froncés;Spread the Sign : deux poings sous les yeux qui frottent : on pleure

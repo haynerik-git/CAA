@@ -63,3 +63,13 @@ chien;1;droite;plate;ventre haut dehors;bas;avant;tapoter;2;1.1;;Elix (vidéo «
 lion;1;deux;griffe;tempe haut dehors;dedans;haut;;;0.4;;Elix : deux mains en griffe au-dessus de la tête
 lion;2;deux;griffe;epaule avant dehors;dedans;haut;agiter doigts;;1;sourcils froncés;Elles descendent de chaque côté de la tête : la crinière
 tigre;1;deux;griffe;neutre haut dehors;avant;haut;avant;1;0.9;sourcils froncés;Elix (vidéo « jeu ») : deux mains en griffe, paumes vers l'avant, les pattes. À vérifier
+araignée;1;droite;griffe;neutre haut droite;bas;avant;gauche + agiter doigts;;1.6;;Elix : main en griffe, paume vers le bas, qui avance de côté en agitant les doigts (les pattes)
+Scorpion;1;gauche;plate;ventre haut avant;bas;droite;;;0.4;;Elix (sens « signe du zodiaque », geste du scorpion) : avant-bras gauche à l'horizontale
+Scorpion;1;droite;index;neutre haut;avant;haut;;;0.4;;Avant-bras droit dressé, coude sur la main gauche, index levé : la queue
+Scorpion;2;droite;crochet;neutre haut;avant;haut;hocher;2;1.2;;L'index se plie deux fois : le dard. À vérifier (sens zodiaque dans Elix)
+Étoile de mer;1;deux;pince;neutre centre;avant;haut;;;0.4;;Elix : deux mains en pince réunies devant la poitrine. À vérifier
+Étoile de mer;2;deux;pince;epaule haut dehors dehors;avant;haut;;;0.6;;Elles s'écartent en haut : deux branches de l'étoile
+Étoile de mer;3;droite;pince;epaule haut dehors dehors;avant;haut;;;0.6;;Puis une main reste en haut et l'autre descend : les autres branches
+Étoile de mer;3;gauche;pince;neutre bas dehors dehors;avant;bas;;;0.6;;
+crabe;1;deux;v;neutre haut dehors;avant;haut dedans;devient pince;3;1.4;;Elix : deux mains de chaque côté, les doigts s'ouvrent et se ferment comme des pinces. À vérifier
+Excité;1;deux;griffe;poitrine;soi;haut;haut;3;1;sourcils levés;Elix (sens « agité ») : deux mains en griffe qui frottent la poitrine vers le haut, vite. À vérifier
