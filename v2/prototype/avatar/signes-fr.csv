@@ -212,3 +212,45 @@ autruche;1;droite;bec;menton droite avant;avant;haut;hocher;2;1.5;;Avant-bras dr
 parasol;1;gauche;plate;neutre centre bas;bas;droite;;;0.5;;Elix : avant-bras gauche à l'horizontale
 parasol;1;droite;poing;neutre centre;gauche;haut;;;0.5;;Poing droit posé dessus : il tient le mât
 parasol;2;droite;poing;tete droite haut;avant;haut;haut;;1;;Il monte bien au-dessus de la tête : le parasol planté. À vérifier
+chaussures;1;gauche;plate;neutre centre;bas;droite;;;0.45;;Elix : deux mains plates paumes vers le bas, l'une au-dessus de l'autre
+chaussures;1;droite;plate;neutre centre haut;bas;gauche;;;0.45;;
+chaussures;2;gauche;plate;neutre centre haut;bas;droite;;;0.45;;Elles passent l'une sur l'autre en alternance. À vérifier
+chaussures;2;droite;plate;neutre centre;bas;gauche;;;0.45;;
+chaussures;3;gauche;plate;neutre centre;bas;droite;;;0.45;;
+chaussures;3;droite;plate;neutre centre haut;bas;gauche;;;0.45;;
+tablier;1;deux;pince;poitrine haut dehors;soi;bas;;;0.45;;Elix : les deux mains pincent les bretelles en haut de la poitrine
+tablier;2;deux;pince;ventre haut dehors dehors;soi;bas;;;0.7;;Elles descendent le long du corps jusqu'aux hanches
+manteau;1;deux;poing;epaule avant;soi;haut;;;0.45;;Elix : deux poings tiennent les revers du manteau près des épaules
+manteau;2;deux;poing;poitrine avant;soi;haut;;;0.6;;Ils se rejoignent devant la poitrine : on ferme le manteau
+bleu;1;droite;b;epaule haut avant dehors;avant;haut;hocher;2;1.2;;Elix : main en B levée près de l'épaule, les doigts se plient deux fois
+blanc;1;droite;pince;cou bas avant;soi;haut;;;0.4;;Elix (vidéo rangée sous « blanchir », geste de la couleur) : doigts pincés sur le col
+blanc;2;droite;cinq;epaule haut avant dehors;avant;haut;ouvrir;;0.7;;La main s'éloigne en s'ouvrant
+orange;1;gauche;griffe;neutre centre;haut;avant;;;1.3;;Elix (vidéo rangée sous la ville, geste du fruit) : main gauche en griffe, paume vers le haut
+orange;1;droite;griffe;autre main haut;bas;avant;tourner;2;1.3;;La main droite en griffe au-dessus tourne, comme pour presser une orange. À vérifier
+vert;1;droite;v;epaule haut avant;avant;haut;secouer;2;1;;Elix (vidéo courte, signée par un enfant) : main en V levée, le poignet tourne. À vérifier
+jaune;1;droite;y;epaule haut avant dehors;avant;haut;secouer;3;1.2;;Elix : main en Y levée à côté de l'épaule, le poignet tourne
+bélier;1;deux;index;tempe dehors;avant;haut;;;0.4;;Elix : les deux index partent des tempes vers le haut puis tournent vers l'avant et l'intérieur : les cornes enroulées
+bélier;2;deux;index;oreille dehors haut;bas;dedans;;;0.5;;
+bélier;3;deux;index;tempe dehors;avant;haut;;;0.5;;
+bison;1;deux;y;tempe dehors;avant;dedans;;;0.4;sourcils froncés;Elix : deux mains en Y, pouces contre les tempes, puis écartées sur les côtés de la tête : les cornes. À vérifier (forme)
+bison;2;deux;y;tempe dehors loin;avant;dedans;;;0.7;sourcils froncés;
+blaireau;1;droite;plate;nez;soi;haut;;;0.4;;Elix : la main part du nez et passe sur le dessus de la tête vers l'arrière : la bande du blaireau. À vérifier (forme)
+blaireau;2;droite;plate;tete;bas;soi;;;0.7;;
+boeuf / bœuf;1;deux;y;tempe;avant;haut;;;0.4;;Elix : deux mains en Y, pouces contre les tempes, qui s'écartent vers le haut : les cornes. Sens noté dans Elix : « chair de bœuf », mais la vidéo montre les cornes
+boeuf / bœuf;2;deux;y;tempe dehors haut;avant;haut;;;0.7;;
+caméléon;1;deux;c;joue dehors;avant;haut;secouer;3;1.4;;Elix : deux mains en C autour des yeux, qui pivotent : les yeux du caméléon qui tournent. À vérifier
+castor;1;gauche;plate;neutre centre;bas;gauche;;;0.4;;Elix : bras gauche à plat devant le corps
+castor;1;droite;plate;neutre droite;gauche;bas;hocher;3;1.3;;La main droite, doigts vers le bas, frappe comme la queue du castor. À vérifier
+cerf;1;deux;cinq;tempe;avant;haut;;;0.4;;Elix : deux mains doigts écartés aux tempes, qui montent et s'écartent : les bois du cerf
+cerf;2;deux;cinq;tempe haut dehors;avant;haut;;;0.8;;
+chèvre;1;droite;c;menton dessous;haut;gauche;;;0.4;;Elix : la main sous le menton se referme et descend : la barbiche. À vérifier
+chèvre;2;droite;pince;menton bas;soi;bas;;;0.7;;
+cigogne;1;droite;bec;bouche;bas;avant;;;0.4;;Elix (filmé de profil) : la main en bec part de la bouche et s'allonge vers l'avant : le long bec. À vérifier
+cigogne;2;droite;bec;bouche avant loin;bas;avant;;;0.8;;
+cigale;1;droite;cinq;neutre;soi;gauche;vibrer;;1.5;;Elix : main doigts écartés devant la poitrine qui vibre : les ailes qui crissent. À vérifier
+colibri;1;droite;bec;bouche avant loin;bas;avant;;;1.5;;Elix : la main droite en bec devant la bouche : le long bec
+colibri;1;gauche;plate;neutre haut gauche;avant;haut;vibrer;;1.5;;La main gauche bat très vite : les ailes
+coq;1;droite;cinq;front haut;dedans;haut;tapoter;2;1.2;;Elix : main doigts écartés, pouce sur le front : la crête
+corbeau;1;droite;bec;bouche avant;bas;avant;;;0.5;;Elix : la main en bec devant la bouche (le bec), puis l'index glisse sur le sourcil (« noir »). À vérifier
+corbeau;2;droite;index;yeux haut;bas;gauche;droite;;0.8;;
+tête;1;droite;plate;tempe haut;dedans;haut;;;1.2;;Elix : la main à plat posée sur le côté de la tête

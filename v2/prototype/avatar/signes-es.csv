@@ -194,3 +194,26 @@ rastrillo / râteau de plage;1;gauche;poing;neutre centre;soi;droite;soi;2;1.2;;
 rastrillo / râteau de plage;2;gauche;plate;neutre centre;bas;droite;;;1.2;;Avant-bras gauche à l'horizontale
 rastrillo / râteau de plage;2;droite;cinq;dos autre main dessous;soi;bas;soi;2;1.2;;Main droite doigts écartés vers le bas : les dents du râteau. À vérifier
 burro / âne;1;deux;plate;tempe dehors;avant;haut;hocher;3;1.3;;Spread the Sign : deux mains à plat à côté de la tête, paumes vers l'avant : les oreilles
+delantal / tablier;1;deux;pince;poitrine haut dehors;soi;bas;;;0.4;;Spread the Sign : les mains pincent le haut du tablier
+delantal / tablier;2;deux;plate;ventre haut dehors dehors;bas;dedans;;;0.7;;Elles descendent sur les hanches, paumes vers le bas
+abrigo / manteau;1;deux;poing;epaule haut avant;soi;haut;;;0.45;;Spread the Sign : deux poings tiennent les revers du manteau près des épaules
+abrigo / manteau;2;deux;poing;poitrine avant centre;soi;haut;;;0.6;;Ils se rejoignent devant la poitrine
+negro / noir;1;gauche;u;neutre centre;bas;droite;;;1.2;;Spread the Sign : main gauche, deux doigts tendus vers la droite
+negro / noir;1;droite;u;dos autre main;bas;gauche;tapoter;2;1.2;;Les deux doigts droits tapent sur les doigts gauches. À vérifier
+azul / bleu;1;droite;plate;menton dessous;bas;gauche;;;0.4;;Spread the Sign : main à plat sous le menton
+azul / bleu;2;droite;y;epaule haut avant dehors;avant;haut;secouer;2;0.9;;Puis main en Y levée à côté de l'épaule, le poignet tourne. À vérifier
+blanco / blanc;1;droite;pince;poitrine;soi;gauche;;;0.4;;Spread the Sign : doigts réunis posés sur la poitrine
+blanco / blanc;2;droite;cinq;poitrine avant;soi;gauche;ouvrir;;0.7;;La main s'écarte un peu en s'ouvrant
+naranja / orange;1;deux;griffe;neutre haut dehors;dedans;avant;secouer;2;1.2;;Spread the Sign : deux mains en griffe tiennent une boule (l'orange) et la font tourner
+verde / vert;1;droite;index;menton;dedans;haut;secouer;2;1;;Spread the Sign : index tendu contre le menton, le poignet tourne. À vérifier
+amarillo / jaune;1;droite;crochet;bouche droite;soi;gauche;tapoter;2;1;;Spread the Sign : un doigt plié contre les lèvres, les autres écartés. À vérifier
+rojo / rouge;1;droite;index;bouche;soi;haut;bas;;0.8;;Spread the Sign : index sur les lèvres qui descend vers le menton
+marrón / marron;1;droite;index;menton droite;soi;gauche;secouer;2;1;;Spread the Sign : index contre le côté du menton. À vérifier
+playa / plage;1;deux;plate;poitrine haut avant centre;bas;avant;dehors;2;1.4;;Spread the Sign : deux mains à plat, paumes vers le bas, s'écartent sur les côtés
+buey / bœuf;1;droite;plate;menton avant;bas;gauche;hocher;2;1.3;;Spread the Sign : main à plat sous le nez, bras à l'horizontale, qui se plie vers le bas. À vérifier
+cabra / chèvre;1;deux;index;tempe haut;avant;haut;hocher;2;1.2;;Spread the Sign : deux index levés sur le front : les cornes
+gallo / coq;1;droite;pince;front;avant;haut;;;0.4;;Spread the Sign : la main droite part du front et se lève en V (la crête), la gauche en V devant la poitrine. À vérifier
+gallo / coq;2;droite;v;front haut avant;avant;haut;;;0.8;;
+gallo / coq;2;gauche;v;neutre haut;bas;droite;;;0.8;;
+cabeza / tête;1;droite;plate;tempe haut;dedans;haut;;;0.5;;Spread the Sign : la main touche le côté de la tête, puis les deux mains en C dessinent la tête
+cabeza / tête;2;deux;c;neutre haut;dedans;haut;;;0.8;;
