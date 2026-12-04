@@ -1,8 +1,16 @@
 # Avatar 3D en langue des signes
 
 L'avatar est un personnage en 3D, dessiné dans le navigateur. Il n'y a pas de modèle à
-télécharger ni de service extérieur. Il signe les mots décrits dans
-[`v2/prototype/avatar/signes.csv`](../prototype/avatar/signes.csv). Dans l'application, il
+télécharger ni de service extérieur. Chaque langue a sa propre langue des signes, donc son fichier :
+
+| langue de l'application | langue des signes | fichier |
+|---|---|---|
+| français | LSF | [`signes-fr.csv`](../prototype/avatar/signes-fr.csv) |
+| catalan | LSC | [`signes-ca.csv`](../prototype/avatar/signes-ca.csv) |
+| espagnol | LSE | [`signes-es.csv`](../prototype/avatar/signes-es.csv) |
+
+L'avatar prend le fichier de la langue choisie dans l'application. Si un mot n'est pas dans ce
+fichier, il n'est pas signé : la carte du picto s'affiche à sa place. Dans l'application, il
 apparaît quand on appuie sur « Dire », mot par mot. Un mot qui a aussi une vidéo filmée suit le
 réglage « montrer d'abord l'avatar ou la vidéo ».
 
@@ -11,7 +19,7 @@ réglages, rubrique « Langue des signes »). On y colle des lignes et on voit l
 tout de suite. L'atelier signale chaque mot qu'il ne comprend pas, propose une vue de côté et
 un zoom sur les mains.
 
-## Le fichier `signes.csv`
+## Les fichiers `signes-xx.csv`
 
 Il s'ouvre dans Excel ou LibreOffice. Le séparateur est le point-virgule ; la virgule et la
 tabulation sont aussi acceptées. La première ligne donne le nom des colonnes. Ensuite, il y a
@@ -19,7 +27,7 @@ tabulation sont aussi acceptées. La première ligne donne le nom des colonnes. 
 
 | colonne | contenu | exemple |
 |---|---|---|
-| `mot` | le mot. Plusieurs langues : séparer par `/` | `hélicoptère / helicóptero` |
+| `mot` | le mot, dans la langue du fichier. D'autres écritures : séparer par `/` | `voler / vouloir` |
 | `etape` | 1, 2, 3… Deux lignes avec le même numéro = les deux mains en même temps | `1` |
 | `main` | `droite`, `gauche` ou `deux` (même geste, en miroir) | `droite` |
 | `forme` | forme de la main (liste ci-dessous) | `plate` |
@@ -74,15 +82,25 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 
 ```
 mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
-hélicoptère / helicóptero;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le mât
-hélicoptère / helicóptero;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;Les pales
+hélicoptère;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le mât
+hélicoptère;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;Les pales
 ```
+
+## D'où viennent les gestes
+
+Chaque mot est fait à partir d'une vidéo de référence, regardée image par image :
+- LSF : le dictionnaire [Elix](https://dico.elix-lsf.fr) ;
+- LSC : [Mira què dic!](https://mqdic.edigital.cat) ;
+- sinon une description donnée par la famille.
+
+La colonne `note` dit d'où vient chaque geste. Les vidéos ne sont pas copiées dans
+l'application : elles servent seulement de modèle.
 
 ## L'alphabet
 
-`v2/prototype/avatar/alphabet.csv` contient les 26 lettres, une par ligne. Il est séparé des
+`v2/prototype/avatar/alphabet-fr.csv` contient les 26 lettres, une par ligne. Il est séparé des
 mots pour que la lettre « A » ne soit pas prise pour le mot « à ». Dans l'atelier, choisir
-`alphabet.csv` dans « Fichier », puis « Tout enchaîner » pour voir toutes les lettres. Les
+`alphabet-fr.csv` dans « Fichier », puis « Tout enchaîner » pour voir toutes les lettres. Les
 lettres marquées « À vérifier » dans la colonne `note` sont celles où la LSF diffère de
 l'alphabet américain (A, F, G, H, M, N, P, Q, T) : elles sont à valider.
 

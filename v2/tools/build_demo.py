@@ -106,7 +106,7 @@ def main() -> None:
     page = page.replace('  registerSW();\n', '', 1)
     # Avatar 3D : le module et le fichier des signes sont inclus dans la page (pas de serveur).
     av_js = (V2 / 'prototype' / 'avatar' / 'avatar.js').read_text(encoding='utf-8')
-    av_csv = (V2 / 'prototype' / 'avatar' / 'signes.csv').read_text(encoding='utf-8')
+    av_csv = {f.stem.split('-', 1)[1]: f.read_text(encoding='utf-8') for f in sorted((V2 / 'prototype' / 'avatar').glob('signes-*.csv'))}
     js = lambda x: json.dumps(x, ensure_ascii=False).replace('</', '<\\/')
     avatar = (f'<script>window.AVATAR_CSV={js(av_csv)};'
               f'window.AVATAR_URL=URL.createObjectURL(new Blob([{js(av_js)}],{{type:"text/javascript"}}));</script>')

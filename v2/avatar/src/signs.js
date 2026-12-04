@@ -44,12 +44,13 @@ export const FORMES = {
   w: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], C], ecart: 0.8, pouce: [10, 45, -90, 50, 35] },
   trois: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], C], ecart: 0, pouce: [10, 45, -90, 50, 35] },
   t: { d: [[60, 70, 45], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0.7, pouce: [15, 45, -90, 25, 20] },
+  lcrochet: { d: [[0, 80, 70], C, C, C], ecart: 0, pouce: [-65, 0, -70, 0, 0] },
   repos: { d: [[12, 18, 10], [14, 20, 10], [16, 22, 12], [18, 24, 12]], ecart: 0.2, pouce: [0, 15, -70, 10, 10] },
 };
 const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
   '1': 'index', doigt: 'index', deux: 'v', '2': 'v', paix: 'v', 'deux serres': 'u', '3': 'trois', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
   pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet',
-  telephone: 'y', 'pouce leve': 'pouce', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
+  telephone: 'y', 'pouce leve': 'pouce', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', 'l crochu': 'lcrochet', 'l crochet': 'lcrochet', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
 
 /** Lieux : position du milieu de la paume, pour la main droite (la gauche est symétrique).
  *  x vers la gauche du personnage, y vers le haut, z vers l'avant (vers l'enfant qui regarde). */

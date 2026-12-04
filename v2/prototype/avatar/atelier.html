@@ -22,7 +22,7 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
 </style>
 </head>
 <body>
-<header><h1>Atelier des signes</h1><p>Écrivez ou collez les lignes du fichier <code>signes.csv</code>, puis touchez un mot pour voir l'avatar le signer. Glissez sur l'avatar pour le voir de côté. Les essais restent dans ce navigateur : téléchargez le CSV et remplacez <code>v2/prototype/avatar/signes.csv</code> pour les mettre dans l'application.</p></header>
+<header><h1>Atelier des signes</h1><p>Choisissez le fichier de la langue des signes, écrivez ou collez des lignes, puis touchez un mot pour voir l'avatar le signer. Glissez sur l'avatar pour le voir de côté. Les essais restent dans ce navigateur : téléchargez le CSV et remplacez le fichier du même nom dans <code>v2/prototype/avatar/</code> pour les mettre dans l'application.</p></header>
 <main>
   <section>
     <div class="stage" id="stage"></div>
@@ -33,7 +33,7 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
   </section>
   <section>
     <textarea id="csv" spellcheck="false"></textarea>
-    <div class="row"><label>Fichier <select id="file"><option value="signes.csv">signes.csv (les mots)</option><option value="alphabet.csv">alphabet.csv (les lettres)</option></select></label></div>
+    <div class="row"><label>Fichier <select id="file"><option value="signes-fr.csv">signes-fr.csv : mots en LSF (français)</option><option value="signes-ca.csv">signes-ca.csv : mots en LSC (catalan)</option><option value="signes-es.csv">signes-es.csv : mots en LSE (espagnol)</option><option value="alphabet-fr.csv">alphabet-fr.csv : alphabet LSF</option></select></label></div>
     <div class="row"><button id="apply">Essayer ces lignes</button><button class="w" id="reload">Revenir au fichier du serveur</button><button class="w" id="dl">Télécharger le CSV</button></div>
     <div id="pbs"></div>
     <details><summary>Mots reconnus dans chaque colonne</summary><div id="vocab"></div></details>
