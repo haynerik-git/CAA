@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAA Loui – Atelier des signes</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f6fb;color:#17181c}
+header{padding:12px 16px;background:#2b4f9c;color:#fff}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{display:grid;grid-template-columns:minmax(300px,1fr) minmax(320px,1fr);gap:16px;padding:16px}
+@media(max-width:860px){main{grid-template-columns:1fr}}
+.stage{aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:linear-gradient(#eaf1ff,#d6e4fb)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:#2b4f9c;color:#fff;cursor:pointer;min-height:44px}
+button.w{background:#fff;color:#17181c;border:1px solid #c9d3e6}button.w.on{background:#ffe07a}
+textarea{width:100%;min-height:260px;font:13px/1.4 ui-monospace,monospace;border-radius:12px;border:1px solid #c9d3e6;padding:10px;white-space:pre;overflow:auto}
+.pb{background:#fff4cc;border-radius:12px;padding:8px 12px;font-size:14px}.ok{background:#e1f5e6}
+details{background:#fff;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14px}summary{font-weight:700;cursor:pointer}
+code{background:#eef1f7;border-radius:5px;padding:0 4px}
+.note{font-size:14px;color:#4a4f5a;min-height:20px}
+</style>
+</head>
+<body>
+<header><h1>Atelier des signes</h1><p>Écrivez ou collez les lignes du fichier <code>signes.csv</code>, puis touchez un mot pour voir l'avatar le signer. Glissez sur l'avatar pour le voir de côté. Les essais restent dans ce navigateur : téléchargez le CSV et remplacez <code>v2/prototype/avatar/signes.csv</code> pour les mettre dans l'application.</p></header>
+<main>
+  <section>
+    <div class="stage" id="stage"></div>
+    <div class="note" id="note"></div>
+    <div class="row" id="words"></div>
+    <div class="row"><label>Vitesse <input type="range" id="speed" min="0.4" max="1.6" step="0.1" value="1"></label><span id="sv">1</span>
+      <label>Vue <input type="range" id="view" min="-75" max="75" step="5" value="0"></label><label>Zoom sur les mains <input type="range" id="zoom" min="1" max="3.5" step="0.25" value="1"></label><button class="w" id="loop">Répéter : non</button></div>
+  </section>
+  <section>
+    <textarea id="csv" spellcheck="false"></textarea>
+    <div class="row"><button id="apply">Essayer ces lignes</button><button class="w" id="reload">Revenir au fichier du serveur</button><button class="w" id="dl">Télécharger le CSV</button></div>
+    <div id="pbs"></div>
+    <details><summary>Mots reconnus dans chaque colonne</summary><div id="vocab"></div></details>
+  </section>
+</main>
+<script type="module">
+import { Avatar, parseSigns, VOCAB } from './avatar.js';
+const $ = (id) => document.getElementById(id);
+const av = new Avatar($('stage'));
+let signs = new Map(), cur = null, loop = false;
+const KEY = 'caa-atelier-csv';
+async function fromServer() { return (await fetch('signes.csv', { cache: 'no-cache' })).text(); }
+function load(text) {
+  $('csv').value = text; const r = parseSigns(text); signs = r.signs;
+  $('pbs').innerHTML = r.problems.length ? r.problems.map((p) => `<p class="pb">Ligne ${p.ligne}${p.mot ? ` (${esc(p.mot)})` : ''} : ${esc(p.message)}</p>`).join('') : '<p class="pb ok">Aucun problème : toutes les lignes sont comprises.</p>';
+  const list = [...new Set(signs.values())];
+  $('words').innerHTML = list.map((s, i) => `<button class="w" data-i="${i}">${esc(s.mot)}</button>`).join('') || '<span>Aucun mot.</span>';
+  $('words').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) play(list[+b.dataset.i], b); };
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+async function play(s, b) {
+  cur = s; document.querySelectorAll('#words .on').forEach((x) => x.classList.remove('on')); b && b.classList.add('on');
+  do { $('note').textContent = s.steps.map((st, i) => `${i + 1}. ${st.note || ''}`).join('  '); await av.play(s, +$('speed').value); } while (loop && cur === s && await new Promise((r) => setTimeout(() => r(true), 400)));
+}
+$('speed').oninput = () => { $('sv').textContent = $('speed').value; };
+$('view').oninput = () => av.setView(+$('view').value);
+$('zoom').oninput = () => av.setZoom(+$('zoom').value);
+$('loop').onclick = () => { loop = !loop; $('loop').textContent = 'Répéter : ' + (loop ? 'oui' : 'non'); $('loop').classList.toggle('on', loop); };
+$('apply').onclick = () => { localStorage.setItem(KEY, $('csv').value); load($('csv').value); };
+$('reload').onclick = async () => { localStorage.removeItem(KEY); load(await fromServer()); };
+$('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + $('csv').value], { type: 'text/csv' })); a.download = 'signes.csv'; a.click(); };
+$('vocab').innerHTML = Object.entries({ 'forme': VOCAB.formes, 'lieu': VOCAB.lieux, 'décalages (après le lieu)': VOCAB.decalages, 'paume / doigts': VOCAB.directions, 'mouvement': VOCAB.mouvements, 'visage': VOCAB.visages })
+  .map(([k, v]) => `<p><b>${k}</b> : ${v.map((x) => `<code>${esc(x)}</code>`).join(' ')}</p>`).join('');
+load(localStorage.getItem(KEY) || await fromServer());
+window.av = av; window.signs = () => signs;
+</script>
+</body>
+</html>

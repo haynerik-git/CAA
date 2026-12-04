@@ -25,7 +25,7 @@
     [42, "pantalon", "pantalón", 2, "-pantalon"], [43, "manteau", "abrigo", 2, "-manteau"],
     [44, "casquette", "gorra", 2, "-casquette"], [45, "s'habiller", "vestirse", 1, "-habiller"],
     [46, "lunettes de soleil", "gafas de sol", 2, "-lunette_de_soleil"], [47, "crème solaire", "crema solar", 2, "-creme_solaire"],
-    [50, "lego", "lego", 2, "-lego"], [51, "ballon", "pelota", 2, "-Ballon"],
+    [50, "lego", "lego", 2, "-lego"], [51, "ballon", "pelota", 2, "-Ballon"], [84, "hélicoptère", "helicóptero", 2, "helicopter"],
     [52, "balle de tennis", "pelota de tenis", 2, "-Balle_de_tennis"], [53, "crayon", "lápiz", 2, "-crayon"],
     [54, "feutres", "rotuladores", 2, "-feutres"], [55, "colle", "pegamento", 2, "-colle"],
     [56, "bac à sable", "arenero", 2, "-bac_a_sable"], [57, "musique", "música", 2, "2063-musique"],
@@ -55,7 +55,7 @@
     { "id": 3, "fr": "Habits", "es": "Ropa", "img": "-manteau", "cols": 4, "rows": 2, "nav": true,
       "cells": ["w45", "w40", "w41", "w42", "w43", "w44", "w46", "w47"] },
     { "id": 4, "fr": "Jouer", "es": "Jugar", "img": "-lego", "cols": 4, "rows": 3, "nav": true,
-      "cells": ["w5", "w50", "w51", "w52", "w53", "w54", "w55", "e", "w56", "w57", "w58", "w7"] }
+      "cells": ["w5", "w50", "w51", "w52", "w53", "w54", "w55", "w84", "w56", "w57", "w58", "w7"] }
   ],
   "_arasaac": "Faux ARASAAC de la démo : mots-clés supplémentaires par image (en plus du nom du mot).",
   "arasaac_extra": {

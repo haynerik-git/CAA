@@ -1,0 +1,13 @@
+{
+  "name": "caa-loui-avatar",
+  "private": true,
+  "type": "module",
+  "description": "Avatar 3D qui signe les mots (langue des signes) à partir de v2/prototype/avatar/signes.csv",
+  "scripts": {
+    "build": "esbuild src/avatar.js --bundle --format=esm --minify --target=es2020 --legal-comments=eof --outfile=../prototype/avatar/avatar.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "three": "0.187.0"
+  }
+}

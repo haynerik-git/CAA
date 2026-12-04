@@ -4,12 +4,12 @@
  *  interface (page, icônes)          réseau d'abord, copie locale si hors connexion
  *  /api/me, tableau, réglages        réseau d'abord (5 s), copie locale si hors connexion
  *  images /media/… et voix /api/tts  copie locale d'abord : leur adresse ne change jamais de contenu
- *  polices Google                    copie locale, mise à jour en arrière-plan
+ *  polices Google, avatar 3D         copie locale, mise à jour en arrière-plan
  *
  * Connexion, déconnexion ou liaison d'une tablette : la copie de /api/… est effacée
  * (elle appartient à la personne connectée).
  */
-const SHELL = 'caa-shell-v2', API = 'caa-api', MEDIA = 'caa-media', VOICE = 'caa-voice', FONTS = 'caa-fonts';
+const SHELL = 'caa-shell-v2', API = 'caa-api', MEDIA = 'caa-media', VOICE = 'caa-voice', FONTS = 'caa-fonts', AVATAR = 'caa-avatar';
 const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -73,6 +73,12 @@ self.addEventListener('fetch', (e) => {
       return e.respondWith(networkFirst(req, API, 5000).then((r) => r || offline()));
     }
     if (p.startsWith('/api/')) return;
+    // avatar 3D (gros fichier) et fichier des signes : copie locale tout de suite, mise à jour en arrière-plan
+    if (p.startsWith('/avatar/')) {
+      // l'atelier demande le fichier à jour (cache: 'no-cache') : réseau d'abord
+      if (req.cache === 'no-cache' || req.cache === 'reload') return e.respondWith(networkFirst(req, AVATAR, 5000).then((r) => r || caches.match(req)));
+      return e.respondWith(staleWhileRevalidate(req, AVATAR));
+    }
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, SHELL, 4000, '/').then((r) => r || caches.match('/')));
     if (SHELL_FILES.includes(p)) return e.respondWith(networkFirst(req, SHELL, 4000).then((r) => r || caches.match(req)));
     return;

@@ -1,0 +1,194 @@
+/**
+ * Lecture du fichier des signes (signes.csv) : une ligne par étape d'un geste.
+ *
+ *   mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
+ *
+ * Toutes les valeurs sont des mots simples en français (accents et majuscules facultatifs).
+ * Les listes de mots reconnus sont dans VOCAB ; un mot inconnu est signalé dans `problems`
+ * (visible dans l'atelier : /avatar/atelier.html).
+ */
+
+export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
+  .toLowerCase().replace(/[’']/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/** Formes de la main. Doigts : [base, milieu, bout] en degrés, pour index, majeur, annulaire, auriculaire.
+ *  ecart : 0 doigts serrés, 1 écartés. pouce : [écart, opposition, rotation, plié 1, plié 2]. */
+const C = [85, 100, 65]; // doigt replié dans le poing
+export const FORMES = {
+  plate: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0, pouce: [8, 5, -70, 5, 5] },
+  cinq: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 1, pouce: [-40, 5, -70, 0, 0] },
+  poing: { d: [C, C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
+  a: { d: [C, C, C, C], ecart: 0, pouce: [12, 5, -70, 0, 0] },
+  pouce: { d: [C, C, C, C], ecart: 0, pouce: [12, -5, -70, 0, 0] },
+  index: { d: [[0, 0, 0], C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
+  v: { d: [[0, 0, 0], [0, 0, 0], C, C], ecart: 0.7, pouce: [10, 40, -90, 45, 35] },
+  l: { d: [[0, 0, 0], C, C, C], ecart: 0, pouce: [-65, 0, -70, 0, 0] },
+  y: { d: [C, C, C, [0, 0, 0]], ecart: 0.6, pouce: [-50, 0, -70, 0, 0] },
+  c: { d: [[30, 45, 30], [30, 45, 30], [30, 45, 30], [30, 45, 30]], ecart: 0.1, pouce: [-15, 55, -90, 10, 10] },
+  o: { d: [[50, 65, 45], [55, 65, 45], [55, 65, 45], [55, 65, 45]], ecart: 0, pouce: [12, 38, -90, 25, 15] },
+  pince: { d: [[50, 60, 45], C, C, C], ecart: 0, pouce: [5, 30, -90, 15, 15] },
+  griffe: { d: [[10, 75, 65], [10, 75, 65], [10, 75, 65], [10, 75, 65]], ecart: 1, pouce: [-35, 35, -90, 25, 30] },
+  crochet: { d: [[0, 80, 70], C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
+  bec: { d: [[80, 0, 0], [80, 0, 0], [80, 0, 0], [80, 0, 0]], ecart: 0, pouce: [5, 45, -90, 10, 10] },
+  corne: { d: [[0, 0, 0], C, C, [0, 0, 0]], ecart: 0.6, pouce: [10, 40, -90, 45, 35] },
+  repos: { d: [[12, 18, 10], [14, 20, 10], [16, 22, 12], [18, 24, 12]], ecart: 0.2, pouce: [0, 15, -70, 10, 10] },
+};
+const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
+  '1': 'index', doigt: 'index', d: 'index', deux: 'v', '2': 'v', paix: 'v', u: 'v', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
+  f: 'pince', pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet', x: 'crochet',
+  telephone: 'y', 'pouce leve': 'pouce', s: 'poing', e: 'griffe', '3': 'griffe', cornes: 'corne' };
+
+/** Lieux : position du milieu de la paume, pour la main droite (la gauche est symétrique).
+ *  x vers la gauche du personnage, y vers le haut, z vers l'avant (vers l'enfant qui regarde). */
+export const LIEUX = {
+  repos: [-0.2, 0.03, 0.07], neutre: [-0.08, 0.26, 0.25], poitrine: [-0.05, 0.32, 0.15], ventre: [-0.05, 0.14, 0.15],
+  epaule: [-0.13, 0.4, 0.1], cou: [0, 0.48, 0.12], menton: [0, 0.535, 0.16], bouche: [0, 0.58, 0.17], nez: [0, 0.625, 0.18],
+  joue: [-0.085, 0.6, 0.15], yeux: [-0.045, 0.66, 0.17], tempe: [-0.13, 0.67, 0.07], front: [0, 0.72, 0.16],
+  tete: [0, 0.79, 0.05], oreille: [-0.16, 0.64, 0.01], cote: [-0.3, 0.28, 0.14], 'devant visage': [0, 0.62, 0.3],
+};
+const LIEU_ALIAS = { 'espace neutre': 'neutre', devant: 'neutre', torse: 'poitrine', coeur: 'poitrine', estomac: 'ventre',
+  levres: 'bouche', oeil: 'yeux', oeils: 'yeux', joues: 'joue', 'dessus tete': 'tete', 'au dessus tete': 'tete', crane: 'tete',
+  epaules: 'epaule', gorge: 'cou', cote: 'cote', 'sur le cote': 'cote' };
+/** Lieux relatifs à l'autre main. */
+const AUTRE = { 'autre main': 'paume', 'paume autre main': 'paume', 'dos autre main': 'dos', 'bout autre main': 'bout',
+  'doigt autre main': 'bout', 'index autre main': 'bout', 'poignet autre main': 'poignet' };
+/** Petits décalages ajoutés au lieu (en mètres). gauche / droite : celles du personnage. */
+const DECAL = { haut: [0, 0.07, 0], bas: [0, -0.07, 0], avant: [0, 0, 0.07], loin: [0, 0, 0.14], proche: [0, 0, -0.06], pres: [0, 0, -0.06],
+  gauche: [0.07, 0, 0], droite: [-0.07, 0, 0], dedans: 'in', dehors: 'out', centre: 'centre', contact: 'contact', 'au dessus': [0, 0.06, 0], dessus: [0, 0.06, 0], dessous: [0, -0.06, 0] };
+
+/** Directions (paume vers…, doigts vers…). dedans : vers le milieu du corps. */
+export const DIRS = { haut: [0, 1, 0], bas: [0, -1, 0], avant: [0, 0, 1], soi: [0, 0, -1], arriere: [0, 0, -1], corps: [0, 0, -1],
+  gauche: [1, 0, 0], droite: [-1, 0, 0], dedans: 'in', dehors: 'out' };
+
+/** Mouvements. */
+export const MOUVEMENTS = ['tourner', 'balancer', 'secouer', 'tapoter', 'cercle', 'agiter doigts', 'zigzag', 'vibrer',
+  'haut', 'bas', 'avant', 'arriere', 'soi', 'gauche', 'droite', 'dedans', 'dehors', 'vers <lieu>', 'devient <forme>', 'ouvrir', 'fermer'];
+const MOUV_ALIAS = { rotation: 'tourner', tourne: 'tourner', helice: 'tourner', tournoyer: 'tourner', pivoter: 'balancer', osciller: 'balancer',
+  essuie: 'balancer', 'poignet': 'secouer', tourner_poignet: 'secouer', taper: 'tapoter', toucher: 'tapoter', frapper: 'tapoter',
+  rond: 'cercle', cercles: 'cercle', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
+  monter: 'haut', descendre: 'bas', avancer: 'avant', reculer: 'arriere', 'vers soi': 'soi' };
+
+export const VISAGES = ['neutre', 'sourire', 'sourcils leves', 'sourcils fronces', 'joues gonflees', 'bouche o', 'bouche ouverte',
+  'oui de la tete', 'non de la tete', 'tete penchee', 'yeux fermes'];
+const VIS_ALIAS = { content: 'sourire', joyeux: 'sourire', question: 'sourcils leves', surpris: 'sourcils leves', etonne: 'sourcils leves',
+  fache: 'sourcils fronces', colere: 'sourcils fronces', triste: 'sourcils fronces', gonflees: 'joues gonflees', vrr: 'joues gonflees', souffle: 'joues gonflees',
+  o: 'bouche o', ouverte: 'bouche ouverte', oui: 'oui de la tete', hocher: 'oui de la tete', non: 'non de la tete' };
+
+export const VOCAB = { formes: Object.keys(FORMES), lieux: [...Object.keys(LIEUX), ...Object.keys(AUTRE)], decalages: Object.keys(DECAL),
+  directions: Object.keys(DIRS), mouvements: MOUVEMENTS, visages: VISAGES };
+
+/* ---------- lecture du CSV ---------- */
+function splitCSV(text) {
+  text = text.replace(/^﻿/, '');
+  const first = text.split(/\r?\n/, 1)[0];
+  const sep = (first.match(/;/g) || []).length >= (first.match(/,/g) || []).length ? ';' : first.includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if (ch === '"') q = true;
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.filter((r) => r.some((c) => c.trim()));
+}
+
+const COLS = { mot: ['mot', 'mots', 'signe'], etape: ['etape', 'etapes', 'n', 'ordre'], main: ['main', 'mains'], forme: ['forme', 'configuration', 'config'],
+  lieu: ['lieu', 'emplacement', 'position', 'endroit'], paume: ['paume', 'orientation paume', 'orientation'], doigts: ['doigts', 'direction doigts', 'direction'],
+  mouvement: ['mouvement', 'mouvements', 'geste'], repetitions: ['repetitions', 'repetition', 'fois', 'nb'], duree: ['duree', 'temps', 'secondes'],
+  visage: ['visage', 'expression', 'mimique'], note: ['note', 'notes', 'description', 'commentaire', 'remarque'] };
+
+function words(v) { return norm(v).split(/\s*[+,]\s*|\s+et\s+/).filter(Boolean); }
+
+/** Cherche le plus long nom connu en tête de `s` ; renvoie [clé, reste]. */
+function eat(s, table, alias = {}) {
+  const keys = [...Object.keys(table), ...Object.keys(alias)].sort((a, b) => b.length - a.length);
+  for (const k of keys) if (s === k || s.startsWith(k + ' ')) return [alias[k] ?? k, s.slice(k.length).trim()];
+  return [null, s];
+}
+
+/**
+ * Lit le CSV. Renvoie { signs: Map(mot normalisé → signe), problems: [{ mot, ligne, message }] }.
+ * Un signe = { mot, steps: [{ hands: { d?, g? }, visage: [...], note }] }.
+ */
+export function parseSigns(text) {
+  const rows = splitCSV(text); const problems = []; const signs = new Map();
+  if (!rows.length) return { signs, problems };
+  const head = rows[0].map(norm); const idx = {};
+  for (const [k, names] of Object.entries(COLS)) idx[k] = head.findIndex((h) => names.includes(h));
+  if (idx.mot < 0) { problems.push({ mot: '', ligne: 1, message: 'Colonne « mot » introuvable dans la première ligne' }); return { signs, problems }; }
+  const get = (r, k) => (idx[k] >= 0 ? (r[idx[k]] ?? '').trim() : '');
+  let curName = null;
+  rows.slice(1).forEach((r, i) => {
+    const ligne = i + 2; const bad = (message) => problems.push({ mot: get(r, 'mot') || curName || '', ligne, message });
+    const motRaw = get(r, 'mot') || curName; if (!motRaw) return bad('mot manquant');
+    curName = motRaw;
+    const names = motRaw.split('/').map((s) => s.trim()).filter(Boolean);
+    const key = norm(names[0]);
+    let sign = signs.get(key);
+    if (!sign) { sign = { mot: names[0], steps: [], _etapes: new Map() }; for (const n of names) signs.set(norm(n), sign); }
+    const et = get(r, 'etape'); let step = et && sign._etapes.get(et);
+    if (!step) { step = { hands: {}, visage: [], note: '' }; sign.steps.push(step); if (et) sign._etapes.set(et, step); }
+
+    let main = norm(get(r, 'main') || 'droite');
+    main = { d: 'd', droite: 'd', dominante: 'd', g: 'g', gauche: 'g', dominee: 'g', deux: '2', '2': '2', 'les deux': '2', 'deux mains': '2' }[main];
+    if (!main) { bad(`main inconnue « ${get(r, 'main')} » (droite, gauche ou deux)`); main = 'd'; }
+
+    const h = {};
+    const f = norm(get(r, 'forme'));
+    if (f) { const k = FORMES[f] ? f : FORME_ALIAS[f]; if (k) h.forme = k; else bad(`forme inconnue « ${get(r, 'forme')} »`); }
+
+    const lieu = norm(get(r, 'lieu'));
+    if (lieu) {
+      let [base, rest] = eat(lieu.replace(/^(sur|a|au|devant|contre) (la |le |l )?(?=(autre|paume|dos|bout|doigt|index|poignet))/, ''), AUTRE);
+      if (base) h.autre = base; else { [base, rest] = eat(lieu, LIEUX, LIEU_ALIAS); if (base) h.lieu = base; }
+      const dec = [];
+      for (const w of rest.split(' ').filter((x) => x && !['de', 'du', 'la', 'le', 'l', 'a', 'au', 'un', 'peu', 'plus', 'sur'].includes(x))) {
+        const k = w === 'en' ? null : DECAL[w] !== undefined ? w : w === 'centrale' ? 'centre' : null;
+        if (k) dec.push(k); else if (w !== 'en') bad(`lieu : « ${w} » non compris`);
+      }
+      if (!base && !dec.length) bad(`lieu inconnu « ${get(r, 'lieu')} »`);
+      if (!base) h.lieu = 'neutre';
+      h.decal = dec;
+    }
+    const dir = (col) => {
+      const v = norm(get(r, col)).replace(/\b(vers|le|la|les|l|en|face|a|au)\b/g, ' ').trim(); if (!v) return undefined;
+      const ws = v.split(/\s+/); const out = ws.filter((w) => DIRS[w] !== undefined);
+      if (out.length !== ws.length) bad(`${col} : « ${get(r, col)} » non compris (haut, bas, avant, soi, gauche, droite, dedans, dehors)`);
+      return out.length ? out : undefined;
+    };
+    h.paume = dir('paume'); h.doigts = dir('doigts');
+
+    const mv = [];
+    for (const w of words(get(r, 'mouvement'))) {
+      if (w === 'aucun' || w === 'rien' || w === 'immobile') continue;
+      let m;
+      if ((m = w.match(/^(?:vers|jusqu a|jusqu au) (.+)$/))) {
+        const [b, rest] = eat(m[1].replace(/^(la |le |l )/, ''), LIEUX, LIEU_ALIAS);
+        if (b) mv.push({ type: 'vers', lieu: b, decal: rest.split(' ').filter((x) => DECAL[x] !== undefined) }); else bad(`mouvement : lieu « ${m[1]} » inconnu`);
+        continue;
+      }
+      if ((m = w.match(/^(?:devient|devenir|change en|puis) (.+)$/))) {
+        const k = FORMES[m[1]] ? m[1] : FORME_ALIAS[m[1]]; if (k) mv.push({ type: 'devient', forme: k }); else bad(`mouvement : forme « ${m[1]} » inconnue`);
+        continue;
+      }
+      if (w === 'ouvrir' || w === 's ouvrir') { mv.push({ type: 'devient', forme: 'cinq' }); continue; }
+      if (w === 'fermer' || w === 'se fermer') { mv.push({ type: 'devient', forme: 'poing' }); continue; }
+      const k = MOUVEMENTS.includes(w) ? w : MOUV_ALIAS[w];
+      if (k) mv.push({ type: k }); else bad(`mouvement inconnu « ${w} »`);
+    }
+    h.mouvement = mv;
+    const rep = get(r, 'repetitions').replace(',', '.'); if (rep) { const n = parseFloat(rep); if (n > 0 && n <= 20) h.reps = n; else bad(`répétitions « ${rep} » : un nombre de 1 à 20`); }
+    const du = get(r, 'duree').replace(',', '.').replace(/\s*s$/, ''); if (du) { const n = parseFloat(du); if (n > 0 && n <= 10) step.duree = Math.max(step.duree || 0, n); else bad(`durée « ${du} » : en secondes, de 0,2 à 10`); }
+
+    for (const w of words(get(r, 'visage'))) { const k = VISAGES.includes(w) ? w : VIS_ALIAS[w]; if (k) step.visage.push(k); else bad(`visage inconnu « ${w} »`); }
+    const note = get(r, 'note'); if (note) step.note += (step.note ? ' ' : '') + note;
+
+    if (main === '2') { step.hands.d = h; step.hands.g = { ...h, miroir: true }; }
+    else { if (step.hands[main]) bad(`deux lignes pour la main ${main === 'd' ? 'droite' : 'gauche'} à la même étape`); step.hands[main] = h; }
+  });
+  for (const s of new Set(signs.values())) delete s._etapes;
+  return { signs, problems };
+}

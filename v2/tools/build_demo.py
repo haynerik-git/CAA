@@ -63,6 +63,7 @@ html.editing .demo{display:none}
       <li>Touchez des pictos pour faire une phrase (« je vouloir jouer »), puis <b>Dire</b>.</li>
       <li>Maintenez le bouton ⚙ en bas à droite 1,5 s : réglages, puis <b>✎ Modifier les pages</b>.</li>
       <li>Touchez une case : modifier, masquer, retirer. Touchez un <b>+</b> : ajouter un mot existant ou <b>créer un mot</b> (pictogramme, photo ou image). Glissez une case sur une autre pour les échanger.</li>
+      <li>Page <b>Jouer</b> : touchez <b>hélicoptère</b>, puis <b>Dire</b> : l'avatar 3D signe le mot (glissez sur lui pour le voir de côté).</li>
       <li>Réglages, <b>Relier cette tablette</b> : elle s'ouvre ensuite sans mot de passe ; le mode aidant demande le PIN <kbd>1234</kbd>.</li>
     </ol>
     <p>Données fictives, gardées dans ce navigateur seulement. Pictogrammes : Sergio Palao, ARASAAC, licence CC BY-NC-SA. La recherche de pictogrammes porte ici sur une petite sélection, pas sur tout ARASAAC.</p>
@@ -103,7 +104,17 @@ def main() -> None:
     if page.count('  registerSW();\n') != 1:
         sys.exit("index.html a changé : appel registerSW() introuvable")
     page = page.replace('  registerSW();\n', '', 1)
-    page = page.replace(anchor, f'<script>window.DEMO={data};</script>\n<script>\n{mock}\n</script>\n{GUIDE}\n{anchor}', 1)
+    # Avatar 3D : le module et le fichier des signes sont inclus dans la page (pas de serveur).
+    av_js = (V2 / 'prototype' / 'avatar' / 'avatar.js').read_text(encoding='utf-8')
+    av_csv = (V2 / 'prototype' / 'avatar' / 'signes.csv').read_text(encoding='utf-8')
+    js = lambda x: json.dumps(x, ensure_ascii=False).replace('</', '<\\/')
+    avatar = (f'<script>window.AVATAR_CSV={js(av_csv)};'
+              f'window.AVATAR_URL=URL.createObjectURL(new Blob([{js(av_js)}],{{type:"text/javascript"}}));</script>')
+    link = ' <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste.'
+    if page.count(link) != 1:
+        sys.exit("index.html a changé : lien de l'atelier introuvable")
+    page = page.replace(link, '', 1)
+    page = page.replace(anchor, f'<script>window.DEMO={data};</script>\n{avatar}\n<script>\n{mock}\n</script>\n{GUIDE}\n{anchor}', 1)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(page, encoding='utf-8')

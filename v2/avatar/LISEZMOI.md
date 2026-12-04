@@ -1,0 +1,87 @@
+# Avatar 3D en langue des signes
+
+L'avatar est un personnage en 3D, dessiné dans le navigateur. Il n'y a pas de modèle à
+télécharger ni de service extérieur. Il signe les mots décrits dans
+[`v2/prototype/avatar/signes.csv`](../prototype/avatar/signes.csv). Dans l'application, il
+apparaît quand on appuie sur « Dire », mot par mot. Un mot qui a aussi une vidéo filmée suit le
+réglage « montrer d'abord l'avatar ou la vidéo ».
+
+Pour essayer un geste : ouvrir **`/avatar/atelier.html`** sur le serveur (lien dans les
+réglages, rubrique « Langue des signes »). On y colle des lignes et on voit l'avatar signer
+tout de suite. L'atelier signale chaque mot qu'il ne comprend pas, propose une vue de côté et
+un zoom sur les mains.
+
+## Le fichier `signes.csv`
+
+Il s'ouvre dans Excel ou LibreOffice. Le séparateur est le point-virgule ; la virgule et la
+tabulation sont aussi acceptées. La première ligne donne le nom des colonnes. Ensuite, il y a
+**une ligne par étape et par main**.
+
+| colonne | contenu | exemple |
+|---|---|---|
+| `mot` | le mot. Plusieurs langues : séparer par `/` | `hélicoptère / helicóptero` |
+| `etape` | 1, 2, 3… Deux lignes avec le même numéro = les deux mains en même temps | `1` |
+| `main` | `droite`, `gauche` ou `deux` (même geste, en miroir) | `droite` |
+| `forme` | forme de la main (liste ci-dessous) | `plate` |
+| `lieu` | où se trouve la main, plus des décalages | `neutre centre haut` |
+| `paume` | vers où regarde la paume | `bas` |
+| `doigts` | vers où pointent les doigts (la main, si elle est fermée) | `avant` |
+| `mouvement` | mouvements pendant l'étape, séparés par `+` | `tourner` |
+| `repetitions` | nombre de fois | `4` |
+| `duree` | durée de l'étape en secondes (facultatif) | `1.5` |
+| `visage` | expression, séparées par `+` | `sourcils levés` |
+| `note` | texte libre, affiché dans l'atelier | `les pales` |
+
+Les accents et les majuscules sont facultatifs. Une main absente d'une étape reste où elle
+était, au repos au début.
+
+**Formes** : `plate`, `cinq` (doigts écartés), `poing`, `a` (poing, pouce le long), `pouce`,
+`index`, `v`, `l`, `y`, `c`, `o`, `pince`, `griffe`, `crochet`, `bec` (doigts pliés à
+angle droit), `corne`, `repos`.
+
+**Lieux** : `neutre` (devant la poitrine), `poitrine`, `ventre`, `epaule`, `cou`, `menton`,
+`bouche`, `nez`, `joue`, `yeux`, `tempe`, `front`, `tete` (dessus), `oreille`, `cote`,
+`devant visage`, `repos`. Par rapport à l'autre main : `autre main` (sur sa paume),
+`dos autre main`, `bout autre main` (sur le bout de ses doigts), `poignet autre main`.
+
+**Décalages**, après le lieu : `haut`, `bas`, `avant`, `loin`, `proche`, `gauche`, `droite`,
+`dedans`, `dehors`, `centre`, `dessus`, `dessous`. Exemple : `neutre centre haut`.
+
+**Directions**, pour la paume et les doigts : `haut`, `bas`, `avant` (vers l'enfant qui
+regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage), `dedans`
+(vers le milieu du corps), `dehors`. On peut les combiner : `avant haut`.
+
+**Mouvements** :
+- `tourner` : la main tourne à plat, comme une hélice ;
+- `balancer` : la main pivote d'un côté à l'autre ;
+- `secouer` : le poignet tourne ;
+- `tapoter` : toucher plusieurs fois ;
+- `cercle`, `zigzag`, `vibrer`, `agiter doigts` ;
+- une direction (`haut`, `avant`, `soi`…) : la main se déplace, en aller-retour si
+  `repetitions` est plus grand que 1 ;
+- `vers menton` (vers un lieu) ;
+- `devient poing` (changer de forme), `ouvrir`, `fermer`.
+
+**Visage** : `sourire`, `neutre`, `sourcils levés`, `sourcils froncés`, `joues gonflées`,
+`bouche o`, `bouche ouverte`, `oui de la tete`, `non de la tete`, `tete penchee`,
+`yeux fermes`.
+
+## Exemple : hélicoptère
+
+```
+mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
+hélicoptère / helicóptero;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le mât
+hélicoptère / helicóptero;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;Les pales
+```
+
+## Modifier le personnage
+
+Le code est dans `v2/avatar/src` : `avatar.js` pour le personnage et l'animation, `signs.js`
+pour la lecture du CSV, les formes de main et les lieux. Après une modification :
+
+```bash
+cd v2/avatar && npm install && npm run build
+```
+
+Cette commande écrit `v2/prototype/avatar/avatar.js` : un seul fichier, three.js compris
+(licence MIT). C'est lui que sert le serveur.

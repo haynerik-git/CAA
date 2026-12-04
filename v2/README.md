@@ -197,6 +197,13 @@ mettre **Chrome comme navigateur par défaut** de la tablette. Sur certaines mar
 navigateur maison est réglé par défaut ; il ouvre alors le site dans un onglet intégré, toujours avec la
 barre d'adresse. Après un changement de `assetlinks.json` : désinstaller puis réinstaller l'application.
 
+### Avatar 3D (langue des signes)
+
+Quand on appuie sur « Dire » (option « Montrer les signes »), un avatar 3D signe chaque mot
+décrit dans `v2/prototype/avatar/signes.csv`, une ligne par étape du geste. L'atelier
+`/avatar/atelier.html` sert à essayer et régler un geste. Le format est décrit dans
+[`v2/avatar/LISEZMOI.md`](avatar/LISEZMOI.md).
+
 ### Mode modification
 
 Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou tablette après le PIN) :
