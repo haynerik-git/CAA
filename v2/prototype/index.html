@@ -660,7 +660,11 @@ $('grid').addEventListener('click',e=>{
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!guard())return;
   if(b.dataset.newpage){pageForm(null);return}
   if(b.dataset.back){cur=stack.pop();drawCats();drawGrid()}else go(b.dataset.cat==='hist'||b.dataset.cat==='home'?b.dataset.cat:+b.dataset.cat,false)});
-function say(){const s=phrase();if(!s)return;addHist(s);if(set.sg)showSigns();else speak(s,parts(toks));if(cur==='hist')drawGrid()}
+/* « Dire » : la phrase d'un seul tenant (intonation naturelle). Les signes, mot par mot, seulement
+   si au moins un mot de la phrase a un signe (filmé ou de démonstration). */
+async function hasSigns(seq){for(const w of seq){if(demoOf(w))return true;if(await getSign('w'+w.id))return true}return false}
+function say(){const s=phrase();if(!s)return;addHist(s);const seq=toks.slice();
+  (async()=>{if(set.sg&&await hasSigns(seq))showSigns();else speak(s,parts(seq))})();if(cur==='hist')drawGrid()}
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
 $('back').onclick=()=>{if(guard()){toks.pop();drawStrip()}};
 $('clear').onclick=()=>{if(guard()){toks=[];drawStrip()}};
@@ -760,8 +764,8 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     else if(d){stage.classList.remove('vid');stage.classList.add('anim');$('anim').innerHTML=d.anim;$('anim').querySelectorAll('.prop,.prop-arm,.whirl').forEach(x=>x.style.animationDuration=(parseFloat(getComputedStyle(x).animationDuration)/set.sv)+'s');
       $('nosign').textContent='Personnage de démonstration';await Promise.all([voice,wait(2400/set.sv)]);stage.classList.remove('anim');$('anim').innerHTML=''}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
-      c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(900/set.sv)])}
-    await wait(250)}
+      c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
+    await wait(80)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
 function closeSigns(){run++;try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
 $('replay').onclick=()=>showSigns();$('sclose').onclick=closeSigns;
