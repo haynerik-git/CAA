@@ -223,3 +223,26 @@ cabra / chèvre;1;droite;v;front;avant;haut;;;1.2;;Mira què dic : main en V pos
 gall / coq;1;droite;cinq;front;dedans;haut;;;0.4;;Mira què dic : main doigts écartés, pouce sur le front, les doigts se plient : la crête
 gall / coq;2;droite;griffe;front;dedans;haut;;;0.8;;
 cap / tête;1;deux;f;neutre haut dehors;avant;haut;;;1.2;;Mira què dic : deux mains en F (pouce et index en rond) levées de chaque côté. À vérifier
+braç / bras;1;gauche;plate;ventre haut avant;bas;dedans;;;;;Mira què dic : l'avant-bras à l'horizontale (signeuse gauchère : mains inversées)
+braç / bras;1;droite;plate;dos autre main gauche;bas;gauche;droite;2;1.3;;L'autre main caresse l'avant-bras
+peu / pied;1;deux;index;poitrine haut avant dehors;bas;bas avant;bas;2;1.1;;Mira què dic : deux index tournés vers le bas, comme deux pieds. À vérifier
+pit / poitrine;1;droite;plate;poitrine proche;soi;gauche;cercle;1;1.2;;Mira què dic : main à plat posée sur la poitrine
+mà / main;1;droite;plate;neutre haut droite;gauche;haut;;;;;Mira què dic : main droite levée, paume vers le côté. À vérifier
+mà / main;1;gauche;plate;autre main;droite;haut;bas;2;1.2;;La main gauche frotte la paume de la main droite
+dit / doigt;1;gauche;index;neutre avant;soi;haut;;;;;Mira què dic : l'index gauche levé
+dit / doigt;1;droite;index;bout autre main;bas;gauche;tapoter;2;1.2;;L'index droit touche le bout de l'index gauche
+panxa / ventre;1;droite;plate;ventre proche;soi;gauche;cercle;1;1.2;;Mira què dic : main à plat posée sur le ventre
+cabell / cheveu;1;droite;pince;tempe dehors;dedans;haut;vibrer;2;1.1;;Mira què dic : le pouce et l'index pincent une mèche à côté de la tête
+nas / nez;1;droite;index;nez bas avant;soi;haut;;;1;;Mira què dic : l'index touche le côté du nez
+boca / bouche;1;droite;index;menton avant;soi;haut;cercle;1;1.2;;Mira què dic : l'index fait le tour de la bouche
+cul / fesses;1;droite;plate;neutre avant droite;avant dedans;haut;haut;2;1.2;;Mira què dic : deux mains à plat levées, qui bougent en alternance. À vérifier
+cul / fesses;1;gauche;plate;neutre avant gauche;avant dedans;haut;bas;2;1.2;;
+ulls / yeux;1;droite;index;yeux bas avant;bas;haut;tapoter;2;1;;Mira què dic : l'index touche le dessous de l'œil
+esquena / dos;1;droite;plate;epaule haut proche;bas;soi;tapoter;2;1.1;;Mira què dic : la main passe par-dessus l'épaule et tapote le haut du dos
+dent / dent;1;droite;index;bouche;soi;haut;tapoter;2;1;;Mira què dic : l'index touche deux fois les dents de devant
+coll / cou;1;droite;cinq;cou bas proche;soi;dedans;tapoter;2;1;;Mira què dic : main ouverte posée sur le cou, paume vers soi
+cara / visage;1;droite;index;devant visage dehors;avant;haut;cercle;;1.2;;Mira què dic : l'index fait le tour du visage
+cotxe de policia / voiture de police;1;deux;poing;neutre haut;dedans;avant;;;0.5;;Mira què dic : deux poings tiennent un volant
+cotxe de policia / voiture de police;2;droite;index;tempe avant;avant;haut;;;0.5;;Index levé près de la tempe (policier). À vérifier
+cotxe de policia / voiture de police;3;gauche;plate;neutre centre;bas;dedans;;;1.2;;La main gauche à plat, paume en bas
+cotxe de policia / voiture de police;3;droite;cinq;neutre centre haut;avant;haut;tourner;3;1.2;;La main droite ouverte, levée au-dessus de la gauche, tourne : le gyrophare

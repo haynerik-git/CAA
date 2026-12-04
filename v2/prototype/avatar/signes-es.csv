@@ -217,3 +217,35 @@ gallo / coq;2;droite;v;front haut avant;avant;haut;;;0.8;;
 gallo / coq;2;gauche;v;neutre haut;bas;droite;;;0.8;;
 cabeza / tête;1;droite;plate;tempe haut;dedans;haut;;;0.5;;Spread the Sign : la main touche le côté de la tête, puis les deux mains en C dessinent la tête
 cabeza / tête;2;deux;c;neutre haut;dedans;haut;;;0.8;;
+pierna / jambe;1;gauche;v;neutre haut avant;soi;bas;;;;;Spread the Sign : main gauche en V, doigts vers le bas, comme deux jambes
+pierna / jambe;1;droite;index;dos autre main;bas;gauche;tapoter;2;1.3;;L'index droit montre la main en V
+brazo / bras;1;gauche;plate;ventre haut avant;bas;dedans;;;;;Spread the Sign : avant-bras gauche à l'horizontale
+brazo / bras;1;droite;plate;dos autre main gauche;bas;gauche;droite;2;1.3;;La main droite glisse le long de l'avant-bras vers la main
+mano / main;1;droite;cinq;epaule haut avant;soi;haut;secouer;2;1.2;;Spread the Sign : main ouverte levée, qui tourne pour se montrer (signeur gaucher : main inversée)
+dedo / doigt;1;gauche;index;neutre avant;soi;haut;;;;;Spread the Sign : l'index gauche levé
+dedo / doigt;1;droite;index;bout autre main;bas;gauche;tapoter;2;1.2;;L'index droit touche le bout de l'index gauche
+pene / pénis;1;gauche;plate;ventre haut avant;bas;droite;;;;;Spread the Sign : main gauche à plat, paume vers le bas. À vérifier
+pene / pénis;1;droite;index;dos autre main;gauche;haut;;;0.4;;L'index droit posé dessus, levé
+pene / pénis;2;droite;index;dos autre main avant;bas;avant;;;0.8;;Il bascule vers l'avant
+pelo / cheveu;1;droite;pince;tempe dehors;dedans;haut;vibrer;2;1.2;;Spread the Sign : le pouce et l'index pincent une mèche à côté de la tête
+nariz / nez;1;droite;index;nez bas avant;soi;haut;tapoter;1;1;;Spread the Sign : l'index touche le bout du nez
+boca / bouche;1;droite;index;menton avant;soi;haut;;;1;;Spread the Sign : l'index touche les lèvres
+oreja / oreille;1;droite;index;oreille;avant;haut;tapoter;1;1;;Spread the Sign : l'index touche l'oreille
+espalda / dos;1;droite;plate;epaule haut proche;bas;soi;tapoter;2;1.1;;Spread the Sign : la main passe par-dessus l'épaule et tapote le haut du dos
+cadera / hanche;1;droite;plate;cote;dedans;bas;tapoter;2;1.1;;Spread the Sign : main à plat posée sur la hanche
+cuello / cou;1;droite;cinq;cou bas proche;soi;dedans;tapoter;2;1;;Spread the Sign : main ouverte posée sur le cou, paume vers soi
+cara / visage;1;droite;index;devant visage dehors;avant;haut;cercle;;1.2;;Spread the Sign : l'index fait le tour du visage, du menton au front
+coche / voiture;1;droite;poing;neutre haut;dedans;avant;haut;2;1.2;;Spread the Sign : deux poings tiennent un volant
+coche / voiture;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.2;;Ils montent et descendent en alternance
+coche de policía / voiture de police;1;deux;poing;neutre haut;dedans;avant;;;0.5;;Spread the Sign : deux poings tiennent un volant. À vérifier
+coche de policía / voiture de police;2;gauche;plate;neutre centre;bas;dedans;;;1.2;;La main gauche à plat, paume en bas
+coche de policía / voiture de police;2;droite;cinq;neutre centre haut;avant;haut;tourner;3;1.2;;La main droite ouverte, levée au-dessus de la gauche, tourne : le gyrophare
+tren / train;1;droite;bec;poitrine avant;bas;gauche;cercle;2;1.4;;Spread the Sign : main devant la poitrine, paume en bas, qui fait de petits cercles comme la bielle des roues. À vérifier
+camión / camion;1;gauche;plate;neutre centre gauche;droite;haut;;;1;;Spread the Sign : main gauche dressée, paume vers la droite : l'avant du camion
+camión / camion;1;droite;plate;neutre centre droite;bas;gauche;;;1;;Main droite à plat, le bout des doigts contre la gauche : le toit. À vérifier
+camión de bomberos / camion de pompiers;1;droite;bec;tete haut droite;avant;haut;haut;;0.7;;Spread the Sign : la main monte au-dessus de la tête (pompier). À vérifier
+camión de bomberos / camion de pompiers;2;deux;poing;neutre avant;dedans;avant;;;0.6;;Deux poings rapprochés tiennent la lance
+camión de bomberos / camion de pompiers;3;gauche;plate;neutre centre gauche;droite;haut;;;1;;Main gauche dressée, paume vers la droite : l'avant du camion
+camión de bomberos / camion de pompiers;3;droite;plate;neutre centre droite;bas;gauche;;;1;;Main droite à plat contre la gauche : le toit
+autobús / bus;1;droite;c;epaule avant;avant dedans;haut;bas;2;1.2;;Spread the Sign : deux mains en C, la droite plus haut, qui descend deux fois. À vérifier
+autobús / bus;1;gauche;c;neutre avant;droite;haut;;;1.2;;La main gauche en C, plus bas

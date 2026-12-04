@@ -254,3 +254,31 @@ coq;1;droite;cinq;front haut;dedans;haut;tapoter;2;1.2;;Elix : main doigts écar
 corbeau;1;droite;bec;bouche avant;bas;avant;;;0.5;;Elix : la main en bec devant la bouche (le bec), puis l'index glisse sur le sourcil (« noir »). À vérifier
 corbeau;2;droite;index;yeux haut;bas;gauche;droite;;0.8;;
 tête;1;droite;plate;tempe haut;dedans;haut;;;1.2;;Elix : la main à plat posée sur le côté de la tête
+pied;1;deux;plate;ventre haut avant dehors;bas;avant;;;0.35;;Elix, sens « membre inférieur » : deux mains à plat, paumes vers le bas, comme deux pieds. À vérifier
+pied;2;deux;plate;ventre haut avant dehors;bas;avant;avant;2;1.1;;Elles avancent un peu, comme des pas
+épaules / épaule;1;droite;plate;epaule dehors;bas;avant;tapoter;2;1.1;;Elix (sens donné : épaule d'un quadrupède, mais le geste montre l'épaule) : main à plat posée sur l'épaule droite
+poitrine;1;deux;griffe;poitrine haut avant;soi;dedans;;;0.35;;Elix : deux mains pliées en haut de la poitrine, doigts face à face
+poitrine;2;deux;griffe;poitrine bas avant;soi;dedans;;;0.8;;Elles descendent le long de la poitrine. À vérifier
+main;1;droite;cinq;epaule haut avant;avant;haut;;;0.35;;Elix : on montre sa main ouverte, paume vers l'avant
+main;2;droite;cinq;epaule haut avant;avant;haut;;;1;;Elle reste levée
+doigt;1;deux;cinq;poitrine haut avant dehors;soi;haut;agiter doigts;3;1.2;;Elix : deux mains ouvertes, paumes vers soi, les doigts bougent
+genoux / genou;1;droite;plate;neutre haut avant droite;soi;bas;hocher;2;1.2;;Elix (sens donné : genou d'un quadrupède) : avant-bras à l'horizontale, la main pend vers le bas comme une jambe pliée au genou. À vérifier
+pénis;1;droite;index;poitrine avant;bas;gauche;;;0.35;;Elix : index tendu devant le corps. À vérifier
+pénis;2;droite;index;ventre avant;bas;gauche;;;0.8;;Il descend devant le ventre
+cheveu;1;droite;pince;tempe dehors;dedans;haut;vibrer;2;1.2;;Elix : le pouce et l'index pincent une mèche à côté de la tête et la frottent
+nez;1;droite;index;nez bas avant;soi;haut;tapoter;1;0.9;;Elix : l'index touche le nez
+fesses;1;deux;griffe;neutre avant dehors;avant;haut;;;0.35;;Elix : deux mains arrondies, comme deux formes rondes. À vérifier
+fesses;2;deux;griffe;neutre avant dehors;avant;haut;bas;2;1.1;;Petits rebonds
+oreille;1;droite;pince;oreille;avant;haut;vibrer;2;1.1;;Elix : le pouce et l'index pincent le lobe de l'oreille
+yeux;1;droite;index;yeux bas avant;bas;haut;tapoter;2;1;;Elix : l'index pointe et touche deux fois le dessous de l'œil
+coudes;1;gauche;poing;epaule avant haut;dedans;haut;;;0.45;;Elix : bras gauche plié, avant-bras levé, poing près de l'épaule
+coudes;1;droite;c;poitrine bas avant gauche;haut;dedans;haut;2;1.1;;La main droite en coupe sous le coude gauche, qu'elle tapote. À vérifier
+dos;1;droite;plate;epaule haut proche;bas;soi;tapoter;2;1.1;;Elix : la main passe par-dessus l'épaule et tapote le haut du dos
+dent;1;droite;index;bouche;soi;haut;tapoter;2;1;;Elix : l'index touche deux fois les dents de devant
+cou;1;droite;c;cou avant;soi;dedans;;;0.45;;Elix : la main en C saisit le cou, pouce d'un côté, doigts de l'autre
+cou;2;droite;c;cou avant;soi;dedans;bas;;0.5;;Elle descend un peu le long du cou
+visage;1;droite;plate;devant visage;soi;haut;cercle;;1.2;;Elix : main à plat, paume vers le visage, qui fait un tour devant le visage. À vérifier
+voiture de course;1;droite;poing;neutre haut;dedans;avant;haut;2;1;;Elix : deux poings tiennent un volant, en alternance
+voiture de course;1;gauche;poing;neutre haut;dedans;avant;bas;2;1;;
+voiture de course;2;droite;poing;poitrine avant gauche;bas;avant;gauche;;0.8;;Le poing droit passe devant la poitrine, comme pour changer de vitesse. À vérifier
+scooter;1;deux;poing;ventre haut avant dehors;bas;dedans;secouer;2;1.2;;Elix : deux poings tiennent le guidon, les poignets tournent comme sur la poignée d'accélérateur
