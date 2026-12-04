@@ -56,6 +56,18 @@ npm install
 npm run dev                 # http://localhost:3000
 ```
 
+### En production (pm2)
+
+```bash
+sudo npm install -g pm2
+cd v2/server && npm install && npm run build
+pm2 start ecosystem.config.cjs     # serveur « caa-loui », NODE_ENV=production
+pm2 save && pm2 startup            # puis lancer la commande sudo affichée
+```
+
+Mise à jour : `git pull && npm install && npm run build && pm2 restart caa-loui`.
+Journal : `pm2 logs caa-loui`.
+
 ### API
 
 | Méthode | Route | Accès |
