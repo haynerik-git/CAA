@@ -182,6 +182,12 @@ l'application s'ouvre sans barre d'adresse. Pour installer : copier l'APK sur la
 (autoriser « sources inconnues »), ou `adb install caa-loui.apk`. Nouvelle version : augmenter
 `caa.versionCode` puis relancer le script.
 
+**Si une barre d'adresse reste affichée en haut** alors que `/.well-known/assetlinks.json` est correct
+(vérifiable sur `https://digitalassetlinks.googleapis.com/v1/statements:list?source.web.site=https://VOTRE-ADRESSE&relation=delegate_permission/common.handle_all_urls`) :
+mettre **Chrome comme navigateur par défaut** de la tablette. Sur certaines marques (Xiaomi…), le
+navigateur maison est réglé par défaut ; il ouvre alors le site dans un onglet intégré, toujours avec la
+barre d'adresse. Après un changement de `assetlinks.json` : désinstaller puis réinstaller l'application.
+
 ### Mode modification
 
 Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou tablette après le PIN) :
