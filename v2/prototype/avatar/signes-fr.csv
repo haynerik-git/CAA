@@ -15,3 +15,26 @@ maison;1;deux;plate;poitrine haut avant centre dehors;bas dedans;haut dedans;;;0
 maison;2;deux;plate;poitrine avant centre dehors;bas dedans;haut dedans;;;0.5;;Le toit descend un peu
 voiture;1;droite;poing;neutre haut;dedans;avant;haut;2;1.4;;Elix : deux poings tiennent un volant
 voiture;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.4;;Ils montent et descendent en alternance
+bus;1;droite;poing;tempe haut dehors;dedans;haut;bas;2;1.2;;Elix : poing levé à côté de la tête, comme tenant la poignée du bus
+train;1;droite;plate;epaule;bas;avant gauche;;;0.35;;Elix : main plate près de l'épaule. À vérifier
+train;2;droite;plate;neutre haut loin;bas;avant;;;0.6;;Elle part vers l'avant
+avion;1;droite;y;neutre haut;bas;avant;;;0.3;;Elix : main en Y, comme les ailes
+avion;2;droite;y;devant visage haut loin;bas;avant haut;;;0.7;;Elle s'envole vers l'avant et le haut
+vélo;1;deux;poing;neutre haut dehors;bas;avant;cercle;2;1.4;;Elix : deux poings qui pédalent
+bateau;1;deux;plate;neutre centre dehors;haut dedans;avant dedans;avant + balancer;2;1.4;;Elix : les mains forment la coque et avancent
+camion;1;droite;poing;neutre haut dehors dehors;dedans;avant;haut;2;1.4;;Elix : grand volant tenu les bras écartés
+camion;1;gauche;poing;neutre haut dehors dehors;dedans;avant;bas;2;1.4;;
+moto;1;deux;poing;neutre haut dehors;bas;avant;;;0.3;;Elix : deux poings sur le guidon
+moto;2;droite;poing;neutre haut dehors;bas;avant;secouer;3;1.2;;La main droite tourne la poignée
+dormir;1;droite;plate;joue dehors;dedans;haut;;;1.4;tete penchee + yeux fermes;Elix : main à plat contre la joue, tête penchée, yeux fermés
+regarder;1;droite;v;yeux;soi;haut;;;0.35;;Elix : main en V près des yeux
+regarder;2;droite;v;neutre haut loin;bas;avant;;;0.6;;Elle part vers l'avant
+aider;1;gauche;plate;ventre haut avant;bas;droite;;;0.3;;Elix (approché) : avant-bras gauche à l'horizontale
+aider;1;droite;plate;ventre gauche gauche;haut;dedans;haut;1;0.8;;La main droite pousse le coude gauche vers le haut. À vérifier
+donner;1;droite;pince;poitrine avant;haut;avant;;;0.3;;Elix : main en pince près de la poitrine
+donner;2;droite;pince;neutre loin;haut;avant;;;0.6;;Elle s'avance, comme pour tendre quelque chose
+ouvrir;1;deux;plate;neutre;avant;haut;;;0.35;;Elix (ouvrir une porte) : deux mains à plat côte à côte
+ouvrir;2;deux;plate;neutre dehors;dedans;haut;;;0.6;;Elles s'ouvrent comme les battants d'une porte
+laver;1;droite;cinq;devant visage proche;soi;haut;;;0.3;;Elix : main ouverte devant le visage
+laver;2;droite;cinq;poitrine haut avant;soi;haut;;;0.6;;Elle descend devant le visage
+aller;1;droite;index;poitrine avant;bas;avant;avant;1;0.8;;Signe courant, la vidéo Elix étant ambiguë : l'index part vers l'avant. À vérifier
