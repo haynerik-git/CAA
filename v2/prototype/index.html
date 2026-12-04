@@ -529,7 +529,10 @@ let TTS={enabled:false,langs:[]};
 /* voix d'enfant : fixée par le serveur selon la langue et garçon / fille (seule la vitesse se règle) */
 function azVoice(){const d=((TTS.defaults||{})[set.lg]||{})[set.sexe==='garcon'?'garcon':'fille']||{};return{voice:d.voice||'',pitch:d.pitch||0}}
 /* générée une fois à vitesse normale : la vitesse est appliquée à la lecture (immédiat, sans rien retélécharger) */
-const ttsUrl=t=>{const a=azVoice();return `/api/tts?l=${encodeURIComponent(set.lg)}${a.voice?`&v=${encodeURIComponent(a.voice)}`:''}&p=${a.pitch}&t=${encodeURIComponent(t)}`};
+/* le texte envoyé : en minuscules (sauf sigles) et sans espaces en trop, pour qu'un même mot
+   (« Voiture », « voiture ») ne soit généré et gardé qu'une fois */
+const ttsText=t=>{t=String(t).replace(/\s+/g,' ').trim();return /^[A-ZÀ-Ý0-9 .'-]{2,}$/.test(t)?t:t.toLowerCase()};
+const ttsUrl=t=>{const a=azVoice();return `/api/tts?l=${encodeURIComponent(set.lg)}${a.voice?`&v=${encodeURIComponent(a.voice)}`:''}&p=${a.pitch}&t=${encodeURIComponent(ttsText(t))}`};
 const useClip=()=>!!PROF&&TTS.enabled&&TTS.langs.includes(set.lg)&&set.tts!=='appareil';
 const player=new Audio();
 /* dernière erreur de la voix d'enfant (affichée dans le mode aidant, pour comprendre un retour à la voix de l'appareil) */
@@ -794,7 +797,8 @@ function fillImgs(){document.querySelectorAll('img[data-k]').forEach(i=>{if(!i.g
 const addImgs=o=>{for(const [k,v] of Object.entries(o))IMG[k]='data:image/webp;base64,'+v};
 /* démarre l'interface sur un tableau { pages:[…] } (même forme pour le serveur et data.json) */
 /* pages du tableau ; en modification, toutes les pages (même celles hors de la barre) */
-function setBoard(d){PAGES={};WORDS=[];if(d.langs&&d.langs.length)drawLangs(d.langs);
+let LANGS=null;
+function setBoard(d){PAGES={};WORDS=[];if(d.langs&&d.langs.length){LANGS=d.langs;drawLangs(d.langs)}
   for(const p of d.pages)PAGES[p.id]=p;NAV=d.pages.filter(p=>p.nav||EDIT).map(p=>p.id);
   if(!NAV.length&&d.pages.length)NAV=[d.pages[0].id];
   const seen=new Set();for(const p of d.pages)for(const c of p.cells)if(c&&c.k==='w'&&!c.h&&!seen.has(c.id)){seen.add(c.id);WORDS.push(c)}
@@ -1126,8 +1130,8 @@ async function pool(items,n,fn){let k=0;await Promise.all(Array.from({length:n},
 async function warm(){
   if(!PROF||EDIT||!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
   const me=++warmRun,imgs=new Set(),texts=new Set();
-  /* l'avatar 3D et le fichier des signes : gardés eux aussi pour le hors connexion */
-  if(set.sg)avatarLib().catch(()=>{});
+  /* l'avatar 3D et les signes de chaque langue : gardés eux aussi pour le hors connexion */
+  if(set.sg)avatarOffline().catch(()=>{});
   for(const p of Object.values(PAGES)){if(p.img)imgs.add(p.img);for(const c of p.cells){if(!c)continue;if(c.img)imgs.add(c.img);if(c.k==='w'||c.k==='s')texts.add(L(c))}}
   const list=[...imgs].filter(u=>u.startsWith('/media/')),vs=useClip()?[...texts].map(ttsUrl):[];
   /* d'abord compter ce qui est déjà gardé (exact même hors connexion), puis compléter si connecté */
@@ -1144,6 +1148,16 @@ async function warm(){
       try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;WARM.verr=null;drawOff();break}
       let m='';try{m=(await r.clone().json()).error}catch(e){}WARM.verr=m||('erreur '+r.status);drawOff();if(r.status===503){for(let k=0;k<20&&Date.now()-LASTUSE>=USEPAUSE;k++)await wait(1000);continue}}catch(e){WARM.verr='serveur injoignable';drawOff()}break}
     await wait(300)}}
+/* demande à Android / au navigateur de ne pas effacer les images, voix et signes gardés quand la place
+   manque (sinon le stockage du site est « jetable » et les voix sont à retélécharger) */
+let PERSIST=null;async function keepStorage(){try{if(navigator.storage&&navigator.storage.persist){PERSIST=await navigator.storage.persisted()||await navigator.storage.persist();drawOff()}}catch(e){}}
+/* avatar et fichiers des signes (toutes les langues de la base) dans la copie locale */
+let AVOFF=null;
+async function avatarOffline(){if(window.AVATAR_URL)return;
+  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...lgs.map(l=>`/avatar/signes-${l}.csv`)];
+  if(navigator.onLine)await Promise.all(files.map(u=>fetch(u).catch(()=>null)));
+  const ok=await Promise.all(files.map(cached));await avatarLib().catch(()=>{});
+  AVOFF={ok:ok[0]&&ok[1],n:AVS.signs&&AVS.lg===set.lg?new Set(AVS.signs.values()).size:0};drawOff()}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
   const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;
   /* les voix : seule la voix d'enfant (serveur) se télécharge ; la voix de l'appareil est déjà sur la tablette */
@@ -1153,11 +1167,13 @@ function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';retur
     :`Voix d'enfant : ${v0} / ${v1} gardées sur cet appareil`+(v0<v1&&navigator.onLine?(WARM.pause?' (téléchargement en pause pendant l\'utilisation, il reprend une minute après la dernière touche)':' (téléchargement en cours, une quinzaine par minute)'):'')+'.'+(WARM.verr?` Dernière erreur : ${WARM.verr}.`:'');
   o.innerHTML=`<h3>Hors connexion</h3><p>${navigator.onLine?'Connecté.':'<b>Pas de connexion</b> : l\'application utilise sa copie locale.'} `+
     (sw?`Gardé sur cet appareil : ${i0} / ${i1} images.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+(sw?`<p>${esc(voice)}</p>`:'')+
+    (sw&&set.sg&&AVOFF?`<p>Signes de l'avatar 3D : ${AVOFF.ok?`gardés sur cet appareil (${AVOFF.n} mot${AVOFF.n>1?'s':''} dans cette langue)`:'pas encore gardés (il faut une connexion)'}.</p>`:'')+
+    (sw&&PERSIST!==null?`<p>${PERSIST?'Stockage protégé : la tablette ne l\'effacera pas pour faire de la place.':'Stockage non protégé : si la tablette manque de place, elle peut effacer les voix et les images gardées (elles seront retéléchargées). Installer l\'application sur l\'écran d\'accueil aide à le protéger.'}</p>`:'')+
     (BIP?'<div class="row"><label>Installer sur cet appareil (écran d\'accueil)</label><button class="test" id="inst">Installer</button></div>':'<p>Pour l\'installer : menu du navigateur, « Ajouter à l\'écran d\'accueil ».</p>');
   if($('inst'))$('inst').onclick=async()=>{try{await BIP.prompt()}catch(e){}BIP=null;drawOff()}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;drawOff()});
 addEventListener('online',()=>{drawOff();warm()});addEventListener('offline',()=>{drawOff();warm()});
-function registerSW(){if(!('serviceWorker' in navigator))return;
+function registerSW(){if(!('serviceWorker' in navigator))return;keepStorage();
   try{navigator.serviceWorker.register('/sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>warm())}catch(e){}}
 
 /* glisser une case sur une autre : les deux échangent leur place */
