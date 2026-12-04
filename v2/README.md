@@ -142,6 +142,7 @@ fixée par le serveur selon le sexe de l'enfant **et la langue choisie** ; seule
 |---|---|---|
 | français | `fr-FR-EloiseNeural`, −15 % | `fr-FR-EloiseNeural`, +10 % |
 | espagnol | `es-ES-EstrellaNeural`, +15 % | `es-ES-IreneNeural`, 0 % |
+| catalan | `ca-ES-JoanaNeural`, −15 % | `ca-ES-JoanaNeural`, +10 % |
 
 Azure n'a pas de voix de petit garçon : une voix d'enfant ou de jeune femme rendue plus grave sonne plus
 naturel qu'une voix d'homme rendue aiguë. Autres langues : voix de l'appareil. Pour changer une voix sur le

@@ -26,6 +26,8 @@ const region = process.env.AZURE_SPEECH_REGION ?? 'westeurope';
 const VOICE_DEFAULTS: Record<string, { locale: string; fille: [string, number]; garcon: [string, number] }> = {
   fr: { locale: 'fr-FR', fille: ['fr-FR-EloiseNeural', 10], garcon: ['fr-FR-EloiseNeural', -15] },
   es: { locale: 'es-ES', fille: ['es-ES-IreneNeural', 0], garcon: ['es-ES-EstrellaNeural', 15] },
+  // catalan : voix de femme rendue plus aiguë (fille) ou plus grave (garçon), comme en français
+  ca: { locale: 'ca-ES', fille: ['ca-ES-JoanaNeural', 10], garcon: ['ca-ES-JoanaNeural', -15] },
 };
 
 export const config = {

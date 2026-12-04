@@ -705,7 +705,10 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
-seg('lg',[['fr','Français'],['es','Español']],'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()});
+/* langues : celles de la base de données (table lang), envoyées avec le tableau */
+function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
+  seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
+drawLangs(['fr','es']);
 seg('lay',[['old','Comme avant'],['auto','Automatique']],'lay');
 seg('adir',[['v','Défiler vers le bas'],['h','Glisser de droite à gauche']],'adir');
 if(set.pg==='left'||set.pg==='right')set.pg='tabs';
@@ -781,7 +784,7 @@ function fillImgs(){document.querySelectorAll('img[data-k]').forEach(i=>{if(!i.g
 const addImgs=o=>{for(const [k,v] of Object.entries(o))IMG[k]='data:image/webp;base64,'+v};
 /* démarre l'interface sur un tableau { pages:[…] } (même forme pour le serveur et data.json) */
 /* pages du tableau ; en modification, toutes les pages (même celles hors de la barre) */
-function setBoard(d){PAGES={};WORDS=[];
+function setBoard(d){PAGES={};WORDS=[];if(d.langs&&d.langs.length)drawLangs(d.langs);
   for(const p of d.pages)PAGES[p.id]=p;NAV=d.pages.filter(p=>p.nav||EDIT).map(p=>p.id);
   if(!NAV.length&&d.pages.length)NAV=[d.pages[0].id];
   const seen=new Set();for(const p of d.pages)for(const c of p.cells)if(c&&c.k==='w'&&!c.h&&!seen.has(c.id)){seen.add(c.id);WORDS.push(c)}
