@@ -135,3 +135,32 @@ scarabée;2;deux;plate;epaule haut avant dehors;bas;avant;hocher;2;1;;Elles s'ou
 moustique;1;droite;f;tempe haut dehors loin;avant;haut;zigzag;2;0.8;;Elix : main en F levée qui vole
 moustique;1;gauche;plate;neutre centre;bas;droite;;;0.8;;
 moustique;2;droite;pince;dos autre main;bas;bas;hocher;2;0.9;sourcils froncés;Elle se pose sur le dos de la main gauche et pique
+promener;1;deux;v;neutre dehors;dedans;haut;balancer;3;1.4;;Elix : deux mains en V de chaque côté de la poitrine, qui se balancent. À vérifier
+entrer;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Elix : main gauche à plat, paume vers le bas
+entrer;1;droite;plate;neutre droite haut;gauche;haut avant;;;0.4;;Main droite debout, paume vers la gauche
+entrer;2;gauche;plate;neutre centre;bas;droite;;;0.7;;
+entrer;2;droite;plate;autre main dessous avant;gauche;avant;;;0.7;;Elle passe sous la main gauche, vers l'avant
+attendre;1;droite;plate;neutre droite haut;haut;avant;agiter doigts;3;1.4;;Elix : deux mains paume vers le haut, les doigts se replient plusieurs fois
+attendre;1;gauche;plate;neutre gauche avant haut;haut;avant;agiter doigts;3;1.4;;
+se baigner;1;deux;plate;neutre centre haut;bas;dedans;;;0.4;;Elix : deux mains à plat, paumes vers le bas, croisées au centre
+se baigner;2;deux;plate;neutre dehors haut;bas;avant;;;0.8;;Elles s'écartent sur les côtés, comme la surface de l'eau
+Se laver;1;droite;plate;devant visage proche;soi;haut;cercle;2;1.6;yeux fermes;Elix : main à plat devant le visage, paume vers soi, qui tourne : on se lave la figure
+habiller;1;deux;plate;poitrine haut;soi;dedans;;;0.4;;Elix : deux mains à plat sur le haut de la poitrine. À vérifier
+habiller;2;deux;plate;poitrine bas dehors;soi;dedans;;;1;;Elles descendent et s'écartent le long du corps, comme on enfile un vêtement
+toilettes;1;droite;bec;poitrine;soi;bas;tapoter;2;1;;Elix : main pliée, doigts vers le bas, qui touche deux fois le haut de la poitrine. À vérifier
+frapper;1;droite;poing;epaule haut dehors;avant;haut;;;0.4;sourcils froncés;Elix : poing levé à côté de l'épaule
+frapper;2;droite;poing;neutre haut gauche;bas;gauche;;;0.5;sourcils froncés;Le bras part en travers devant la poitrine : on donne un coup
+se lever;1;gauche;plate;neutre avant;haut;droite;;;0.4;;Elix : main gauche à plat, paume vers le haut : le sol
+se lever;1;droite;v;neutre haut;bas;gauche;;;0.4;;Deux doigts couchés au-dessus : la personne allongée
+se lever;2;droite;v;autre main;soi;bas;;;0.8;;Les deux doigts se redressent et se posent debout sur la paume
+danser;1;gauche;plate;neutre avant;haut;droite;;;0.4;;Elix : main gauche à plat, paume vers le haut : la piste
+danser;1;droite;v;autre main haut;soi;bas;balancer;3;1.6;sourire;Deux doigts debout au-dessus de la paume qui se balancent : les jambes qui dansent
+arroser;1;droite;pouce;neutre haut;gauche;avant;;;0.4;;Elix : poing, pouce levé : l'arrosoir
+arroser;2;droite;pouce;neutre haut dehors;droite;avant;dehors;2;1.2;;Le poing bascule, pouce vers le bas, et va vers le côté : on verse l'eau. À vérifier
+nettoyer;1;deux;cinq;epaule haut dehors;avant;haut;;;0.4;;Elix : deux mains ouvertes levées de chaque côté. À vérifier
+nettoyer;2;deux;poing;neutre haut dehors;avant;haut;devient poing + bas;;1;;Elles descendent devant la poitrine en se fermant
+ranger;1;droite;plate;neutre haut;bas;gauche;;;0.5;;Elix : deux mains à plat l'une au-dessus de l'autre
+ranger;1;gauche;plate;neutre bas;haut;droite;;;0.5;;
+ranger;2;deux;plate;neutre dehors;dedans;haut;;;0.6;;Elles se redressent face à face, écartées
+ranger;3;droite;plate;neutre haut;bas;gauche;;;0.5;;Et reviennent l'une au-dessus de l'autre : on met en ordre
+ranger;3;gauche;plate;neutre bas;haut;droite;;;0.5;;

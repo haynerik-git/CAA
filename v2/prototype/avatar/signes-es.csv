@@ -108,3 +108,46 @@ mosquito / moustique;2;droite;pince;joue;soi;haut;hocher;2;0.9;sourcils froncés
 cucaracha / cafard;1;gauche;plate;neutre centre;bas;droite;;;1.2;;Spread the Sign : main gauche à plat, paume vers le bas
 cucaracha / cafard;1;droite;griffe;dos autre main;bas;bas;agiter doigts;3;1.2;;Les doigts droits marchent sur le dos de la main gauche
 cucaracha / cafard;2;deux;griffe;neutre avant;bas;avant;agiter doigts + avant;2;1.2;;Puis les deux mains en griffe courent vers l'avant. À vérifier
+reír / rire;1;gauche;plate;neutre bas avant;haut;droite;;;1.4;;Spread the Sign : main gauche à plat, paume vers le haut
+reír / rire;1;droite;plate;autre main;bas;gauche;tapoter;3;1.4;sourire;La main droite tape plusieurs fois dessus en riant. À vérifier
+sorprendido / surpris;1;deux;pince;neutre;soi;haut;;;0.35;;Spread the Sign : doigts réunis devant la poitrine
+sorprendido / surpris;2;deux;cinq;neutre dehors;soi;haut dehors;ouvrir;;0.9;sourcils levés + bouche o;Les mains s'ouvrent, doigts écartés
+beber / boire;1;droite;c;joue bas dehors;dedans;haut;basculer;;1.3;;Spread the Sign : main en C près de la bouche, comme un verre, qui bascule
+dormir;1;droite;plate;joue dehors;dedans;haut;;;1.4;tete penchee + yeux fermes;Spread the Sign : main à plat contre la joue, tête penchée, yeux fermés
+mirar / regarder;1;droite;v;epaule avant;soi;haut;avant;;1;;Spread the Sign : main en V, paume vers soi, devant l'épaule. À vérifier
+escuchar / écouter;1;droite;plate;oreille dehors;avant;haut;;;1.3;sourcils levés;Spread the Sign : main à plat derrière l'oreille, paume vers l'avant
+tocar / toucher;1;deux;corne;neutre;avant;haut;dehors;;1;;Spread the Sign : deux mains, doigts du milieu pliés, qui s'écartent. Forme et sens (toucher ou jouer) à vérifier
+explicar / expliquer;1;deux;plate;neutre haut;dedans;avant;cercle;2;1.4;;Spread the Sign : deux mains à plat face à face qui tournent l'une après l'autre. À vérifier
+entrar / entrer;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Spread the Sign : main gauche à plat, paume vers le bas
+entrar / entrer;1;droite;plate;neutre droite haut;gauche;avant;;;0.4;;
+entrar / entrer;2;gauche;plate;neutre centre;bas;droite;;;0.7;;
+entrar / entrer;2;droite;plate;autre main dessous avant;gauche;avant;;;0.7;;La main droite passe sous la gauche. À vérifier
+esperar / attendre;1;droite;poing;neutre haut gauche;soi;haut;tapoter;2;1.4;;Spread the Sign : bras croisés, poings devant la poitrine
+esperar / attendre;1;gauche;poing;neutre haut droite;soi;haut;tapoter;2;1.4;;À vérifier
+salida / sortie;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Spread the Sign : main gauche à plat, paume vers le bas
+salida / sortie;1;droite;plate;autre main dessous;bas;gauche;;;0.4;;La main droite dessous
+salida / sortie;2;gauche;plate;neutre centre;bas;droite;;;0.7;;
+salida / sortie;2;droite;plate;neutre avant loin;bas;gauche;;;0.7;;Elle sort de dessous, vers l'avant. À vérifier
+bañar / se baigner;1;droite;poing;poitrine haut;soi;haut;bas;3;1.6;;Spread the Sign : deux poings qui frottent la poitrine, en haut et en bas
+bañar / se baigner;1;gauche;poing;poitrine bas;soi;haut;haut;3;1.6;;
+cuarto de baño / toilettes;1;droite;index;menton dessous;bas;dedans;tapoter;2;1.2;;Spread the Sign : index couché sous la bouche, qui touche le menton. À vérifier
+golpear / frapper;1;gauche;plate;neutre;dedans;haut;;;0.4;;Spread the Sign : main gauche à plat, doigts vers le haut
+golpear / frapper;1;droite;poing;autre main;dedans;avant;tapoter;2;1.2;bouche o;Le poing droit frappe la paume gauche
+Cantar / chanter;1;gauche;cinq;poitrine;soi;dedans;;;0.4;;Spread the Sign : main gauche posée sur la poitrine
+Cantar / chanter;1;droite;bec;epaule haut dehors;dedans;haut;hocher;3;1.4;bouche ouverte;Main droite levée, doigts pliés, qui bat la mesure. À vérifier
+bailar / danser;1;droite;cinq;poitrine;soi;dedans;balancer;2;1.4;sourire;Spread the Sign : main droite posée sur la poitrine, le corps se balance. À vérifier
+bailar / danser;1;gauche;cinq;neutre dehors loin;haut;dehors;balancer;2;1.4;;Bras gauche tendu sur le côté, paume vers le haut : comme un couple qui danse
+cocinar / cuisiner;1;deux;plate;neutre;haut;avant;secouer;3;1.4;;Spread the Sign : deux mains à plat qui se retournent tour à tour. À vérifier
+regar / arroser;1;gauche;plate;ventre haut avant;bas;droite;;;0.4;;Spread the Sign : avant-bras gauche à l'horizontale sous le coude droit. À vérifier
+regar / arroser;1;droite;a;neutre haut;dedans;haut;basculer;2;1.4;;Le poing droit penche vers l'avant deux fois : le bec de l'arrosoir
+Nadar / nager;1;deux;plate;neutre centre;bas;avant;;;0.4;;Spread the Sign : deux mains à plat réunies devant la poitrine
+Nadar / nager;2;deux;plate;neutre dehors dehors;bas;avant dehors;;;0.7;;Elles s'écartent sur les côtés : la brasse
+Nadar / nager;3;deux;plate;neutre centre;bas;avant;;;0.5;;Et reviennent
+Trabajar / travailler;1;gauche;poing;neutre;soi;droite;;;0.4;;Spread the Sign : poing gauche devant la poitrine
+Trabajar / travailler;1;droite;poing;dos autre main haut;dedans;avant;tapoter;3;1.2;;Le poing droit tape plusieurs fois dessus
+limpiar / nettoyer;1;droite;poing;epaule haut dehors;avant;haut;;;0.4;;Spread the Sign : main fermée levée à côté de la tête, comme tenant un chiffon. À vérifier
+limpiar / nettoyer;2;droite;poing;neutre gauche;bas;gauche;haut;2;1.2;;Elle descend en travers et remonte : on essuie
+ordenar / ranger;1;droite;f;neutre haut;avant;haut;;;0.4;;Spread the Sign : deux mains en f, pouce et index en anneau, côte à côte. À vérifier
+ordenar / ranger;1;gauche;f;neutre haut gauche gauche;avant;haut;;;0.4;;
+ordenar / ranger;2;droite;f;neutre haut droite droite;avant;haut;hocher;2;1.2;;Elles se déplacent ensemble vers la droite par petits bonds : on range les choses à leur place
+ordenar / ranger;2;gauche;f;neutre haut;avant;haut;hocher;2;1.2;;
