@@ -164,3 +164,51 @@ ranger;1;gauche;plate;neutre bas;haut;droite;;;0.5;;
 ranger;2;deux;plate;neutre dehors;dedans;haut;;;0.6;;Elles se redressent face à face, écartées
 ranger;3;droite;plate;neutre haut;bas;gauche;;;0.5;;Et reviennent l'une au-dessus de l'autre : on met en ordre
 ranger;3;gauche;plate;neutre bas;haut;droite;;;0.5;;
+sac à dos;1;deux;a;poitrine haut dehors proche;soi;haut;bas;2;1.3;;Elix : deux poings tiennent les bretelles du sac au haut de la poitrine, pouces vers le haut, et tirent un peu dessus
+crayon;1;deux;pince;neutre haut centre;avant;haut;;;0.4;;Elix : les deux pinces (pouce et index) se touchent devant la poitrine
+crayon;2;droite;pince;neutre haut dehors dehors;avant;haut;;;0.7;;La main droite s'écarte sur le côté : la longueur du crayon
+pinceau;1;droite;pince;neutre haut droite;bas;gauche;hocher;2;1.2;;Elix : la main tient le pinceau et donne deux petits coups. À vérifier (vidéo très courte)
+peinture;1;gauche;plate;neutre centre;droite;haut;;;0.35;;Elix : main gauche à plat, verticale, paume vers la droite : le mur
+peinture;1;droite;pince;neutre centre droite;gauche;haut;;;0.35;;La main droite tient le pinceau contre la paume
+peinture;2;gauche;plate;neutre centre;droite;haut;;;0.5;;
+peinture;2;droite;pince;autre main;gauche;haut;;;0.5;;Elle peint de haut en bas contre la paume gauche
+peinture;3;droite;pince;autre main bas;gauche;haut;;;0.6;;
+colle;1;droite;pince;neutre haut droite;avant;haut;agiter doigts;2;1.2;;Elix : doigts réunis qui se décollent, comme collants. À vérifier
+tétine;1;gauche;plate;neutre bas;haut;droite;;;0.4;;Elix : main gauche à plat, paume vers le haut
+tétine;1;droite;pince;neutre haut;soi;bas;;;0.4;;La main droite, doigts réunis vers le bas, au-dessus
+tétine;2;droite;pince;menton avant loin;soi;bas;;;1;;Elle vient devant la bouche : la tétine. À vérifier
+pantalon;1;deux;plate;ventre haut dehors;soi;bas;;;0.35;;Elix : deux mains à plat sur les hanches, doigts vers le bas
+pantalon;2;deux;plate;ventre bas dehors;soi;bas;;;0.7;;Elles descendent le long des jambes
+tee-shirt;1;droite;plate;poitrine gauche;bas;gauche;;;0.4;;Elix (vidéo « jeu ») : les avant-bras se croisent devant la poitrine, le T du tee-shirt
+tee-shirt;1;gauche;plate;poitrine droite avant;bas;droite;;;0.4;;
+tee-shirt;2;droite;plate;poitrine gauche;bas;gauche;;;0.8;;
+tee-shirt;2;gauche;plate;poitrine droite avant;bas;droite;;;0.8;;
+chaussettes;1;droite;index;neutre haut centre;bas;haut gauche;haut;2;1.4;;Elix : deux index croisés qui tricotent en alternance
+chaussettes;1;gauche;index;neutre haut centre;bas;haut droite;bas;2;1.4;;
+slip;1;deux;l;ventre centre;soi;bas;;;0.4;;Elix : deux mains en L, pouces et index en triangle devant le bas du ventre
+slip;2;deux;l;ventre dehors haut;soi;bas;;;0.7;;Elles remontent vers les hanches : la forme du slip
+anorak;1;droite;a;poitrine gauche bas;soi;haut;;;0.35;;Elix : le poing tient la fermeture éclair
+anorak;2;droite;a;cou bas gauche avant;soi;haut;;;0.8;;et la remonte jusqu'au cou. À vérifier
+vague;1;deux;cinq;neutre haut;avant;haut;;;0.5;;Elix : deux mains doigts écartés, paumes vers l'avant, à hauteur de poitrine
+vague;2;deux;cinq;neutre avant;bas;avant;avant+hocher;;1;;Elles se rabattent paumes vers le bas et avancent, comme la vague qui déferle. À vérifier
+casquette;1;droite;pince;front avant;soi;gauche;tapoter;2;1.2;;Elix : main en pince devant le front, qui tient la visière
+baigner;1;deux;poing;neutre centre;bas;avant;cercle;3;1.5;;Elix : deux poings côte à côte devant la poitrine, qui tournent (mettre dans l'eau). À vérifier
+surf;1;gauche;plate;neutre centre;haut;droite;zigzag;2;1.6;;Elix : main gauche à plat, paume vers le haut : la planche
+surf;1;droite;v;autre main;soi;bas;zigzag;2;1.6;;Index et majeur posés dessus : les jambes du surfeur, qui ondulent ensemble
+cerf-volant;1;deux;cinq;tempe dehors avant;avant;haut;balancer;3;1.5;;Elix : deux mains doigts écartés à hauteur de la tête, qui se balancent. À vérifier
+gris;1;droite;u;nez avant bas;soi;gauche;;;0.4;;Elix : index et majeur serrés, à l'horizontale devant le nez
+gris;2;droite;u;joue dehors loin bas;soi;gauche;;;0.8;;La main s'écarte sur le côté, à hauteur du visage. À vérifier
+lilas;1;gauche;plate;neutre centre;droite;haut;;;1.5;;Elix : main gauche à plat, debout, paume vers la droite
+lilas;1;droite;griffe;neutre droite haut;avant;haut;haut;2;1.5;;Main droite en griffe à côté, qui monte et descend : la grappe de fleurs. À vérifier
+pelle;1;gauche;poing;neutre gauche avant;soi;droite;;;0.5;;Elix : deux poings qui tiennent le manche, la main gauche en avant
+pelle;1;droite;poing;neutre centre;soi;gauche;;;0.5;;
+pelle;2;gauche;poing;neutre gauche avant haut;soi;droite;;;0.8;;Les deux mains se soulèvent ensemble : on soulève la pelle
+pelle;2;droite;poing;neutre centre haut;soi;gauche;;;0.8;;
+âne;1;deux;plate;tempe dehors;avant;haut;hocher;3;1.4;;Elix : deux mains à plat contre les tempes, paumes vers l'avant, qui se plient : les longues oreilles
+antilope;1;droite;v;nez;soi;haut;;;0.5;;Elix : main en V devant le nez
+antilope;2;droite;v;tete droite haut;avant;haut;haut;;0.9;;Elle monte au-dessus de la tête, doigts dressés : les cornes. À vérifier
+autruche;1;gauche;plate;neutre centre;haut;droite;;;1.5;;Elix : avant-bras gauche à l'horizontale : le corps de l'oiseau
+autruche;1;droite;bec;menton droite avant;avant;haut;hocher;2;1.5;;Avant-bras droit dressé, main en bec en haut : le long cou et la tête
+parasol;1;gauche;plate;neutre centre bas;bas;droite;;;0.5;;Elix : avant-bras gauche à l'horizontale
+parasol;1;droite;poing;neutre centre;gauche;haut;;;0.5;;Poing droit posé dessus : il tient le mât
+parasol;2;droite;poing;tete droite haut;avant;haut;haut;;1;;Il monte bien au-dessus de la tête : le parasol planté. À vérifier

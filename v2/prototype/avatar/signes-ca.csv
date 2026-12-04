@@ -162,3 +162,35 @@ regar / arroser;1;droite;pouce;neutre haut dehors loin;droite;avant;dedans;2;1.6
 Treballar / travailler;1;gauche;poing;neutre;soi;droite;;;0.4;;Mira què dic : poing gauche devant la poitrine
 Treballar / travailler;1;droite;poing;dos autre main haut;dedans;avant;tapoter;3;1.2;;Le poing droit tape plusieurs fois dessus, comme un marteau
 netejar / nettoyer;1;droite;bec;joue;soi;haut;dehors;2;1.2;;Mira què dic : doigts pliés qui frottent la joue vers l'extérieur. À vérifier
+ordinador / ordinateur;1;deux;l;neutre haut dehors;avant;haut;;;0.5;;Mira què dic : deux mains en L levées, l'écran. À vérifier
+ordinador / ordinateur;2;deux;cinq;neutre;bas;avant;agiter doigts;3;1.2;;puis elles tapent sur le clavier
+carpeta / sac à dessin;1;gauche;plate;neutre;haut;droite;;;0.4;;Mira què dic : main gauche à plat, paume vers le haut
+carpeta / sac à dessin;1;droite;plate;neutre haut droite;bas;gauche;;;0.4;;
+carpeta / sac à dessin;2;gauche;plate;neutre;haut;droite;;;1.2;;
+carpeta / sac à dessin;2;droite;plate;autre main;bas;gauche;gauche;2;1.2;;La main droite glisse dessus, comme des feuilles qu'on range. À vérifier
+motxilla / sac à dos;1;deux;a;poitrine haut dehors proche;soi;haut;;;1.2;;Mira què dic : deux poings tiennent les bretelles du sac, pouces vers le haut
+llapis / crayon;1;droite;pince;menton avant loin;soi;haut;;;0.5;;Mira què dic : la pointe du crayon aux lèvres
+llapis / crayon;2;droite;pince;neutre haut droite;bas;avant;zigzag;2;1.1;;puis la main écrit
+pinzell / pinceau;1;droite;pince;tempe avant dehors;avant;haut;;;0.4;;Mira què dic : la main tient le pinceau levé
+pinzell / pinceau;2;droite;pince;neutre haut droite;avant;haut;hocher;2;1.1;;et peint par petits coups. À vérifier
+retoladors / feutres;1;droite;index;tempe;avant;haut;;;0.4;;Mira què dic : index sur la tempe. À vérifier
+retoladors / feutres;2;droite;pince;neutre haut droite;bas;avant;zigzag;2;1.1;;puis la main tient le feutre et dessine
+llibre / livre;1;deux;plate;neutre centre;dedans;haut avant;;;0.5;;Mira què dic : les deux mains jointes paume contre paume, le livre fermé
+llibre / livre;2;deux;plate;neutre dehors;haut dedans;avant;;;0.7;;Elles s'ouvrent comme un livre. À vérifier
+pintura / peinture;1;gauche;plate;neutre bas;haut;droite;;;0.4;;Mira què dic : main gauche à plat, paume vers le haut, le pot
+pintura / peinture;1;droite;pince;autre main;bas;bas;;;0.4;;La main droite trempe le pinceau
+pintura / peinture;2;droite;pince;neutre haut droite;avant;haut;bas;2;1.2;;puis peint de haut en bas
+xumet / tétine;1;droite;pince;menton avant loin;soi;haut;;;1.2;;Mira què dic : doigts réunis devant la bouche, la tétine
+samarreta / tee-shirt;1;deux;pince;poitrine haut dehors proche;bas;avant;;;0.4;;Mira què dic : les deux mains pincent le tee-shirt
+samarreta / tee-shirt;2;deux;pince;poitrine haut dehors avant;bas;avant;;;0.8;;et le tirent un peu vers l'avant
+estel / cerf-volant;1;deux;l;tete avant;avant;haut;;;0.6;;Mira què dic : deux mains en L au-dessus du visage, les index se touchent : la pointe du cerf-volant
+estel / cerf-volant;2;deux;l;neutre haut dehors;avant;haut;;;0.8;;Elles descendent en s'écartant : elles dessinent le losange. À vérifier
+gris / gris;1;droite;v;poitrine haut;soi;haut;balancer;2;1.2;;Mira què dic : main en V contre le haut de la poitrine, qui pivote un peu. À vérifier
+lila / lilas;1;droite;bec;poitrine haut gauche;soi;haut;tapoter;2;1.2;;Mira què dic : main en bec sur le haut de la poitrine, à gauche. À vérifier
+pala / pelle;1;droite;poing;neutre droite avant;soi;gauche;;;0.5;;Mira què dic : deux poings qui tiennent le manche, la main droite en avant
+pala / pelle;1;gauche;poing;neutre centre;soi;droite;;;0.5;;
+pala / pelle;2;droite;poing;neutre droite avant haut;soi;gauche;;;0.8;;Les deux mains se soulèvent ensemble : on soulève la pelle
+pala / pelle;2;gauche;poing;neutre centre haut;soi;droite;;;0.8;;
+rasclet / râteau de plage;1;gauche;poing;neutre centre;soi;droite;;;1.4;;Mira què dic : poing gauche près du corps, qui tient le manche
+rasclet / râteau de plage;1;droite;griffe;neutre droite avant loin;bas;avant;soi;2;1.4;;Main droite en griffe en avant, paume vers le bas, qui ratisse vers soi
+ruc / âne;1;deux;plate;tete dehors;avant;haut;hocher;3;1.4;sourcils levés;Mira què dic : deux mains à plat au-dessus de la tête, paumes vers l'avant, qui se plient : les oreilles
