@@ -33,12 +33,23 @@ const inflight = new Map<string, Promise<Buffer>>();
  * toujours de la place aux mots touchés et repasse plus tard.
  */
 let stamps: number[] = [];
+/** Diagnostic, visible dans GET /api/tts/status : ce qu'Azure a répondu en dernier. */
+const diag = { azureOk: 0, azureErrors: 0, waitingRefusals: 0, lastError: null as null | { at: string; status: number | null; message: string; azure: string } };
+function azureFailed(status: number | null, message: string, body = ''): never {
+  diag.azureErrors++;
+  diag.lastError = { at: new Date().toISOString(), status, message, azure: body.slice(0, 300) };
+  console.warn(`[voix] Azure ${status ?? 'injoignable'} : ${message} ${body.slice(0, 300)}`);
+  throw new HttpError(status === 429 ? 503 : 502, message);
+}
 async function slot(prefetch: boolean): Promise<void> {
   for (let waited = 0; ; ) {
     const now = Date.now();
     stamps = stamps.filter((t) => now - t < 60_000);
     if (config.azure.perMinute - stamps.length > (prefetch ? 3 : 0)) { stamps.push(now); return; }
-    if (prefetch || waited >= 8000) throw new HttpError(503, 'Service de voix occupé, réessayez dans un moment');
+    if (prefetch || waited >= 8000) {
+      diag.waitingRefusals++;
+      throw new HttpError(503, `En attente : le serveur limite à ${config.azure.perMinute} voix par minute`);
+    }
     const ms = Math.max(100, Math.min(500, 60_000 - (now - stamps[0])));
     await new Promise((r) => setTimeout(r, ms));
     waited += ms;
@@ -65,16 +76,18 @@ async function synthesize(voice: string, locale: string, rate: number, pitch: nu
       body: ssml,
       signal: AbortSignal.timeout(15000),
     });
-  } catch {
-    throw new HttpError(502, 'Le service de voix ne répond pas');
+  } catch (e) {
+    azureFailed(null, `Azure ne répond pas (${config.azure.url.split('/')[2]})`, String((e as Error).message ?? e));
   }
-  // Offre gratuite Azure : 20 requêtes par minute. L'appareil réessaiera plus tard.
-  if (res.status === 429) throw new HttpError(503, 'Service de voix occupé, réessayez dans un moment');
-  if (res.status === 401 || res.status === 403) {
-    throw new HttpError(502, `Azure refuse la clé (${res.status}) : vérifiez AZURE_SPEECH_KEY et AZURE_SPEECH_REGION (région de la ressource Speech) dans .env`);
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    // Offre gratuite Azure : 20 requêtes par minute, et un quota mensuel de caractères.
+    if (res.status === 429) azureFailed(429, `Azure limite les demandes (429)${res.headers.get('retry-after') ? `, réessayer dans ${res.headers.get('retry-after')} s` : ''} : limite par minute ou quota mensuel de l'offre gratuite`, body);
+    if (res.status === 401 || res.status === 403) azureFailed(res.status, `Azure refuse la clé (${res.status}) : vérifiez AZURE_SPEECH_KEY et AZURE_SPEECH_REGION (région de la ressource Speech) dans .env`, body);
+    if (res.status === 400) azureFailed(400, `Azure refuse la demande (400) : nom de voix inconnu ? (${voice})`, body);
+    azureFailed(res.status, `Azure a refusé la demande (${res.status})`, body);
   }
-  if (res.status === 400) throw new HttpError(502, `Azure refuse la demande (400) : nom de voix inconnu ? (${voice})`);
-  if (!res.ok) throw new HttpError(502, `Le service de voix a refusé la demande (${res.status})`);
+  diag.azureOk++;
   generated++;
   return Buffer.from(await res.arrayBuffer());
 }
@@ -105,7 +118,11 @@ export async function ttsRoutes(app: FastifyInstance): Promise<void> {
     await requireAuth(req);
     if (!config.azure.key) return { enabled: false, langs: [], defaults: {} };
     const defaults = Object.fromEntries(Object.entries(config.azure.voices).map(([l, v]) => [l, { fille: v.fille, garcon: v.garcon }]));
-    return { enabled: true, langs: Object.keys(config.azure.voices), defaults };
+    return {
+      enabled: true, langs: Object.keys(config.azure.voices), defaults,
+      // Pour comprendre un problème de voix : ouvrir cette adresse dans le navigateur, connecté.
+      diagnostic: { region: config.azure.url.split('/')[2], perMinute: config.azure.perMinute, generatedThisHour: generated, ...diag },
+    };
   });
 
   /** Voix Azure d'une langue, pour le choix dans le mode aidant. */
