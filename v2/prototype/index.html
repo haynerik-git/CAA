@@ -227,13 +227,6 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 @media(prefers-reduced-motion:reduce){.tile,.cat,.btn,.ptab{transition:none}.rip{animation-duration:.01s}.press{transform:none}}
 
 /* ===== Modèles de page ===== */
-html[data-tpl=menthe]{--hd:#c9ecd9;--hd2:#e2f6eb;--hdline:#a6d9bd;--nav:#e9f7ef;--navline:#bfe3cf;--area:#fafefb}
-html[data-tpl=papier]{--hd:#f4f4f2;--hd2:#ffffff;--hdline:#dcdcd8;--nav:#f7f7f5;--navline:#e0e0dc;--area:#ffffff}
-html[data-tpl=papier] .bar,html[data-tpl=papier] .cats{box-shadow:none}
-html[data-tpl=papier] .cats .cat:not([aria-pressed=true]){background:#fff;box-shadow:none}
-html[data-tpl=nuit]{--hd:#1c2232;--hd2:#283047;--hdline:#38415a;--nav:#262d40;--navline:#38415a;--area:#161b27;--mute:#a9b0c0}
-html[data-tpl=nuit] .dots button::before{background:#4a5470}html[data-tpl=nuit] .dots button[aria-current=true]::before{background:#e6e9f0}
-html[data-tpl=nuit] .sec,html[data-tpl=nuit] .note{color:#c9cfdb}
 /* ===== Modèles de picto ===== */
 /* Bordure : carte blanche, épaisse bordure de couleur (style classeur CAA) */
 html[data-pt=bord] .tile:not(.void){background:#fff;color:#17181c;border-width:5px;border-color:var(--c);box-shadow:0 2px 6px rgba(16,24,40,.12)}
@@ -403,7 +396,6 @@ details.trad label{margin-top:8px}
     <div id="editwrap"></div>
     <h3>Affichage</h3>
     <div class="row" style="display:block"><label>Forme de l'écran</label><div class="seg" id="ecr" style="margin-top:6px"></div></div>
-    <div class="row" style="display:block"><label>Couleurs</label><div class="seg" id="tpl" style="margin-top:6px"></div></div>
     <div class="row" style="display:block"><label>Modèle de picto</label><div class="seg" id="pt" style="margin-top:6px"></div></div>
     <div class="row"><label>Taille des pictos</label><div class="seg" id="sz"></div></div>
     <div class="row"><label for="hc">Contraste élevé</label><input type="checkbox" id="hc"></div>
@@ -685,7 +677,6 @@ seg('sz',[['S','S'],['M','M'],['L','L'],['XL','XL']],'size');
 seg('tts',[['enfant',"Voix d'enfant"],['appareil',"Voix de l'appareil"]],'tts',()=>{drawVoice();warm()});
 seg('sexe',[['garcon','Un garçon'],['fille','Une fille']],'sexe',()=>{drawVoice();warm()});
 seg('ecr',[['top','Pages en haut'],['side','Pages à gauche'],['home',"Page d'accueil"]],'ecr');
-seg('tpl',[['ciel','Ciel'],['menthe','Menthe'],['papier','Papier'],['nuit','Nuit']],'tpl');
 seg('pt',[['brillant','Brillant'],['bord','Bordure'],['bandeau','Bandeau'],['haut','Texte en haut'],['image','Image seule']],'pt');
 seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
@@ -701,7 +692,7 @@ for(const k of ['pitch','rate']){$(k).value=set[k];$(k).oninput=e=>{set[k]=+e.ta
 $('rate').onchange=()=>warm();
 $('voice').onchange=e=>{set.voice=e.target.value;store.set('settings',set)};
 $('test').onclick=()=>{const n=PROF?PROF.name:'Loui';speak(({es:`Hola, me llamo ${n}`,en:`Hello, my name is ${n}`,ca:`Hola, em dic ${n}`,de:`Hallo, ich heiße ${n}`})[set.lg]||`Bonjour, je m'appelle ${n}`)};
-function apply(){const R=document.documentElement;R.dataset.tpl=set.tpl;R.dataset.ecr=set.ecr;R.dataset.pt=set.pt;R.style.setProperty('--cell',SIZES[set.size]+'px');document.documentElement.classList.toggle('hc',set.hc);
+function apply(){const R=document.documentElement;R.dataset.tpl='ciel';R.dataset.ecr=set.ecr;R.dataset.pt=set.pt;R.style.setProperty('--cell',SIZES[set.size]+'px');document.documentElement.classList.toggle('hc',set.hc);
   $('pv').textContent=set.pitch.toFixed(1);$('rv').textContent=set.rate.toFixed(2);store.set('settings',set);
   if(set.scan&&!EDIT&&!$('sheet').classList.contains('on')&&!$('signs').classList.contains('on'))startScan();else stopScan()}
 
