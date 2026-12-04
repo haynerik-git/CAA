@@ -531,7 +531,7 @@ const player=new Audio();
 /* dernière erreur de la voix d'enfant (affichée dans le mode aidant, pour comprendre un retour à la voix de l'appareil) */
 let TTSERR=null;
 async function playUrl(u){
-  const r=await fetch(u);
+  const r=await fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(12000)}:{});
   if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}TTSERR=m||(r.status===504?'hors connexion':'erreur '+r.status);throw new Error(TTSERR)}
   const url=URL.createObjectURL(await r.blob());
   return new Promise((res,rej)=>{let done=false;const fin=ok=>{if(done)return;done=true;player.onended=player.onerror=null;URL.revokeObjectURL(url);if(ok){TTSERR=null;res()}else{TTSERR='lecture impossible sur cet appareil';rej(new Error(TTSERR))}};
@@ -540,12 +540,23 @@ async function playUrl(u){
     player.preservesPitch=player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=set.rate;
     player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000/set.rate)})}
 async function cached(u){try{return!!(await caches.match(u))}catch(e){return false}}
-/* pp : la phrase mot par mot, pour la rejouer hors connexion avec les voix déjà gardées */
-function speak(t,pp){if(!t)return Promise.resolve();if(!useClip())return speakDevice(t);
-  return(async()=>{try{
-    if(navigator.onLine||await cached(ttsUrl(t))){await playUrl(ttsUrl(t));return}
-    if(pp&&pp.length){const us=pp.filter(Boolean).map(ttsUrl);if((await Promise.all(us.map(cached))).every(Boolean)){for(const u of us)await playUrl(u);return}}
-    throw new Error('hors connexion')}catch(e){await speakDevice(t)}})()}
+/* Phrase : le fichier de la phrase entière (gardé si elle a déjà été dite, sinon demandé au serveur).
+   Faute de quoi (hors connexion, ou serveur injoignable même si la tablette se croit connectée),
+   elle est rejouée mot par mot avec les voix gardées pour chaque picto. */
+function speak(t,seq){if(!t)return Promise.resolve();if(!useClip())return speakDevice(t);
+  return(async()=>{
+    try{if(await cached(ttsUrl(t))||navigator.onLine){await playUrl(ttsUrl(t));return}}catch(e){}
+    if(seq&&seq.length){const fs=parts(seq);for(let i=0;i<seq.length;i++)await speakWord(fs[i],seq[i]);return}
+    await speakDevice(t)})()}
+/* Un mot de la phrase : sa forme dans la phrase (« veux », « ballon ») si elle est gardée, sinon le mot
+   tel qu'il est lu quand on touche le picto (« vouloir », « Ballon », gardé par le téléchargement
+   hors connexion), sinon la voix de l'appareil pour ce mot seulement. */
+async function speakWord(form,w){const say=form||L(w);if(!useClip())return speakDevice(say);
+  const tryUrl=async u=>{try{await playUrl(u);return true}catch(e){return false}};
+  if(await cached(ttsUrl(say))&&await tryUrl(ttsUrl(say)))return;
+  if(navigator.onLine&&await tryUrl(ttsUrl(say)))return;
+  if(L(w)&&L(w)!==say&&await cached(ttsUrl(L(w)))&&await tryUrl(ttsUrl(L(w))))return;
+  await speakDevice(say)}
 function drawVoice(){const on=!!PROF&&TTS.enabled,lang=on&&TTS.langs.includes(set.lg),child=lang&&set.tts!=='appareil';
   $('sexl').textContent=PROF?PROF.name:'L\'enfant';$('ttsrow').hidden=!lang;
   /* les réglages de la voix de l'appareil ne servent que quand c'est elle qui parle */
@@ -664,7 +675,7 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
    si au moins un mot de la phrase a un signe (filmé ou de démonstration). */
 async function hasSigns(seq){for(const w of seq){if(demoOf(w))return true;if(await getSign('w'+w.id))return true}return false}
 function say(){const s=phrase();if(!s)return;addHist(s);const seq=toks.slice();
-  (async()=>{if(set.sg&&await hasSigns(seq))showSigns();else speak(s,parts(seq))})();if(cur==='hist')drawGrid()}
+  (async()=>{if(set.sg&&await hasSigns(seq))showSigns();else speak(s,seq)})();if(cur==='hist')drawGrid()}
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
 $('back').onclick=()=>{if(guard()){toks.pop();drawStrip()}};
 $('clear').onclick=()=>{if(guard()){toks=[];drawStrip()}};
@@ -757,7 +768,7 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
   $('seq').innerHTML=seq.map(chipHTML).join('');const chips=[...$('seq').children],stage=$('stage'),v=$('sv');
   for(let i=0;i<seq.length&&me===run;i++){const w=seq[i];chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
     $('cap').textContent=words[i]||L(w);const b=await getSign('w'+w.id);if(me!==run)return;const d=demoOf(w);stage.classList.remove('anim');
-    const voice=speak(words[i]||L(w));
+    const voice=speakWord(words[i],w);
     if(!(d&&set.ds==='perso')&&(b||d)){stage.classList.add('vid');$('nosign').textContent=b?'':'Signe de démonstration';
       if(b){if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl}else v.src=d.video;v.playbackRate=set.sv;
       try{await v.play();await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){await Promise.all([voice,wait(1500)])}}
