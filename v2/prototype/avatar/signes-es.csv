@@ -10,3 +10,23 @@ monopatín / skateboard;2;droite;v;autre main;soi;bas;;;0.8;;
 excavadora / pelleteuse;1;gauche;plate;neutre bas avant;bas;droite;;;0.35;;Spread the Sign : avant-bras gauche à l'horizontale, le bras de la machine
 excavadora / pelleteuse;1;droite;griffe;neutre gauche;soi;bas;;;0.35;;La main droite en griffe, le godet
 excavadora / pelleteuse;2;droite;griffe;neutre gauche;soi;bas;hocher;2;1.3;;Il creuse deux fois
+querer / vouloir;1;droite;plate;poitrine proche gauche;soi;gauche;;;0.4;;Spread the Sign : main à plat sur la poitrine
+querer / vouloir;2;droite;plate;poitrine proche droite;soi;gauche;;;0.7;;Elle glisse vers la droite. À vérifier
+comer / manger;1;droite;o;bouche bas avant;soi;haut;tapoter;2;1.2;;Spread the Sign : bout des doigts réunis qui viennent deux fois à la bouche
+jugar / jouer;1;droite;cinq;neutre gauche;soi;haut gauche;secouer;3;1.3;bouche o;Spread the Sign : deux mains ouvertes croisées aux poignets, qui tournent
+jugar / jouer;1;gauche;cinq;neutre droite;soi;haut droite;secouer;3;1.3;;
+triste;1;droite;plate;devant visage proche;soi;haut;;;0.4;sourcils froncés;Spread the Sign : main à plat sur le visage
+triste;2;droite;pince;menton avant;soi;haut;;;0.8;sourcils froncés;Elle descend jusqu'au menton en refermant les doigts. À vérifier
+orgulloso / fier;1;droite;plate;joue bas dehors;bas;dedans;;;1.2;;Spread the Sign : main à plat sous la joue, paume vers le bas, coude levé. À vérifier
+asustado / effrayé;1;droite;pince;poitrine proche;soi;gauche;tapoter;3;1.2;sourcils levés + bouche o;Spread the Sign : doigts réunis contre la poitrine qui battent comme le cœur. À vérifier
+gato / chat;1;gauche;plate;neutre haut avant;bas;droite;;;1.3;;Spread the Sign : main gauche à plat, paume vers le bas
+gato / chat;1;droite;plate;dos autre main;bas;gauche;gauche;2;1.3;;La main droite caresse le dos de la main gauche
+perro / chien;1;droite;bec;bouche avant;soi;haut;;;0.4;;Spread the Sign : main pliée devant la bouche, le museau. À vérifier
+perro / chien;2;droite;bec;menton avant loin;soi;haut;;;0.7;;Elle s'avance un peu
+elefante / éléphant;1;droite;c;nez avant;dedans;haut;;;0.4;;Spread the Sign : main devant le nez
+elefante / éléphant;2;droite;bec;poitrine avant loin;soi;bas;;;0.8;;Elle descend en avant comme une trompe, doigts vers le bas
+león / lion;1;deux;griffe;tempe haut dehors;avant;haut;;;0.4;;Spread the Sign : deux mains en griffe au-dessus de la tête
+león / lion;2;deux;griffe;epaule avant dehors;avant;haut;agiter doigts;;1;;Elles descendent de chaque côté : la crinière
+tigre;1;deux;cinq;poitrine proche centre;soi;dedans;;;0.4;;Spread the Sign : deux mains ouvertes sur la poitrine
+tigre;2;deux;griffe;poitrine proche dehors;soi;dedans;;;0.8;;Elles glissent vers l'extérieur en pliant les doigts : les rayures
+jirafa / girafe;1;droite;corne;epaule haut avant;avant;haut;haut;1;1;;Spread the Sign : main en corne levée à côté du visage, la tête et les cornes de la girafe. À vérifier

@@ -41,3 +41,21 @@ grua / grue;2;droite;pince;autre main dessous gauche;avant;bas;;;1;;Elle glisse 
 monopatí / skateboard;1;gauche;plate;neutre bas avant centre gauche;bas;avant;gauche;1;1.2;;Mira què dic : deux mains à plat, les pieds sur la planche, qui roulent
 monopatí / skateboard;1;droite;plate;neutre bas avant centre droite;bas;avant;gauche;1;1.2;;
 excavadora / pelleteuse;1;deux;griffe;neutre haut dehors;soi;bas;bas;2;1.5;;Mira què dic : deux mains en griffe qui creusent deux fois
+menjar / manger;1;droite;o;bouche bas avant;soi;haut;tapoter;2;1.2;;Mira què dic : bout des doigts réunis qui viennent deux fois à la bouche
+trist / triste;1;deux;cinq;devant visage dehors;soi;haut;;;0.4;sourcils froncés;Mira què dic : deux mains ouvertes devant les yeux
+trist / triste;2;deux;griffe;menton dehors avant;soi;haut;;;0.8;sourcils froncés;Elles descendent sur les joues en pliant les doigts
+enfadat / en colère;1;droite;plate;cou avant;bas;gauche;;;0.4;sourcils froncés;Mira què dic : main à plat sous le menton, paume vers le bas
+enfadat / en colère;2;droite;plate;poitrine haut avant;bas;gauche;;;0.6;sourcils froncés;Elle descend un peu
+gat / chat;1;gauche;plate;neutre haut avant;bas;droite;;;1.3;;Mira què dic : avant-bras gauche à l'horizontale
+gat / chat;1;droite;plate;dos autre main;bas;gauche;gauche;2;1.3;sourire;La main droite caresse l'avant-bras gauche
+gos / chien;1;droite;plate;epaule avant dehors;avant;haut;;;0.4;;Mira què dic : main à plat levée près de l'épaule, paume vers l'avant
+gos / chien;2;droite;bec;epaule avant dehors;avant;haut;hocher;2;1;;Les doigts se plient deux fois. À vérifier
+elefant / éléphant;1;droite;c;nez avant;dedans;haut;;;0.4;;Mira què dic : main devant le nez
+elefant / éléphant;2;droite;bec;poitrine avant loin;soi;bas;;;0.8;;Elle descend en avant comme une trompe, doigts vers le bas
+lleó / lion;1;deux;griffe;joue dehors;soi;haut;;;0.4;;Mira què dic : deux mains en griffe de chaque côté du visage
+lleó / lion;2;deux;griffe;epaule avant dehors;soi;haut;agiter doigts;;1;;Elles descendent vers les épaules : la crinière
+tigre;1;deux;cinq;devant visage dehors;soi;haut;;;0.4;;Mira què dic : deux mains ouvertes devant le visage
+tigre;2;deux;cinq;poitrine proche;soi;dedans;dehors;2;1.2;;Puis sur la poitrine, elles glissent vers l'extérieur : les rayures
+girafa / girafe;1;droite;c;cou avant;soi;haut;;;0.4;;Mira què dic : main en C autour du cou
+girafa / girafe;2;droite;bec;tempe haut dehors;avant;avant;;;1;;Le bras se dresse, main pliée en haut : le long cou et la tête
+girafa / girafe;2;gauche;index;poitrine avant;bas;droite;;;1;;L'index gauche montre le coude droit

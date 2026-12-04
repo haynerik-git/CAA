@@ -47,3 +47,19 @@ skateboard;2;gauche;plate;neutre bas avant gauche;haut;droite;;;0.8;;Ils roulent
 skateboard;2;droite;v;autre main;soi;bas;;;0.8;;
 pelleteuse;1;droite;griffe;poitrine avant gauche;soi;bas;;;0.35;;Elix : avant-bras à l'horizontale, la main en griffe vers le bas : le godet
 pelleteuse;2;droite;griffe;poitrine avant gauche;soi;bas;hocher;2;1.4;;Le godet creuse deux fois
+maman;1;droite;index;joue bas dehors;dedans;haut;tapoter;2;1.1;;Elix : index levé à côté de la joue, près de la bouche, qui bouge deux fois. À vérifier
+triste;1;droite;cinq;front avant;soi;haut;;;0.4;sourcils froncés;Elix (vidéo « jeu », vue de face et de profil) : main ouverte devant le front. À vérifier
+triste;2;droite;pince;nez avant;soi;haut;;;0.8;sourcils froncés;Elle descend devant le visage en se refermant vers le nez
+fier;1;droite;cinq;poitrine avant;bas;gauche;;;0.4;;Elix : main ouverte à plat devant la poitrine. À vérifier
+fier;2;droite;cinq;epaule haut dehors;avant;haut;;;0.8;sourcils levés;Elle se redresse à côté de l'épaule, paume vers l'avant
+effrayé;1;droite;plate;poitrine proche;soi;gauche;vibrer;2;1.3;sourcils levés + bouche o;Elix : main droite à plat sur la poitrine, main gauche sur le ventre, qui tremblent
+effrayé;1;gauche;plate;ventre haut proche;soi;droite;vibrer;2;1.3;;
+mal;1;droite;plate;poitrine avant droite;avant;haut;;;0.4;;Elix (pas satisfaisant) : main à plat levée, paume vers l'avant
+mal;2;droite;plate;ventre haut avant droite;soi;bas;;;0.6;sourcils froncés;Elle retombe, doigts vers le bas
+chat;1;deux;pince;joue;avant;dedans;dehors;2;1.2;;Elix (vidéo « jeu ») : deux mains en pince près des joues qui tirent les moustaches
+chien;1;droite;plate;ventre haut dehors;bas;avant;tapoter;2;1.1;;Elix (vidéo « jeu ») : main à plat qui tapote à côté de la hanche, comme pour appeler le chien. À vérifier
+éléphant;1;droite;c;nez avant;dedans;avant;;;0.4;;Elix (vidéo « jeu ») : main en C devant le nez, la trompe
+éléphant;2;droite;c;poitrine avant loin;dedans;avant bas;;;0.8;;Elle descend en s'éloignant. À vérifier
+lion;1;deux;griffe;tempe haut dehors;dedans;haut;;;0.4;;Elix : deux mains en griffe au-dessus de la tête
+lion;2;deux;griffe;epaule avant dehors;dedans;haut;agiter doigts;;1;sourcils froncés;Elles descendent de chaque côté de la tête : la crinière
+tigre;1;deux;griffe;neutre haut dehors;avant;haut;avant;1;0.9;sourcils froncés;Elix (vidéo « jeu ») : deux mains en griffe, paumes vers l'avant, les pattes. À vérifier
