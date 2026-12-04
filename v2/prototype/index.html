@@ -534,9 +534,12 @@ const useClip=()=>!!PROF&&TTS.enabled&&TTS.langs.includes(set.lg)&&set.tts!=='ap
 const player=new Audio();
 /* dernière erreur de la voix d'enfant (affichée dans le mode aidant, pour comprendre un retour à la voix de l'appareil) */
 let TTSERR=null;
+/* le serveur de voix a répondu 503 (trop de demandes) : pendant une minute, on ne lui demande plus de
+   voix nouvelle (forme conjuguée, phrase entière) ; la tablette prend les voix déjà gardées */
+let TTSBUSY=0;const ttsBusy=()=>{TTSBUSY=Date.now()+60000};
 async function playUrl(u){
   const r=await fetch(u,AbortSignal.timeout?{signal:AbortSignal.timeout(12000)}:{});
-  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}TTSERR=m||(r.status===504?'hors connexion':'erreur '+r.status);throw new Error(TTSERR)}
+  if(!r.ok){if(r.status===503)ttsBusy();let m='';try{m=(await r.json()).error}catch(e){}TTSERR=m||(r.status===504?'hors connexion':'erreur '+r.status);throw new Error(TTSERR)}
   const url=URL.createObjectURL(await r.blob());
   return new Promise((res,rej)=>{let done=false;const fin=ok=>{if(done)return;done=true;player.onended=player.onerror=null;URL.revokeObjectURL(url);if(ok){TTSERR=null;res()}else{TTSERR='lecture impossible sur cet appareil';rej(new Error(TTSERR))}};
     try{syn&&syn.cancel()}catch(e){}player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=url;
@@ -566,8 +569,8 @@ async function speakWord(form,w,ms=2500){const say=form||L(w);if(!useClip())retu
   await speakDevice(say)}
 /* La voix est-elle prête (gardée, ou téléchargée en moins de `ms`) ? Sinon on n'attend pas :
    le téléchargement continue en arrière-plan et servira la prochaine fois. */
-async function clipSoon(u,ms){if(await cached(u))return true;if(!navigator.onLine)return false;
-  const f=fetch(u).then(r=>r.ok).catch(()=>false);return Promise.race([f,new Promise(r=>setTimeout(()=>r(false),ms))])}
+async function clipSoon(u,ms){if(await cached(u))return true;if(!navigator.onLine||Date.now()<TTSBUSY)return false;
+  const f=fetch(u).then(r=>{if(r.status===503)ttsBusy();return r.ok}).catch(()=>false);return Promise.race([f,new Promise(r=>setTimeout(()=>r(false),ms))])}
 function drawVoice(){const on=!!PROF&&TTS.enabled,lang=on&&TTS.langs.includes(set.lg),child=lang&&set.tts!=='appareil';
   $('sexl').textContent=PROF?PROF.name:'L\'enfant';$('ttsrow').hidden=!lang;
   /* les réglages de la voix de l'appareil ne servent que quand c'est elle qui parle */
@@ -1117,6 +1120,8 @@ function pageForm(id,at){const p=id?PAGES[id]:null,idx=NAV.indexOf(id);
 
 /* ---------- hors connexion : copie locale des images et des voix ---------- */
 let WARM={img:[0,0],voice:[0,0],verr:null},warmRun=0,BIP=null;
+/* dernière touche de l'enfant ou de l'adulte : le téléchargement des voix attend une minute après */
+let LASTUSE=0;const USEPAUSE=60000;document.addEventListener('pointerdown',()=>{LASTUSE=Date.now()},true);
 async function pool(items,n,fn){let k=0;await Promise.all(Array.from({length:n},async()=>{while(k<items.length)await fn(items[k++])}))}
 async function warm(){
   if(!PROF||EDIT||!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
@@ -1132,8 +1137,12 @@ async function warm(){
   if(!navigator.onLine)return;
   await pool(list.filter((u,k)=>!hi[k]),4,async u=>{if(me!==warmRun)return;try{if((await fetch(u)).ok){WARM.img[0]++;drawOff()}}catch(e){}});
   for(const u of vs.filter((u,k)=>!hv[k])){if(me!==warmRun||!navigator.onLine)return;
-    for(let tries=0;tries<3;tries++){try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;WARM.verr=null;drawOff();break}
-      let m='';try{m=(await r.clone().json()).error}catch(e){}WARM.verr=m||('erreur '+r.status);drawOff();if(r.status===503){await wait(20000);continue}}catch(e){WARM.verr='serveur injoignable';drawOff()}break}
+    for(let tries=0;tries<3;tries++){
+      /* l'enfant utilise l'application : pause, pour lui laisser toutes les voix que le serveur peut générer */
+      while(Date.now()-LASTUSE<USEPAUSE||Date.now()<TTSBUSY){if(!WARM.pause){WARM.pause=true;drawOff()}await wait(3000);if(me!==warmRun)return}
+      if(WARM.pause){WARM.pause=false;drawOff()}
+      try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;WARM.verr=null;drawOff();break}
+      let m='';try{m=(await r.clone().json()).error}catch(e){}WARM.verr=m||('erreur '+r.status);drawOff();if(r.status===503){for(let k=0;k<20&&Date.now()-LASTUSE>=USEPAUSE;k++)await wait(1000);continue}}catch(e){WARM.verr='serveur injoignable';drawOff()}break}
     await wait(300)}}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
   const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;
@@ -1141,7 +1150,7 @@ function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';retur
   const voice=!TTS.enabled?"Voix : celle de l'appareil, il n'y a rien à télécharger (pas de voix d'enfant sur le serveur). Elle fonctionne sans connexion si la langue est installée sur la tablette (réglages Android, « Synthèse vocale »)."
     :!TTS.langs.includes(set.lg)?"Voix : celle de l'appareil (pas de voix d'enfant pour cette langue)."
     :set.tts==='appareil'?"Voix : celle de l'appareil (choisie dans la rubrique Voix)."
-    :`Voix d'enfant : ${v0} / ${v1} gardées sur cet appareil`+(v0<v1&&navigator.onLine?' (téléchargement en cours, une quinzaine par minute)':'')+'.'+(WARM.verr?` Dernière erreur : ${WARM.verr}.`:'');
+    :`Voix d'enfant : ${v0} / ${v1} gardées sur cet appareil`+(v0<v1&&navigator.onLine?(WARM.pause?' (téléchargement en pause pendant l\'utilisation, il reprend une minute après la dernière touche)':' (téléchargement en cours, une quinzaine par minute)'):'')+'.'+(WARM.verr?` Dernière erreur : ${WARM.verr}.`:'');
   o.innerHTML=`<h3>Hors connexion</h3><p>${navigator.onLine?'Connecté.':'<b>Pas de connexion</b> : l\'application utilise sa copie locale.'} `+
     (sw?`Gardé sur cet appareil : ${i0} / ${i1} images.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+(sw?`<p>${esc(voice)}</p>`:'')+
     (BIP?'<div class="row"><label>Installer sur cet appareil (écran d\'accueil)</label><button class="test" id="inst">Installer</button></div>':'<p>Pour l\'installer : menu du navigateur, « Ajouter à l\'écran d\'accueil ».</p>');
