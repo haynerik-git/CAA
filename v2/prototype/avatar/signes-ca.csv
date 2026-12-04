@@ -282,3 +282,41 @@ ennuvolar / se couvrir;2;deux;cinq;devant visage haut centre;avant;haut;dedans;;
 nevar / neiger;1;deux;cinq;epaule haut avant dehors;bas;avant;bas + agiter doigts;;1.3;;Mira què dic : deux mains ouvertes, paumes vers le bas, descendent en agitant les doigts
 boira / brouillard;1;deux;cinq;tempe dehors loin;soi;haut;;;0.45;;Mira què dic : deux mains ouvertes levées de chaque côté de la tête
 boira / brouillard;2;deux;cinq;devant visage centre;soi;haut;bas;;0.9;;Elles descendent devant le visage, qu'elles cachent
+ploure / pleuvoir;1;deux;griffe;epaule haut avant dehors;bas;bas;;;0.3;;Mira què dic : deux mains en griffe à hauteur des épaules, doigts vers le bas
+ploure / pleuvoir;2;deux;griffe;poitrine haut avant dehors;bas;bas;bas;3;1.3;;Elles descendent plusieurs fois, comme la pluie
+vent / vent;1;deux;plate;neutre haut droite;gauche;haut;balancer;3;1.4;sourcils froncés;Mira què dic : deux mains ouvertes levées sur le côté, qui battent comme le vent
+tro / tonnerre;1;droite;poing;tete haut droite;avant;haut;;;0.35;bouche ouverte;Mira què dic : main levée au-dessus de la tête
+tro / tonnerre;2;droite;index;epaule avant;avant;haut;vibrer;3;1.1;sourcils froncés + bouche ouverte;Elle descend, index dressé qui tremble, visage crispé. À vérifier
+arc de Sant Martí / arc-en-ciel;1;gauche;cinq;neutre haut gauche dehors;droite;haut;;;0.4;;Mira què dic : main gauche ouverte levée à gauche
+arc de Sant Martí / arc-en-ciel;1;droite;cinq;neutre haut centre;avant;haut;;;0.4;;Main droite ouverte près d'elle
+arc de Sant Martí / arc-en-ciel;2;droite;cinq;tete haut;avant;haut;;;0.5;;La main droite passe au-dessus de la tête
+arc de Sant Martí / arc-en-ciel;3;droite;cinq;tempe dehors dehors;avant;haut;;;0.5;sourire;Et redescend à droite : elle trace l'arc
+llamp / éclair;1;droite;poing;tete haut droite;avant;haut;;;0.35;bouche ouverte;Mira què dic : poing levé au-dessus de la tête
+llamp / éclair;2;droite;index;neutre droite;gauche;haut;;;0.5;;Il descend vite devant la poitrine et l'index se dresse. À vérifier
+calçar / mettre les chaussures;1;gauche;c;neutre centre;bas;droite;;;0.3;;Mira què dic : main gauche arrondie, la chaussure
+calçar / mettre les chaussures;1;droite;plate;neutre droite;bas;gauche;;;0.3;;Main droite à plat, le pied
+calçar / mettre les chaussures;2;droite;plate;autre main;bas;gauche;;;0.7;;La main droite glisse dans la main gauche
+nit / nuit;1;deux;plate;tempe dehors dehors;avant;haut;;;0.35;;Mira què dic : deux mains ouvertes levées sur les côtés
+nit / nuit;2;deux;plate;devant visage centre;avant;haut dedans;;;0.4;;Elles se croisent devant le visage
+nit / nuit;3;deux;plate;poitrine avant centre;bas;dedans;;;0.7;;Elles descendent croisées devant la poitrine, paumes vers le bas
+dia / jour;1;droite;l;tempe avant;avant;haut;;;1;;Mira què dic : main en L à côté du front, index levé. À vérifier
+descalçar / déchausser;1;gauche;c;neutre centre;bas;droite;;;0.3;;Mira què dic : main gauche arrondie, la chaussure
+descalçar / déchausser;1;droite;plate;autre main;bas;gauche;;;0.3;;Main droite à plat glissée dedans, le pied
+descalçar / déchausser;2;droite;plate;neutre droite dehors;bas;gauche;;;0.7;;La main droite sort vers la droite
+pastís / gâteau;1;gauche;plate;neutre bas;haut;droite;;;0.4;;Mira què dic : main gauche à plat, paume vers le haut
+pastís / gâteau;1;droite;pince;menton dehors;soi;haut;tapoter;2;1.1;;Pince du pouce et de l'index contre le menton. À vérifier
+regal / cadeau;1;deux;a;neutre centre;dedans;avant;;;0.4;;Mira què dic : deux poings, pouces levés, devant la poitrine
+regal / cadeau;2;deux;plate;neutre avant dehors;haut;avant;avant;;0.7;;Elles s'ouvrent et s'avancent paumes vers le haut, comme pour offrir
+gràcies / merci;1;deux;bec;poitrine haut avant dehors;soi;haut;hocher;2;1.3;sourire;Mira què dic : deux mains en bec, paumes vers soi, sous le menton, les doigts se plient deux fois. À vérifier
+celebrar / fêter;1;gauche;index;neutre;bas;dedans;;;0.4;;Mira què dic : index gauche à l'horizontale
+celebrar / fêter;1;droite;u;neutre haut droite;avant;haut;;;0.4;;Deux doigts serrés levés
+celebrar / fêter;2;droite;u;dos autre main;bas;avant;bas;;0.7;sourire;Ils descendent se poser sur l'index gauche. À vérifier
+Pare Noel / Père-Noël;1;gauche;griffe;menton;soi;haut;bas;;0.8;;Mira què dic : la main gauche descend sous le menton (la barbe)
+Pare Noel / Père-Noël;1;droite;plate;tete;bas;gauche;;;0.8;;La main droite sur la tête
+Pare Noel / Père-Noël;2;droite;pince;tete haut;bas;haut;haut;;0.8;;Elle monte au-dessus de la tête : la pointe du bonnet. À vérifier
+muntanya / montagne;1;droite;plate;epaule avant;avant;haut;;;0.4;;Mira què dic : main droite plate, paume vers l'avant, doigts vers le haut
+muntanya / montagne;2;droite;poing;epaule avant loin;avant;haut;avant;;0.7;;Elle se ferme en poing en avançant. À vérifier
+piscina / piscine;1;deux;v;neutre haut avant;bas;avant;agiter doigts;3;1.4;;Mira què dic : deux mains en V, doigts vers l'avant, qui battent comme des jambes qui nagent. À vérifier
+pinyata / piñata;1;deux;griffe;tete haut haut;bas;bas;;;0.7;;Mira què dic : les mains en griffe au-dessus de la tête : la piñata suspendue. À vérifier
+pinyata / piñata;2;droite;poing;neutre haut;dedans;avant;bas;2;1.2;;Les poings l'un sur l'autre tiennent le bâton et frappent
+pinyata / piñata;2;gauche;poing;neutre;dedans;avant;bas;2;1.2;;

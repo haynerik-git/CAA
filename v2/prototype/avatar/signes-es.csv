@@ -281,3 +281,32 @@ sol / soleil;2;droite;l;tempe haut dehors loin;avant;haut;ouvrir;;0.8;;La main s
 nevar / neiger;1;deux;cinq;epaule haut avant dehors;bas;avant;bas + agiter doigts;;1.3;;Spread the Sign : deux mains ouvertes, paumes vers le bas, descendent en agitant les doigts
 niebla / brouillard;1;droite;cinq;devant visage droite bas;soi;haut;haut;2;1.3;sourcils froncés;Spread the Sign : deux mains ouvertes devant le visage montent et descendent en alternance
 niebla / brouillard;1;gauche;cinq;devant visage gauche bas;soi;haut;bas;2;1.3;;
+llover / pleuvoir;1;deux;cinq;epaule haut avant dehors;soi;bas;;;0.3;;Spread the Sign : deux mains ouvertes à hauteur des épaules, doigts vers le bas
+llover / pleuvoir;2;deux;cinq;poitrine haut avant dehors;soi;bas;bas;3;1.3;bouche o;Elles descendent plusieurs fois, comme la pluie
+viento / vent;1;gauche;plate;neutre gauche dehors;haut;dehors;;;1.2;;Spread the Sign : main gauche à plat tendue sur le côté, paume vers le haut
+viento / vent;1;droite;plate;bouche avant;haut;gauche;;;1.2;bouche o + joues gonflées;Main droite à plat devant la bouche qui souffle dessus
+trueno / tonnerre;1;droite;index;oreille;avant;haut;;;0.5;;Spread the Sign : l'index montre l'oreille (le bruit). À vérifier
+trueno / tonnerre;2;gauche;poing;ventre haut avant;bas;droite;;;0.3;;Poing gauche à l'horizontale
+trueno / tonnerre;2;droite;poing;poitrine haut avant;dedans;avant;vibrer;3;1;sourcils froncés;Poing droit au-dessus qui tremble
+arco iris / arc-en-ciel;1;droite;cinq;neutre haut gauche;avant;haut;;;0.35;;Spread the Sign : main droite ouverte à gauche, paume vers l'avant
+arco iris / arc-en-ciel;2;droite;cinq;tete haut;avant;haut;;;0.5;;Elle passe au-dessus de la tête
+arco iris / arc-en-ciel;3;droite;cinq;neutre droite dehors;avant;haut;;;0.5;sourire;Et redescend à droite : elle trace l'arc
+noche / nuit;1;deux;plate;tempe dehors;avant;haut;;;0.35;;Spread the Sign : deux mains ouvertes levées
+noche / nuit;2;droite;plate;poitrine haut avant centre;bas;gauche;;;0.8;;Elles se croisent à plat devant la poitrine, paumes vers le bas
+noche / nuit;2;gauche;plate;poitrine avant centre;bas;droite;;;0.8;;
+día / jour;1;gauche;plate;neutre centre;bas;droite;;;0.3;;Spread the Sign : main gauche à plat, l'horizon
+día / jour;1;droite;plate;neutre bas centre;avant;haut;;;0.3;;Main droite dressée derrière
+día / jour;2;droite;plate;epaule haut avant;avant;haut;;;0.8;;Elle monte au-dessus, comme le soleil qui se lève
+vela / bougie;1;droite;index;epaule avant;avant;haut;vibrer;;1.3;;Spread the Sign : index dressé devant l'épaule, comme une bougie
+regalo / cadeau;1;deux;a;poitrine avant;soi;haut;;;0.35;;Spread the Sign : deux poings, pouces levés, devant la poitrine
+regalo / cadeau;2;deux;plate;epaule avant dehors;avant;haut;;;0.45;;Les mains s'ouvrent, paumes vers l'avant
+regalo / cadeau;3;deux;plate;neutre avant dehors;haut;avant;avant;;0.7;sourire;Elles descendent et s'avancent paumes vers le haut, comme pour offrir
+gracias / merci;1;deux;plate;poitrine haut avant dehors dehors;soi;haut;;;0.4;sourire;Spread the Sign : deux mains plates, doigts vers le haut, sous le menton (avancées un peu pour ne pas cacher le visage)
+gracias / merci;2;deux;plate;neutre avant dehors;haut;avant;avant;;0.7;sourire;Elles partent vers l'avant et descendent paumes vers le haut
+celebrar / fêter;1;deux;poing;menton avant dehors;soi;haut;;;0.4;sourire;Spread the Sign : deux poings près du visage
+celebrar / fêter;2;deux;l;neutre dehors dehors;avant;dehors;dehors;;0.7;sourire;Ils s'écartent vers les côtés, index tendus. À vérifier
+cumpleaños / anniversaire;1;deux;pince;oreille bas;avant;haut;bas;3;1.4;sourire;Spread the Sign : les deux mains tirent les lobes des oreilles
+Papá Noel / Père-Noël;1;droite;plate;tete;bas;gauche;;;0.5;;Spread the Sign : main sur le dessus de la tête (le bonnet)
+Papá Noel / Père-Noël;2;droite;griffe;joue dehors avant;dedans;haut;bas;;0.9;;Main en griffe à côté du visage, qui descend : la barbe. À vérifier
+montaña / montagne;1;droite;cinq;epaule haut dehors;avant;haut;haut;2;1.4;;Spread the Sign : deux mains ouvertes levées, qui montent et descendent en alternance : les sommets
+montaña / montagne;1;gauche;cinq;epaule haut dehors;avant;haut;bas;2;1.4;;
