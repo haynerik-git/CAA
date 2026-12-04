@@ -120,16 +120,29 @@ par une voix neuronale, la même sur tous les appareils :
 # v2/server/.env
 AZURE_SPEECH_KEY=…
 AZURE_SPEECH_REGION=westeurope
-AZURE_VOICE_FR=fr-FR-EloiseNeural   # voix par langue : à choisir dans la liste des voix Azure
 ```
 
-Chaque texte n'est généré **qu'une fois** : le serveur le garde (`TTS_DIR`, par défaut `server/cache/tts`),
-la tablette aussi. Hors connexion, une phrase jamais entendue est rejouée mot par mot avec les voix déjà
-gardées, sinon avec la voix de l'appareil. Sans clé, l'interface garde la voix de l'appareil. L'offre
-gratuite Azure limite à 20 demandes par minute : le premier téléchargement des voix prend donc quelques
-minutes ; l'appareil attend et reprend tout seul. Limite de sécurité : `AZURE_TTS_MAX_PER_HOUR` (2000).
-Seules les voix d'enfant existantes dans le catalogue Azure peuvent être choisies : vérifiez-y le nom de la
-voix pour chaque langue (les valeurs par défaut autres que le français sont à confirmer).
+**Garçon ou fille, et langue.** Dans le mode aidant, « Loui est : un garçon / une fille ». La voix suit le
+sexe de l'enfant **et la langue choisie** (jamais une voix française pour de l'espagnol) :
+
+| Langue | Fille | Garçon |
+|---|---|---|
+| français | `fr-FR-EloiseNeural` (voix d'enfant) | `fr-FR-HenriNeural`, +15 % |
+| espagnol | `es-ES-ElviraNeural`, +10 % | `es-ES-AlvaroNeural`, +15 % |
+| anglais | `en-GB-MaisieNeural` (voix d'enfant) | `en-GB-RyanNeural`, +15 % |
+| catalan / allemand | `ca-ES-JoanaNeural` / `de-DE-GiselaNeural` | `ca-ES-EnricNeural` / `de-DE-ConradNeural` |
+
+Azure propose peu de voix d'enfant, presque toutes féminines : pour un garçon, la voix par défaut est une
+voix d'homme rendue plus aiguë. Chaque profil peut choisir une autre voix dans la liste des voix Azure de la
+langue (« Voix d'enfant ») et régler sa hauteur. Valeurs par défaut du serveur :
+`AZURE_VOICE_FR_GARCON=…`, `AZURE_PITCH_FR_GARCON=15`, etc. (voir `.env.example`). Les noms autres que
+français et anglais sont à vérifier dans le catalogue Azure.
+
+Chaque texte n'est généré **qu'une fois** par voix (le serveur le garde dans `TTS_DIR`, la tablette aussi).
+Hors connexion, une phrase jamais entendue est rejouée mot par mot avec les voix déjà gardées, sinon avec la
+voix de l'appareil, toujours dans la langue choisie. L'offre gratuite Azure limite à 20 demandes par
+minute : le premier téléchargement des voix prend quelques minutes, l'appareil reprend tout seul. Limite de
+sécurité : `AZURE_TTS_MAX_PER_HOUR` (2000). Sans clé Azure, l'interface garde la voix de l'appareil.
 
 ### Mode modification
 
@@ -163,7 +176,7 @@ aussi dans l'ancienne application. Les images sont enregistrées dans `assets/im
 | GET / POST / PUT | `/api/profiles/:id/editor/sentences[/:sentenceId]` | lire, créer, modifier une phrase |
 | POST / PUT / DELETE | `/api/profiles/:id/pages[/:pageId]` | créer, régler, supprimer une page |
 | PUT | `/api/profiles/:id/page-order` `{ids}` | ordre des pages |
-| GET | `/api/tts?l=fr&r=0.9&t=…` · `/api/tts/status` | voix d'enfant (toute session) |
+| GET | `/api/tts?l=fr&v=…&p=15&r=0.9&t=…` · `/api/tts/status` · `/api/tts/voices?l=fr` | voix d'enfant (toute session) |
 
 Ces routes demandent `editor`+, ou, pour une tablette, le PIN dans l'en-tête `x-aide-pin`.
 

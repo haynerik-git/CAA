@@ -16,6 +16,21 @@ const imagesDirs = (process.env.IMAGES_DIRS ?? '../../public/img,../../assets/im
   .filter(Boolean)
   .map(abs);
 
+const env = (n: string) => process.env[n] || undefined;
+const region = process.env.AZURE_SPEECH_REGION ?? 'westeurope';
+/**
+ * Voix par défaut : [voix, hauteur en %]. Azure a des voix d'enfant surtout féminines
+ * (ex. fr-FR-EloiseNeural) ; pour un garçon, sans voix d'enfant masculine connue dans la
+ * langue, une voix d'homme un peu plus aiguë. À ajuster dans le mode aidant.
+ */
+const VOICE_DEFAULTS: Record<string, { locale: string; fille: [string, number]; garcon: [string, number] }> = {
+  fr: { locale: 'fr-FR', fille: ['fr-FR-EloiseNeural', 0], garcon: ['fr-FR-HenriNeural', 15] },
+  es: { locale: 'es-ES', fille: ['es-ES-ElviraNeural', 10], garcon: ['es-ES-AlvaroNeural', 15] },
+  en: { locale: 'en-GB', fille: ['en-GB-MaisieNeural', 0], garcon: ['en-GB-RyanNeural', 15] },
+  ca: { locale: 'ca-ES', fille: ['ca-ES-JoanaNeural', 10], garcon: ['ca-ES-EnricNeural', 15] },
+  de: { locale: 'de-DE', fille: ['de-DE-GiselaNeural', 0], garcon: ['de-DE-ConradNeural', 15] },
+};
+
 export const config = {
   databaseUrl: required('DATABASE_URL'),
   port: Number(process.env.PORT ?? 3000),
@@ -30,19 +45,26 @@ export const config = {
   /** Voix générées (cache disque) */
   ttsDir: abs(process.env.TTS_DIR ?? './cache/tts'),
   /**
-   * Voix d'enfant Azure (facultatif) : AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
-   * Voix par langue : AZURE_VOICE_FR=fr-FR-EloiseNeural, etc. (liste des voix sur le portail Azure).
+   * Voix Azure (facultatif) : AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
+   * Voix par défaut par langue et par sexe de l'enfant, modifiables :
+   * AZURE_VOICE_FR_FILLE=fr-FR-EloiseNeural, AZURE_VOICE_FR_GARCON=…, AZURE_PITCH_FR_GARCON=10 (en %).
+   * Chaque profil peut aussi choisir une autre voix de la langue dans le mode aidant.
    */
   azure: {
     key: process.env.AZURE_SPEECH_KEY || null,
-    url: process.env.AZURE_TTS_URL ?? `https://${process.env.AZURE_SPEECH_REGION ?? 'westeurope'}.tts.speech.microsoft.com/cognitiveservices/v1`,
+    url: process.env.AZURE_TTS_URL ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,
+    voicesUrl: process.env.AZURE_VOICES_URL ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/voices/list`,
     format: process.env.AZURE_TTS_FORMAT ?? 'audio-24khz-48kbitrate-mono-mp3',
     maxPerHour: Number(process.env.AZURE_TTS_MAX_PER_HOUR ?? 2000),
     voices: Object.fromEntries(
-      Object.entries({ fr: ['fr-FR', 'fr-FR-EloiseNeural'], es: ['es-ES', 'es-ES-ElviraNeural'], en: ['en-GB', 'en-GB-MaisieNeural'], ca: ['ca-ES', 'ca-ES-JoanaNeural'], de: ['de-DE', 'de-DE-GiselaNeural'] })
-        .map(([l, [locale, voice]]) => [l, { locale, voice: process.env[`AZURE_VOICE_${l.toUpperCase()}`] || voice }]),
-    ) as Record<string, { locale: string; voice: string }>,
+      Object.entries(VOICE_DEFAULTS).map(([l, d]) => [l, {
+        locale: d.locale,
+        fille: { voice: env(`AZURE_VOICE_${l.toUpperCase()}_FILLE`) ?? env(`AZURE_VOICE_${l.toUpperCase()}`) ?? d.fille[0], pitch: Number(env(`AZURE_PITCH_${l.toUpperCase()}_FILLE`) ?? d.fille[1]) },
+        garcon: { voice: env(`AZURE_VOICE_${l.toUpperCase()}_GARCON`) ?? d.garcon[0], pitch: Number(env(`AZURE_PITCH_${l.toUpperCase()}_GARCON`) ?? d.garcon[1]) },
+      }]),
+    ) as Record<string, { locale: string; fille: { voice: string; pitch: number }; garcon: { voice: string; pitch: number } }>,
   },
+
   /** Durée d'une session adulte */
   userSessionDays: 30,
   /** Durée d'une tablette reliée à un profil */

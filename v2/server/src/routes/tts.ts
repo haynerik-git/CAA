@@ -27,11 +27,12 @@ let windowStart = Date.now();
 let generated = 0;
 const inflight = new Map<string, Promise<Buffer>>();
 
-async function synthesize(voice: string, locale: string, rate: number, text: string): Promise<Buffer> {
+async function synthesize(voice: string, locale: string, rate: number, pitch: number, text: string): Promise<Buffer> {
   if (Date.now() - windowStart > 3600_000) { windowStart = Date.now(); generated = 0; }
   if (generated >= config.azure.maxPerHour) throw new HttpError(503, 'Trop de voix générées cette heure-ci');
   const pct = Math.round((rate - 1) * 100);
-  const ssml = `<speak version="1.0" xml:lang="${locale}"><voice name="${xml(voice)}"><prosody rate="${pct >= 0 ? '+' : ''}${pct}%">${xml(text)}</prosody></voice></speak>`;
+  const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}%`;
+  const ssml = `<speak version="1.0" xml:lang="${locale}"><voice name="${xml(voice)}"><prosody rate="${sign(pct)}" pitch="${sign(pitch)}">${xml(text)}</prosody></voice></speak>`;
   let res: Response;
   try {
     res = await fetch(config.azure.url, {
@@ -55,10 +56,53 @@ async function synthesize(voice: string, locale: string, rate: number, text: str
   return Buffer.from(await res.arrayBuffer());
 }
 
+/** Les voix Azure d'enfant connues (le catalogue Azure ne donne pas l'âge des voix). */
+const CHILD = new Set(['fr-FR-EloiseNeural', 'en-GB-MaisieNeural', 'en-US-AnaNeural', 'de-DE-GiselaNeural', 'it-IT-PierinaNeural']);
+
+type AzureVoice = { ShortName: string; DisplayName?: string; LocalName?: string; Gender?: string; Locale: string };
+let catalog: { at: number; list: AzureVoice[] } | null = null;
+/** Catalogue des voix Azure, gardé 24 h (null si indisponible). */
+async function azureVoices(): Promise<AzureVoice[] | null> {
+  if (catalog && Date.now() - catalog.at < 86400_000) return catalog.list;
+  try {
+    const r = await fetch(config.azure.voicesUrl, { headers: { 'Ocp-Apim-Subscription-Key': config.azure.key! }, signal: AbortSignal.timeout(10000) });
+    if (!r.ok) return catalog?.list ?? null;
+    catalog = { at: Date.now(), list: (await r.json()) as AzureVoice[] };
+    return catalog.list;
+  } catch {
+    return catalog?.list ?? null;
+  }
+}
+
+/** Une voix est acceptée si elle est de la langue demandée (Azure refuse les noms inconnus). */
+const VOICE_NAME = /^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/;
+
 export async function ttsRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/tts/status', async (req) => {
     await requireAuth(req);
-    return { enabled: !!config.azure.key, langs: config.azure.key ? Object.keys(config.azure.voices) : [] };
+    if (!config.azure.key) return { enabled: false, langs: [], defaults: {} };
+    const defaults = Object.fromEntries(Object.entries(config.azure.voices).map(([l, v]) => [l, { fille: v.fille, garcon: v.garcon }]));
+    return { enabled: true, langs: Object.keys(config.azure.voices), defaults };
+  });
+
+  /** Voix Azure d'une langue, pour le choix dans le mode aidant. */
+  app.get('/api/tts/voices', async (req) => {
+    await requireAuth(req);
+    if (!config.azure.key) return [];
+    const { l } = z.object({ l: z.string().regex(/^[a-z]{2}$/) }).parse(req.query);
+    const conf = config.azure.voices[l];
+    if (!conf) return [];
+    const list = (await azureVoices()) ?? [conf.fille.voice, conf.garcon.voice].map((n) => ({ ShortName: n, Locale: conf.locale } as AzureVoice));
+    return list
+      .filter((v) => v.Locale.toLowerCase().startsWith(`${l}-`) && VOICE_NAME.test(v.ShortName))
+      .map((v) => ({
+        name: v.ShortName,
+        label: v.LocalName || v.DisplayName || v.ShortName.split('-')[2].replace(/Neural$/, ''),
+        gender: v.Gender === 'Male' ? 'homme' : v.Gender === 'Female' ? 'femme' : '',
+        locale: v.Locale,
+        child: CHILD.has(v.ShortName),
+      }))
+      .sort((a, b) => Number(b.locale === conf.locale) - Number(a.locale === conf.locale) || Number(b.child) - Number(a.child) || a.label.localeCompare(b.label));
   });
 
   app.get('/api/tts', async (req, reply) => {
@@ -66,13 +110,21 @@ export async function ttsRoutes(app: FastifyInstance): Promise<void> {
     if (!config.azure.key) throw new HttpError(404, 'Voix d\'enfant non configurée');
     const q = z.object({
       l: z.string().regex(/^[a-z]{2}$/),
+      /** voix Azure (par défaut : celle d'une fille dans cette langue) */
+      v: z.string().regex(VOICE_NAME).optional(),
+      /** hauteur en % (−30 à +40) */
+      p: z.coerce.number().min(-30).max(40).default(0),
       r: z.coerce.number().min(0.5).max(1.5).default(1),
       t: z.string().trim().min(1).max(300),
     }).parse(req.query);
-    const v = config.azure.voices[q.l];
-    if (!v) throw new HttpError(404, 'Pas de voix pour cette langue');
-    const rate = Math.round(q.r * 20) / 20; // pas de 0,05 : moins de variantes à générer
-    const key = createHash('sha256').update(`${v.voice}|${rate}|${q.t}`).digest('hex');
+    const conf = config.azure.voices[q.l];
+    if (!conf) throw new HttpError(404, 'Pas de voix pour cette langue');
+    const voice = q.v ?? conf.fille.voice;
+    // La voix doit parler la langue demandée : jamais une voix française pour de l'espagnol.
+    if (!voice.toLowerCase().startsWith(`${q.l}-`)) throw new HttpError(400, 'Cette voix ne parle pas cette langue');
+    const rate = Math.round(q.r * 20) / 20; // pas de 0,05 et de 5 % : moins de variantes à générer
+    const pitch = Math.round(q.p / 5) * 5;
+    const key = createHash('sha256').update(`${voice}|${rate}|${pitch}|${q.t}`).digest('hex');
     const file = path.join(config.ttsDir, key.slice(0, 2), `${key}.${EXT}`);
 
     let audio: Buffer;
@@ -82,7 +134,7 @@ export async function ttsRoutes(app: FastifyInstance): Promise<void> {
       let p = inflight.get(key);
       if (!p) {
         p = (async () => {
-          const buf = await synthesize(v.voice, v.locale, rate, q.t);
+          const buf = await synthesize(voice, `${voice.split('-')[0]}-${voice.split('-')[1]}`, rate, pitch, q.t);
           await mkdir(path.dirname(file), { recursive: true });
           await writeFile(`${file}.tmp`, buf);
           await rename(`${file}.tmp`, file);
