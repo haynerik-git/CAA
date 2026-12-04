@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from '../config.js';
 import { pool, query } from '../db.js';
+import { findImage } from '../media.js';
 
 type Row = { kind: string; id: number; name: string | null; filename: string };
 
@@ -45,9 +46,11 @@ function walk(dir: string, depth = 0): void {
 walk(projectRoot);
 
 const missing: (Row & { hint: string })[] = [];
-let ok = 0;
+let ok = 0, fixed = 0;
 for (const r of rows) {
   if (found(r.filename)) { ok++; continue; }
+  // trouvée quand même par le serveur (majuscules, accents, autre extension) : rien à faire
+  if (findImage(r.filename)) { fixed++; continue; }
   let hint = '';
   if (/^https?:/i.test(r.filename)) hint = 'le nom est une adresse web, pas un fichier';
   else if (r.filename.includes('/') || r.filename.includes('\\')) hint = 'le nom contient un dossier';
@@ -58,7 +61,7 @@ for (const r of rows) {
 }
 
 console.log(`Dossiers d'images (IMAGES_DIRS) : ${config.imagesDirs.map((d) => `${d}${existsSync(d) ? '' : ' (INTROUVABLE)'}`).join(' ; ')}`);
-console.log(`Images trouvées : ${ok} / ${rows.length}. Manquantes : ${missing.length}.`);
+console.log(`Images trouvées : ${ok} / ${rows.length}, plus ${fixed} trouvées malgré une différence de majuscules, d'accents ou d'extension. Manquantes : ${missing.length}.`);
 const byHint = new Map<string, number>();
 for (const m of missing) { const k = m.hint.startsWith('fichier proche') ? 'fichier proche ailleurs' : m.hint || 'aucun fichier ressemblant'; byHint.set(k, (byHint.get(k) ?? 0) + 1); }
 for (const [k, n] of byHint) console.log(`  - ${k} : ${n}`);

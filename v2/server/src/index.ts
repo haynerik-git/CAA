@@ -9,6 +9,7 @@ import { authRoutes } from './routes/auth.js';
 import { editRoutes } from './routes/edit.js';
 import { profileRoutes } from './routes/profiles.js';
 import { ttsRoutes } from './routes/tts.js';
+import { mediaRoutes } from './media.js';
 
 const app = Fastify({ logger: { level: config.production ? 'info' : 'debug' }, trustProxy: true });
 
@@ -28,14 +29,8 @@ app.setErrorHandler((err, req, reply) => {
   return reply.status(500).send({ error: 'Erreur interne' });
 });
 
-// Images des pictos et des pages : dossiers existants du projet Symfony.
-await app.register(fastifyStatic, {
-  root: config.imagesDirs,
-  prefix: '/media/',
-  decorateReply: false,
-  maxAge: '30d',
-  immutable: true,
-});
+// Images des pictos et des pages : dossiers existants du projet Symfony (voir media.ts).
+await app.register(mediaRoutes);
 
 // Interface web (le prototype pour l'instant, la PWA React ensuite).
 // Servis avec max-age=0 : la page et le service worker (sw.js) sont revérifiés à chaque visite,
