@@ -19,16 +19,13 @@ const imagesDirs = (process.env.IMAGES_DIRS ?? '../../public/img,../../assets/im
 const env = (n: string) => process.env[n] || undefined;
 const region = process.env.AZURE_SPEECH_REGION ?? 'westeurope';
 /**
- * Voix par défaut : [voix, hauteur en %]. Azure a des voix d'enfant surtout féminines
- * (ex. fr-FR-EloiseNeural) ; pour un garçon, sans voix d'enfant masculine connue dans la
- * langue, une voix d'homme un peu plus aiguë. À ajuster dans le mode aidant.
+ * Voix d'enfant : [voix Azure, hauteur en %], par langue et selon que l'enfant est un garçon ou
+ * une fille. Choisies à l'oreille ; seule la vitesse reste réglable dans le mode aidant.
+ * Modifiables sur le serveur : AZURE_VOICE_ES_GARCON=…, AZURE_PITCH_ES_GARCON=…
  */
 const VOICE_DEFAULTS: Record<string, { locale: string; fille: [string, number]; garcon: [string, number] }> = {
-  fr: { locale: 'fr-FR', fille: ['fr-FR-EloiseNeural', 0], garcon: ['fr-FR-HenriNeural', 15] },
-  es: { locale: 'es-ES', fille: ['es-ES-ElviraNeural', 10], garcon: ['es-ES-AlvaroNeural', 15] },
-  en: { locale: 'en-GB', fille: ['en-GB-MaisieNeural', 0], garcon: ['en-GB-RyanNeural', 15] },
-  ca: { locale: 'ca-ES', fille: ['ca-ES-JoanaNeural', 10], garcon: ['ca-ES-EnricNeural', 15] },
-  de: { locale: 'de-DE', fille: ['de-DE-GiselaNeural', 0], garcon: ['de-DE-ConradNeural', 15] },
+  fr: { locale: 'fr-FR', fille: ['fr-FR-EloiseNeural', 10], garcon: ['fr-FR-EloiseNeural', -15] },
+  es: { locale: 'es-ES', fille: ['es-ES-IreneNeural', 0], garcon: ['es-ES-EstrellaNeural', 15] },
 };
 
 export const config = {
@@ -57,12 +54,10 @@ export const config = {
    * Voix Azure (facultatif) : AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
    * Voix par défaut par langue et par sexe de l'enfant, modifiables :
    * AZURE_VOICE_FR_FILLE=fr-FR-EloiseNeural, AZURE_VOICE_FR_GARCON=…, AZURE_PITCH_FR_GARCON=10 (en %).
-   * Chaque profil peut aussi choisir une autre voix de la langue dans le mode aidant.
    */
   azure: {
     key: process.env.AZURE_SPEECH_KEY || null,
     url: process.env.AZURE_TTS_URL ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`,
-    voicesUrl: process.env.AZURE_VOICES_URL ?? `https://${region}.tts.speech.microsoft.com/cognitiveservices/voices/list`,
     format: process.env.AZURE_TTS_FORMAT ?? 'audio-24khz-48kbitrate-mono-mp3',
     maxPerHour: Number(process.env.AZURE_TTS_MAX_PER_HOUR ?? 2000),
     /** Offre gratuite Azure : 20 demandes par minute ; on reste en dessous. */

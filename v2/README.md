@@ -134,21 +134,17 @@ AZURE_SPEECH_KEY=…
 AZURE_SPEECH_REGION=westeurope
 ```
 
-**Garçon ou fille, et langue.** Dans le mode aidant, « Loui est : un garçon / une fille ». La voix suit le
-sexe de l'enfant **et la langue choisie** (jamais une voix française pour de l'espagnol) :
+**Garçon ou fille, et langue.** Dans le mode aidant, « Loui est : un garçon / une fille ». La voix est
+fixée par le serveur selon le sexe de l'enfant **et la langue choisie** ; seule la **vitesse** se règle :
 
-| Langue | Fille | Garçon |
+| Langue | Garçon | Fille |
 |---|---|---|
-| français | `fr-FR-EloiseNeural` (voix d'enfant) | `fr-FR-HenriNeural`, +15 % |
-| espagnol | `es-ES-ElviraNeural`, +10 % | `es-ES-AlvaroNeural`, +15 % |
-| anglais | `en-GB-MaisieNeural` (voix d'enfant) | `en-GB-RyanNeural`, +15 % |
-| catalan / allemand | `ca-ES-JoanaNeural` / `de-DE-GiselaNeural` | `ca-ES-EnricNeural` / `de-DE-ConradNeural` |
+| français | `fr-FR-EloiseNeural`, −15 % | `fr-FR-EloiseNeural`, +10 % |
+| espagnol | `es-ES-EstrellaNeural`, +15 % | `es-ES-IreneNeural`, 0 % |
 
-Azure propose peu de voix d'enfant, presque toutes féminines : pour un garçon, la voix par défaut est une
-voix d'homme rendue plus aiguë. Chaque profil peut choisir une autre voix dans la liste des voix Azure de la
-langue (« Voix d'enfant ») et régler sa hauteur. Valeurs par défaut du serveur :
-`AZURE_VOICE_FR_GARCON=…`, `AZURE_PITCH_FR_GARCON=15`, etc. (voir `.env.example`). Les noms autres que
-français et anglais sont à vérifier dans le catalogue Azure.
+Azure n'a pas de voix de petit garçon : une voix d'enfant ou de jeune femme rendue plus grave sonne plus
+naturel qu'une voix d'homme rendue aiguë. Autres langues : voix de l'appareil. Pour changer une voix sur le
+serveur : `AZURE_VOICE_ES_GARCON=…`, `AZURE_PITCH_ES_GARCON=…` (voir `.env.example`).
 
 **Si la voix ne change pas** : le mode aidant (rubrique Voix) dit quelle voix parle et pourquoi : pas de
 clé Azure (c'est alors la voix de l'appareil, choisie masculine ou féminine d'après son nom quand c'est
@@ -232,7 +228,7 @@ aussi dans l'ancienne application. Les images sont enregistrées dans `assets/im
 | GET / POST / PUT | `/api/profiles/:id/editor/sentences[/:sentenceId]` | lire, créer, modifier une phrase |
 | POST / PUT / DELETE | `/api/profiles/:id/pages[/:pageId]` | créer, régler, supprimer une page |
 | PUT | `/api/profiles/:id/page-order` `{ids}` | ordre des pages |
-| GET | `/api/tts?l=fr&v=…&p=15&r=0.9&t=…` · `/api/tts/status` · `/api/tts/voices?l=fr` | voix d'enfant (toute session) |
+| GET | `/api/tts?l=fr&v=…&p=15&r=0.9&t=…` · `/api/tts/status` | voix d'enfant (toute session) |
 
 Ces routes demandent `editor`+, ou, pour une tablette, le PIN dans l'en-tête `x-aide-pin`.
 
