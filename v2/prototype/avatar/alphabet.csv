@@ -1,0 +1,27 @@
+mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
+A;1;droite;a;neutre haut;avant;haut;;;1;;Poing, pouce le long de l'index. À vérifier : en LSF le A diffère de l'alphabet américain
+B;1;droite;b;neutre haut;avant;haut;;;1;;Main plate, doigts serrés, pouce replié sur la paume
+C;1;droite;c;neutre haut;dedans;haut;;;1;;Main en C, vue de côté
+D;1;droite;d;neutre haut;avant;haut;;;1;;Index levé, les autres doigts font un rond avec le pouce
+E;1;droite;e;neutre haut;avant;haut;;;1;;Doigts repliés, le bout des doigts sur le pouce
+F;1;droite;f;neutre haut;dedans;haut;;;1;;Index et pouce en rond, les trois autres doigts tendus. À vérifier
+G;1;droite;g;neutre haut;dedans;haut;;;1;;Index et pouce tendus vers le haut, parallèles. À vérifier
+H;1;droite;corne;neutre haut;avant;haut;;;1;;Index et auriculaire levés (cornes), pouce sur les autres doigts. À vérifier
+I;1;droite;i;neutre haut;avant;haut;;;1;;Auriculaire levé
+J;1;droite;i;neutre haut;avant;haut;tracer j;;1.2;;Auriculaire levé qui dessine un J
+K;1;droite;k;neutre haut;avant;haut;;;1;;Index levé, majeur vers l'avant, pouce entre les deux
+L;1;droite;l;neutre haut;avant;haut;;;1;;Pouce et index en L
+M;1;droite;trois;neutre haut;soi;bas;;;1;;Trois doigts tendus vers le bas. À vérifier
+N;1;droite;u;neutre haut;soi;bas;;;1;;Deux doigts tendus vers le bas. À vérifier
+O;1;droite;o;neutre haut;dedans;haut;;;1;;Tous les doigts en rond avec le pouce
+P;1;droite;k;neutre haut;soi;bas;hocher;2;1.2;;Comme K, tourné vers le bas, avec un petit mouvement vers le bas. À vérifier
+Q;1;droite;g;neutre haut;dedans;bas;;;1;;Comme G, tourné vers le bas. À vérifier
+R;1;droite;r;neutre haut;avant;haut;;;1;;Index et majeur croisés
+S;1;droite;poing;neutre haut;avant;haut;;;1;;Poing, pouce devant les doigts
+T;1;droite;t;neutre haut;dedans;haut;;;1;;Comme F, mais le pouce à l'intérieur de l'index. À vérifier
+U;1;droite;u;neutre haut;avant;haut;;;1;;Index et majeur levés, serrés
+V;1;droite;v;neutre haut;avant;haut;;;1;;Index et majeur levés, écartés
+W;1;droite;w;neutre haut;avant;haut;;;1;;Index, majeur et annulaire levés, écartés
+X;1;droite;crochet;neutre haut;dedans;haut;;;1;;Index en crochet
+Y;1;droite;y;neutre haut;avant;haut;;;1;;Pouce et auriculaire tendus
+Z;1;droite;index;neutre haut;avant;haut;tracer z;;1.4;;L'index dessine un Z

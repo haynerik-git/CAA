@@ -46,6 +46,8 @@ const FINGERS = [ // x, y de la base ; longueurs des phalanges ; rayon
   { x: -0.025, y: 0.078, L: [0.027, 0.019, 0.017], r: 0.0078 },
 ];
 const SPLAY = [[-3, -14], [0, -3], [2, 8], [5, 18]]; // écart des doigts [serrés, écartés] en degrés
+/** écart de chaque doigt : donné par la forme (sp, ex. doigts croisés du R) ou d'après « ecart » */
+const splay = (s, i) => (s.sp ? s.sp[i] : lerp(SPLAY[i][0], SPLAY[i][1], s.ecart));
 
 class Hand {
   constructor(left) {
@@ -78,7 +80,7 @@ class Hand {
     this.shape = s;
     this.fingers.forEach((f, i) => {
       const [a, b, c] = s.d[i];
-      f.j[0].rotation.set(a * D2R, 0, lerp(SPLAY[i][0], SPLAY[i][1], s.ecart) * D2R);
+      f.j[0].rotation.set(a * D2R, 0, splay(s, i) * D2R);
       f.j[1].rotation.set(b * D2R, 0, 0); f.j[2].rotation.set(c * D2R, 0, 0);
     });
     const [ab, op, tw, f1, f2] = s.pouce;
@@ -91,7 +93,8 @@ class Hand {
 /* ---------- formes : interpolation ---------- */
 const shapeOf = (k) => FORMES[k] || FORMES.plate;
 function mixShape(a, b, t) {
-  return { d: a.d.map((f, i) => f.map((v, j) => lerp(v, b.d[i][j], t))), ecart: lerp(a.ecart, b.ecart, t), pouce: a.pouce.map((v, i) => lerp(v, b.pouce[i], t)) };
+  return { d: a.d.map((f, i) => f.map((v, j) => lerp(v, b.d[i][j], t))), ecart: lerp(a.ecart, b.ecart, t),
+    sp: a.sp || b.sp ? [0, 1, 2, 3].map((i) => lerp(splay(a, i), splay(b, i), t)) : undefined, pouce: a.pouce.map((v, i) => lerp(v, b.pouce[i], t)) };
 }
 
 /* ---------- le personnage ---------- */
@@ -288,6 +291,17 @@ export class Avatar {
         case 'vibrer': { const n = (h.reps || 1) * 8; pc.add(ax.x.clone().multiplyScalar(0.008 * Math.sin(2 * Math.PI * n * u))); break; }
         case 'tapoter': { const n = h.reps || 2; pc.add(ax.z.clone().multiplyScalar(-0.045 * Math.abs(Math.sin(Math.PI * n * u)))); break; }
         case 'cercle': { const n = h.reps || 1; const a = 2 * Math.PI * n * u; pc.add(V(0.05 * Math.sin(a) * (side === 'd' ? -1 : 1), 0.05 * (Math.cos(a) - 1), 0)); break; }
+        case 'hocher': { const n = h.reps || 2; q = new Quaternion().setFromAxisAngle(ax.x, 0.45 * Math.sin(Math.PI * n * u) ** 2).multiply(q); break; }
+        case 'tracer j': { // le petit doigt dessine un J : descente puis crochet vers le milieu du corps, la main tourne
+          const a = ease(Math.min(1, u * 1.8)), b = ease(Math.max(0, (u - 0.45) / 0.55));
+          pc.add(V(0.045 * b * sideSign(side), -0.07 * a + 0.03 * b, 0));
+          q = new Quaternion().setFromAxisAngle(V(0, 1, 0), -1.2 * b * sideSign(side)).multiply(q); break;
+        }
+        case 'tracer z': { // un Z, tel que l'écrit le personnage : haut de gauche à droite, diagonale, bas de gauche à droite
+          const P = [[0.045, 0.045], [-0.045, 0.045], [0.045, -0.045], [-0.045, -0.045]];
+          const k = Math.min(2.999, ease(u) * 3), i = Math.floor(k), f = k - i;
+          pc.add(V(lerp(P[i][0], P[i + 1][0], f), lerp(P[i][1], P[i + 1][1], f), 0)); break;
+        }
         case 'zigzag': { const n = h.reps || 3; pc.add(V(0.04 * Math.sin(2 * Math.PI * n * u), -0.14 * ease(u), 0)); break; }
         case 'agiter doigts': {
           const n = (h.reps || 1) * 3; const s = shape;
@@ -431,7 +445,7 @@ export class Avatar {
     const A = this.arms[side]; const up = V(0, 1, 0);
     const put = (mesh, from, to) => { const v = to.clone().sub(from); mesh.position.copy(from).add(to).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(up, v.normalize()); };
     put(A.up, S, E);
-    const ax = axes(p.q); const W2 = W.clone().sub(ax.y.clone().multiplyScalar(0.03));
+    const ax = axes(p.q); const W2 = W.clone().add(E.clone().sub(W).normalize().multiplyScalar(0.03)); // la manche s'arrête sur l'avant-bras, juste avant le poignet
     put(A.fo, E, W2); A.elbow.position.copy(E);
     A.cuff.position.copy(W2); A.cuff.quaternion.setFromUnitVectors(up, W.clone().sub(E).normalize());
     A.wrist.position.copy(W).sub(ax.y.clone().multiplyScalar(0.012));

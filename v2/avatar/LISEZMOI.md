@@ -37,7 +37,8 @@ Les accents et les majuscules sont facultatifs. Une main absente d'une étape re
 
 **Formes** : `plate`, `cinq` (doigts écartés), `poing`, `a` (poing, pouce le long), `pouce`,
 `index`, `v`, `l`, `y`, `c`, `o`, `pince`, `griffe`, `crochet`, `bec` (doigts pliés à
-angle droit), `corne`, `repos`.
+angle droit), `corne`, `repos`. Celles de l'alphabet : `b`, `d`, `e`, `f`, `g`, `i`, `k`,
+`r` (doigts croisés), `t`, `u` (deux doigts serrés), `w`, `trois` (trois doigts serrés).
 
 **Lieux** : `neutre` (devant la poitrine), `poitrine`, `ventre`, `epaule`, `cou`, `menton`,
 `bouche`, `nez`, `joue`, `yeux`, `tempe`, `front`, `tete` (dessus), `oreille`, `cote`,
@@ -57,6 +58,8 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `secouer` : le poignet tourne ;
 - `tapoter` : toucher plusieurs fois ;
 - `cercle`, `zigzag`, `vibrer`, `agiter doigts` ;
+- `hocher` : le poignet se plie vers le bas et revient ;
+- `tracer j`, `tracer z` : dessiner la lettre ;
 - une direction (`haut`, `avant`, `soi`…) : la main se déplace, en aller-retour si
   `repetitions` est plus grand que 1 ;
 - `vers menton` (vers un lieu) ;
@@ -73,6 +76,14 @@ mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note
 hélicoptère / helicóptero;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le mât
 hélicoptère / helicóptero;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;Les pales
 ```
+
+## L'alphabet
+
+`v2/prototype/avatar/alphabet.csv` contient les 26 lettres, une par ligne. Il est séparé des
+mots pour que la lettre « A » ne soit pas prise pour le mot « à ». Dans l'atelier, choisir
+`alphabet.csv` dans « Fichier », puis « Tout enchaîner » pour voir toutes les lettres. Les
+lettres marquées « À vérifier » dans la colonne `note` sont celles où la LSF diffère de
+l'alphabet américain (A, F, G, H, M, N, P, Q, T) : elles sont à valider.
 
 ## Modifier le personnage
 

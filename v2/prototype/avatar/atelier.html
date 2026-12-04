@@ -29,10 +29,11 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
     <div class="note" id="note"></div>
     <div class="row" id="words"></div>
     <div class="row"><label>Vitesse <input type="range" id="speed" min="0.4" max="1.6" step="0.1" value="1"></label><span id="sv">1</span>
-      <label>Vue <input type="range" id="view" min="-75" max="75" step="5" value="0"></label><label>Zoom sur les mains <input type="range" id="zoom" min="1" max="3.5" step="0.25" value="1"></label><button class="w" id="loop">Répéter : non</button></div>
+      <label>Vue <input type="range" id="view" min="-75" max="75" step="5" value="0"></label><label>Zoom sur les mains <input type="range" id="zoom" min="1" max="3.5" step="0.25" value="1"></label><button class="w" id="loop">Répéter : non</button><button class="w" id="all">Tout enchaîner</button></div>
   </section>
   <section>
     <textarea id="csv" spellcheck="false"></textarea>
+    <div class="row"><label>Fichier <select id="file"><option value="signes.csv">signes.csv (les mots)</option><option value="alphabet.csv">alphabet.csv (les lettres)</option></select></label></div>
     <div class="row"><button id="apply">Essayer ces lignes</button><button class="w" id="reload">Revenir au fichier du serveur</button><button class="w" id="dl">Télécharger le CSV</button></div>
     <div id="pbs"></div>
     <details><summary>Mots reconnus dans chaque colonne</summary><div id="vocab"></div></details>
@@ -43,8 +44,8 @@ import { Avatar, parseSigns, VOCAB } from './avatar.js';
 const $ = (id) => document.getElementById(id);
 const av = new Avatar($('stage'));
 let signs = new Map(), cur = null, loop = false;
-const KEY = 'caa-atelier-csv';
-async function fromServer() { return (await fetch('signes.csv', { cache: 'no-cache' })).text(); }
+const KEY = () => 'caa-atelier-' + $('file').value;
+async function fromServer() { return (await fetch($('file').value, { cache: 'no-cache' })).text(); }
 function load(text) {
   $('csv').value = text; const r = parseSigns(text); signs = r.signs;
   $('pbs').innerHTML = r.problems.length ? r.problems.map((p) => `<p class="pb">Ligne ${p.ligne}${p.mot ? ` (${esc(p.mot)})` : ''} : ${esc(p.message)}</p>`).join('') : '<p class="pb ok">Aucun problème : toutes les lignes sont comprises.</p>';
@@ -60,13 +61,15 @@ async function play(s, b) {
 $('speed').oninput = () => { $('sv').textContent = $('speed').value; };
 $('view').oninput = () => av.setView(+$('view').value);
 $('zoom').oninput = () => av.setZoom(+$('zoom').value);
+$('all').onclick = async () => { const list = [...new Set(signs.values())]; const bs = [...document.querySelectorAll('#words [data-i]')]; for (let i = 0; i < list.length; i++) { await play(list[i], bs[i]); await new Promise((r) => setTimeout(r, 250)); } };
 $('loop').onclick = () => { loop = !loop; $('loop').textContent = 'Répéter : ' + (loop ? 'oui' : 'non'); $('loop').classList.toggle('on', loop); };
-$('apply').onclick = () => { localStorage.setItem(KEY, $('csv').value); load($('csv').value); };
-$('reload').onclick = async () => { localStorage.removeItem(KEY); load(await fromServer()); };
-$('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + $('csv').value], { type: 'text/csv' })); a.download = 'signes.csv'; a.click(); };
+$('apply').onclick = () => { localStorage.setItem(KEY(), $('csv').value); load($('csv').value); };
+$('reload').onclick = async () => { localStorage.removeItem(KEY()); load(await fromServer()); };
+$('dl').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿' + $('csv').value], { type: 'text/csv' })); a.download = $('file').value; a.click(); };
 $('vocab').innerHTML = Object.entries({ 'forme': VOCAB.formes, 'lieu': VOCAB.lieux, 'décalages (après le lieu)': VOCAB.decalages, 'paume / doigts': VOCAB.directions, 'mouvement': VOCAB.mouvements, 'visage': VOCAB.visages })
   .map(([k, v]) => `<p><b>${k}</b> : ${v.map((x) => `<code>${esc(x)}</code>`).join(' ')}</p>`).join('');
-load(localStorage.getItem(KEY) || await fromServer());
+$('file').onchange = async () => load(localStorage.getItem(KEY()) || await fromServer());
+load(localStorage.getItem(KEY()) || await fromServer());
 window.av = av; window.signs = () => signs;
 </script>
 </body>

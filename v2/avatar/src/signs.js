@@ -31,12 +31,25 @@ export const FORMES = {
   crochet: { d: [[0, 80, 70], C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
   bec: { d: [[80, 0, 0], [80, 0, 0], [80, 0, 0], [80, 0, 0]], ecart: 0, pouce: [5, 45, -90, 10, 10] },
   corne: { d: [[0, 0, 0], C, C, [0, 0, 0]], ecart: 0.6, pouce: [10, 40, -90, 45, 35] },
+  // pour l'alphabet
+  b: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0, pouce: [15, 60, -90, 50, 30] },
+  d: { d: [[0, 0, 0], [50, 65, 45], [55, 65, 45], [55, 65, 45]], ecart: 0, pouce: [12, 38, -90, 25, 15] },
+  e: { d: [[20, 95, 75], [20, 95, 75], [20, 95, 75], [20, 95, 75]], ecart: 0, pouce: [15, 55, -90, 60, 30] },
+  f: { d: [[50, 60, 45], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0.7, pouce: [5, 30, -90, 15, 15] },
+  g: { d: [[0, 0, 0], C, C, C], ecart: 0, pouce: [8, 10, -70, 0, 0] },
+  i: { d: [C, C, C, [0, 0, 0]], ecart: 0, pouce: [10, 40, -90, 45, 35] },
+  k: { d: [[0, 0, 0], [55, 0, 0], C, C], ecart: 0.3, pouce: [15, 25, -80, 0, 0] },
+  u: { d: [[0, 0, 0], [0, 0, 0], C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
+  r: { d: [[0, 0, 0], [16, 0, 0], C, C], ecart: 0, sp: [17, -14, 2, 5], pouce: [10, 40, -90, 45, 35] },
+  w: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], C], ecart: 0.8, pouce: [10, 45, -90, 50, 35] },
+  trois: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], C], ecart: 0, pouce: [10, 45, -90, 50, 35] },
+  t: { d: [[60, 70, 45], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0.7, pouce: [15, 45, -90, 25, 20] },
   repos: { d: [[12, 18, 10], [14, 20, 10], [16, 22, 12], [18, 24, 12]], ecart: 0.2, pouce: [0, 15, -70, 10, 10] },
 };
 const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
-  '1': 'index', doigt: 'index', d: 'index', deux: 'v', '2': 'v', paix: 'v', u: 'v', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
-  f: 'pince', pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet', x: 'crochet',
-  telephone: 'y', 'pouce leve': 'pouce', s: 'poing', e: 'griffe', '3': 'griffe', cornes: 'corne' };
+  '1': 'index', doigt: 'index', deux: 'v', '2': 'v', paix: 'v', 'deux serres': 'u', '3': 'trois', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
+  pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet',
+  telephone: 'y', 'pouce leve': 'pouce', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
 
 /** Lieux : position du milieu de la paume, pour la main droite (la gauche est symétrique).
  *  x vers la gauche du personnage, y vers le haut, z vers l'avant (vers l'enfant qui regarde). */
@@ -62,10 +75,11 @@ export const DIRS = { haut: [0, 1, 0], bas: [0, -1, 0], avant: [0, 0, 1], soi: [
 
 /** Mouvements. */
 export const MOUVEMENTS = ['tourner', 'balancer', 'secouer', 'tapoter', 'cercle', 'agiter doigts', 'zigzag', 'vibrer',
+  'hocher', 'tracer j', 'tracer z',
   'haut', 'bas', 'avant', 'arriere', 'soi', 'gauche', 'droite', 'dedans', 'dehors', 'vers <lieu>', 'devient <forme>', 'ouvrir', 'fermer'];
 const MOUV_ALIAS = { rotation: 'tourner', tourne: 'tourner', helice: 'tourner', tournoyer: 'tourner', pivoter: 'balancer', osciller: 'balancer',
   essuie: 'balancer', 'poignet': 'secouer', tourner_poignet: 'secouer', taper: 'tapoter', toucher: 'tapoter', frapper: 'tapoter',
-  rond: 'cercle', cercles: 'cercle', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
+  rond: 'cercle', cercles: 'cercle', j: 'tracer j', z: 'tracer z', 'dessiner j': 'tracer j', 'dessiner z': 'tracer z', 'hochement': 'hocher', 'plier poignet': 'hocher', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
   monter: 'haut', descendre: 'bas', avancer: 'avant', reculer: 'arriere', 'vers soi': 'soi' };
 
 export const VISAGES = ['neutre', 'sourire', 'sourcils leves', 'sourcils fronces', 'joues gonflees', 'bouche o', 'bouche ouverte',
