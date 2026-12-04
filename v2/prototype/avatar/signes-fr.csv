@@ -406,3 +406,33 @@ grimper;2;droite;griffe;epaule haut dehors avant;avant;haut;;;0.5;;
 grimper;2;gauche;griffe;tempe dehors avant;avant;haut;;;0.5;;
 grimper;3;droite;griffe;tempe dehors avant;avant;haut;;;0.5;;
 grimper;3;gauche;griffe;epaule haut dehors avant;avant;haut;;;0.5;;
+écouter;1;droite;c;oreille;avant;haut;;;1.3;;Elix : main droite arrondie en C derrière l'oreille, qui reste un moment : on tend l'oreille
+travailler;1;deux;plate;neutre haut;bas;avant;hocher;3;1.2;;Elix (sens « agir en faveur de ») : deux mains à plat devant soi, doigts vers l'avant, les poignets se plient plusieurs fois. À vérifier
+chanter;1;droite;plate;cou;bas;gauche;;;0.4;;Elix : main droite à plat sous le menton, devant le cou
+chanter;2;droite;plate;neutre haut droite dehors;bas;avant dehors;balancer;2;1;;Elle s'éloigne sur le côté en ondulant : la voix qui sort
+creuser;1;gauche;plate;neutre bas;haut;droite;;;0.4;;Elix : main gauche à plat, paume vers le haut : la terre
+creuser;1;droite;bec;autre main;soi;bas;hocher;2;1.2;;Main droite pliée au-dessus, doigts vers le bas, qui gratte la paume gauche deux fois : on creuse
+fermer;1;deux;plate;neutre dehors;soi;dedans;;;0.4;;Elix (sens « être ou rester fermé ») : deux mains à plat écartées
+fermer;2;gauche;plate;poitrine;soi;droite;;;0.6;;Elles se croisent l'une sur l'autre devant la poitrine : c'est fermé
+fermer;2;droite;plate;dos autre main;soi;gauche;;;0.6;;
+toucher;1;deux;pince;neutre dehors;avant;haut;agiter doigts;3;1.2;;Elix (sens « le toucher », un des cinq sens) : deux mains, le majeur frotte le pouce, comme pour sentir une matière. À vérifier
+tracteur;1;deux;index;neutre haut dehors;bas;dedans;cercle;2;1.6;;Elix : deux index pointés l'un vers l'autre de chaque côté du corps, qui tournent : les grandes roues. À vérifier
+chasse-neige;1;deux;plate;neutre;avant dehors;avant haut dedans;;;0.4;;Elix : deux mains à plat réunies en V devant la poitrine : la lame du chasse-neige
+chasse-neige;2;deux;plate;neutre avant;avant dehors;avant haut dedans;avant;;0.8;;Elles avancent en poussant la neige. À vérifier
+dépanneuse;1;gauche;plate;neutre;bas;droite;;;0.4;;Elix : avant-bras gauche à l'horizontale devant soi : la voiture
+dépanneuse;1;droite;crochet;dos autre main haut;bas;bas;;;0.4;;Index droit en crochet au-dessus : le crochet de la dépanneuse
+dépanneuse;2;droite;crochet;neutre haut;bas;bas;haut;2;1.2;;Il remonte deux fois : on soulève la voiture. À vérifier
+aujourd'hui;1;deux;plate;neutre haut dehors;haut;avant;;;0.4;;Elix : deux mains à plat, paumes vers le haut, devant le corps
+aujourd'hui;2;deux;plate;neutre dehors;haut;avant;;;0.6;;Elles descendent un peu, d'un coup
+demain;1;droite;pouce;joue dehors;dedans;haut;;;0.4;;Elix : poing près de la joue, pouce levé
+demain;2;droite;pouce;epaule haut avant dehors;dedans;haut;;;0.7;;Le pouce part vers l'avant
+fini;1;deux;cinq;poitrine avant dehors;soi;haut dedans;;;0.4;;Elix : deux mains ouvertes devant la poitrine, paumes vers soi
+fini;2;deux;cinq;neutre avant dehors;bas;avant;;;0.5;;Elles se retournent, paumes vers le bas, et s'écartent vers l'avant
+ne pas aimer;1;droite;plate;poitrine proche;soi;dedans;;;0.5;sourcils froncés;Elix : main à plat sur la poitrine
+ne pas aimer;2;droite;plate;neutre avant dehors;haut;avant dedans;;;0.7;sourcils froncés;Elle s'éloigne et se retourne, paume vers le haut, en rejetant
+mer;1;deux;plate;neutre centre;bas;avant dedans;;;0.4;;Elix : deux mains à plat, paumes vers le bas, côte à côte
+mer;2;deux;plate;neutre dehors;bas;avant dedans;dehors + balancer;;1.2;;Elles s'écartent en ondulant : la surface de l'eau
+kinésithérapie;1;gauche;pouce;neutre centre;dedans;haut;;;;;Elix : pouce gauche levé, fin d'un signe composé. À vérifier
+kinésithérapie;1;droite;plate;dos autre main;bas;dedans;cercle;3;1.4;;La main droite masse le dos de la main gauche
+qui;1;droite;index;epaule haut avant;avant;haut;balancer;2;1;sourcils froncés;Elix : index levé à hauteur d'épaule, petit balancement, sourcils froncés
+dentiste;1;droite;crochet;joue bas dehors;soi;dedans;tapoter;2;1.1;;Elix : index crochu au coin de la bouche, comme pour écarter la joue. À vérifier

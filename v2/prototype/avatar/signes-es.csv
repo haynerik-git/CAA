@@ -350,3 +350,30 @@ correr / courir;1;droite;poing;poitrine avant;dedans;avant;avant;3;1.2;;Spread t
 correr / courir;1;gauche;poing;poitrine avant;dedans;avant;soi;3;1.2;;
 ascender / grimper;1;droite;index;menton avant;gauche;haut;;;0.5;;Spread the Sign : index devant le menton. À vérifier
 ascender / grimper;2;droite;index;tempe haut dehors avant;avant;haut;;;0.8;;Il monte le long du visage jusqu'au-dessus de la tête
+escalar / escalader;1;droite;griffe;front droite;avant;haut;;;0.5;;Spread the Sign : mains en griffe, paumes vers l'avant, une en haut, une en bas : on s'accroche à la paroi
+escalar / escalader;1;gauche;griffe;neutre haut gauche;avant;haut;;;0.5;;
+escalar / escalader;2;gauche;griffe;front gauche;avant;haut;;;0.5;;Les mains montent l'une après l'autre
+escalar / escalader;2;droite;griffe;neutre haut droite;avant;haut;;;0.5;;
+excavar / creuser;1;deux;griffe;neutre;bas;avant;soi;3;1.4;;Spread the Sign : deux mains en griffe, paumes vers le bas, qui grattent vers soi plusieurs fois : on creuse
+tractor / tracteur;1;deux;griffe;neutre haut dehors;dedans;haut;cercle;2;1.6;;Spread the Sign : deux mains ouvertes, doigts pliés, de chaque côté, qui tournent : les roues. À vérifier
+cosechadora / moissonneuse;1;deux;plate;neutre haut;bas;dedans;cercle;3;1.4;;Spread the Sign : deux mains à plat l'une au-dessus de l'autre, qui roulent l'une autour de l'autre devant la poitrine : le rouleau qui coupe le blé. À vérifier
+cansado / fatigué;1;droite;y;poitrine avant;soi;dedans;bas;;0.9;tete penchee;Spread the Sign : main en Y devant la poitrine, qui descend un peu. À vérifier
+hoy / aujourd'hui;1;droite;index;neutre haut avant;soi;bas;bas;2;1;;Spread the Sign : index pointé vers le bas devant la poitrine, deux petits coups
+mañana / demain;1;droite;plate;cou avant;dedans;haut;;;0.4;;Spread the Sign : main à plat, verticale, devant le menton
+mañana / demain;2;droite;plate;poitrine proche;soi;dedans;;;0.8;;Elle se pose à plat sur la poitrine. À vérifier (peut-être le sens « matin »)
+no gustar / ne pas aimer;1;droite;c;cou;soi;dedans;;;0.5;sourcils froncés;Spread the Sign : main contre la gorge
+no gustar / ne pas aimer;2;droite;index;neutre haut;avant;haut;balancer;3;1.1;non de la tete;Puis index levé qui fait non
+casa / maison;1;deux;plate;poitrine haut avant centre dehors;bas dedans;haut dedans;;;0.45;;Spread the Sign : les deux mains font un toit, bout des doigts joints
+casa / maison;2;deux;plate;neutre avant dehors;dedans;haut;;;0.6;;Elles s'écartent et descendent : les murs
+mar / mer;1;gauche;plate;neutre centre;bas;dedans;;;;;Spread the Sign : deux mains à plat l'une sur l'autre, paumes vers le bas
+mar / mer;1;droite;plate;dos autre main;bas;dedans;cercle;2;1.4;;La main du dessus tourne un peu. À vérifier
+recreo / cour de récréation;1;droite;cinq;neutre gauche;soi;haut gauche;agiter doigts;3;1.3;;Spread the Sign : deux mains ouvertes croisées aux poignets. À vérifier
+recreo / cour de récréation;1;gauche;cinq;neutre droite;soi;haut droite;agiter doigts;3;1.3;;
+fisioterapia / kinésithérapie;1;droite;index;joue;soi;haut;;;0.5;;Spread the Sign : doigt contre la joue. À vérifier
+fisioterapia / kinésithérapie;2;droite;plate;neutre haut dehors;dedans;haut avant;avant;3;1.3;;Puis deux mains à plat face à face, qui bougent en alternance : le massage
+fisioterapia / kinésithérapie;2;gauche;plate;neutre haut dehors;dedans;haut avant;soi;3;1.3;;
+enfermo / tomber malade;1;gauche;poing;neutre centre;bas;dedans;;;;;Spread the Sign : poignet gauche devant le corps
+enfermo / tomber malade;1;droite;u;poignet autre main;bas;dedans;tapoter;3;1.2;sourcils froncés;Deux doigts serrés tapotent le poignet : le pouls
+quién / qui;1;droite;cinq;neutre haut avant;haut;avant;agiter doigts;3;1.1;sourcils froncés;Spread the Sign : main ouverte, paume vers le haut, les doigts bougent
+dentista / dentiste;1;droite;pince;bouche bas avant;soi;dedans;;;0.5;;Spread the Sign : pouce et index pincés devant la bouche : une dent
+dentista / dentiste;2;droite;pince;neutre haut avant;soi;dedans;avant + secouer;;0.9;;La pince part vers l'avant en tournant, comme pour arracher la dent. À vérifier

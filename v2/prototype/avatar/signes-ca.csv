@@ -363,3 +363,30 @@ córrer / courir;1;droite;poing;poitrine avant;dedans;haut;haut;3;1.2;;Mira què
 córrer / courir;1;gauche;poing;poitrine avant;dedans;haut;bas;3;1.2;;
 pujar / grimper;1;droite;index;neutre;avant;haut;;;0.4;;Mira què dic : index levé devant la poitrine
 pujar / grimper;2;droite;index;tempe haut dehors avant;avant;haut;;;0.8;sourcils levés;Il monte au-dessus de la tête
+nedar / nager;1;droite;plate;neutre avant;bas;avant;avant;;0.6;;Mira què dic : main droite à plat, paume vers le bas, qui s'allonge vers l'avant
+nedar / nager;1;gauche;plate;neutre;bas;avant;;;0.6;;
+nedar / nager;2;gauche;plate;neutre avant;bas;avant;avant;;0.6;;Puis la main gauche passe devant : le crawl. À vérifier
+nedar / nager;2;droite;plate;neutre;bas;avant;;;0.6;;
+escalada / escalader;1;droite;griffe;front droite;avant;haut;;;0.5;;Mira què dic : mains en griffe, paumes vers l'avant, une en haut, une en bas : on s'accroche à la paroi
+escalada / escalader;1;gauche;griffe;neutre haut gauche;avant;haut;;;0.5;;
+escalada / escalader;2;gauche;griffe;front gauche;avant;haut;;;0.5;;Les mains montent l'une après l'autre
+escalada / escalader;2;droite;griffe;neutre haut droite;avant;haut;;;0.5;;
+cavar / creuser;1;deux;poing;epaule haut;dedans;avant;;;0.4;;Mira què dic : deux poings serrés en haut, comme sur le manche d'une pioche. À vérifier
+cavar / creuser;2;deux;poing;neutre bas;dedans;avant;;;0.5;;Ils frappent vers le bas : on creuse la terre
+cavar / creuser;3;deux;poing;epaule haut;dedans;avant;bas;2;1;;Et recommencent
+baixar / descendre;1;droite;bec;epaule haut droite;bas;bas;;;0.4;;Mira què dic : main droite pliée, doigts vers le bas, à hauteur de l'épaule
+baixar / descendre;2;droite;bec;neutre avant;bas;bas;;;1;;Elle descend en avançant. À vérifier
+avui / aujourd'hui;1;droite;a;epaule haut avant;dedans;haut;;;0.4;;Mira què dic : poing levé à côté de l'épaule
+avui / aujourd'hui;2;droite;a;neutre avant;dedans;avant;;;0.6;;Il descend devant la poitrine
+demà / demain;1;droite;index;epaule avant;bas;dedans;;;0.4;;Mira què dic : index près de l'épaule. À vérifier
+demà / demain;2;droite;index;neutre haut avant loin;bas;avant;;;0.6;;Il part vers l'avant
+mar / mer;1;droite;plate;joue dehors;dedans;haut;;;0.4;;Mira què dic : main à plat près de la bouche
+mar / mer;2;droite;plate;neutre haut avant;bas;avant;avant + balancer;;1.2;;Puis main à plat, paume vers le bas, qui avance en ondulant : les vagues. À vérifier
+fisioteràpia / kinésithérapie;1;deux;griffe;neutre haut avant dehors;bas;avant;agiter doigts;3;1.4;;Mira què dic : deux mains, paumes vers le bas, les doigts massent
+patinar / faire du skate;1;gauche;plate;neutre centre;haut;avant dedans;;;;;Mira què dic : main gauche à plat, le sol ou la planche. À vérifier
+patinar / faire du skate;1;droite;crochet;autre main;bas;bas;avant;;1.2;;Deux doigts pliés posés dessus, qui avancent
+malalt / tomber malade;1;gauche;poing;neutre centre;bas;dedans;;;;;Mira què dic : poignet gauche devant le corps
+malalt / tomber malade;1;droite;u;poignet autre main;bas;dedans;tapoter;3;1.2;;Deux doigts serrés tapotent le poignet : le pouls
+qui;1;droite;index;menton bas;dedans;haut;tapoter;2;1;sourcils froncés;Mira què dic : index qui tapote le menton, sourcils froncés
+dentista / dentiste;1;droite;griffe;bouche bas avant;soi;haut;tapoter;2;1;;Mira què dic : doigts pliés devant la bouche : les dents
+dentista / dentiste;2;droite;pince;neutre haut avant;dedans;haut;bas;;0.6;;Puis la main se ferme et descend un peu (signe de personne). À vérifier
