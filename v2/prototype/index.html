@@ -1123,7 +1123,7 @@ function pageForm(id,at){const p=id?PAGES[id]:null,idx=NAV.indexOf(id);
     catch(err){dlgErr(err.message);b.disabled=false;if(a==='save')b.textContent='Enregistrer'}}}
 
 /* ---------- hors connexion : copie locale des images et des voix ---------- */
-let WARM={img:[0,0],voice:[0,0]},warmRun=0,BIP=null;
+let WARM={img:[0,0],voice:[0,0],verr:null},warmRun=0,BIP=null;
 async function pool(items,n,fn){let k=0;await Promise.all(Array.from({length:n},async()=>{while(k<items.length)await fn(items[k++])}))}
 async function warm(){
   if(!PROF||EDIT||!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
@@ -1133,16 +1133,22 @@ async function warm(){
   /* d'abord compter ce qui est déjà gardé (exact même hors connexion), puis compléter si connecté */
   const have=async l=>(await Promise.all(l.map(cached)));
   const hi=await have(list),hv=await have(vs);if(me!==warmRun)return;
-  WARM={img:[hi.filter(Boolean).length,list.length],voice:[hv.filter(Boolean).length,vs.length]};drawOff();
+  WARM={img:[hi.filter(Boolean).length,list.length],voice:[hv.filter(Boolean).length,vs.length],verr:null};drawOff();
   if(!navigator.onLine)return;
   await pool(list.filter((u,k)=>!hi[k]),4,async u=>{if(me!==warmRun)return;try{if((await fetch(u)).ok){WARM.img[0]++;drawOff()}}catch(e){}});
   for(const u of vs.filter((u,k)=>!hv[k])){if(me!==warmRun||!navigator.onLine)return;
-    for(let tries=0;tries<3;tries++){try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;drawOff();break}if(r.status===503){await wait(20000);continue}}catch(e){}break}
+    for(let tries=0;tries<3;tries++){try{const r=await fetch(u,{headers:{'x-prefetch':'1'}});if(r.ok){WARM.voice[0]++;WARM.verr=null;drawOff();break}
+      let m='';try{m=(await r.clone().json()).error}catch(e){}WARM.verr=m||('erreur '+r.status);drawOff();if(r.status===503){await wait(20000);continue}}catch(e){WARM.verr='serveur injoignable';drawOff()}break}
     await wait(300)}}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
   const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;
+  /* les voix : seule la voix d'enfant (serveur) se télécharge ; la voix de l'appareil est déjà sur la tablette */
+  const voice=!TTS.enabled?"Voix : celle de l'appareil, il n'y a rien à télécharger (pas de voix d'enfant sur le serveur). Elle fonctionne sans connexion si la langue est installée sur la tablette (réglages Android, « Synthèse vocale »)."
+    :!TTS.langs.includes(set.lg)?"Voix : celle de l'appareil (pas de voix d'enfant pour cette langue)."
+    :set.tts==='appareil'?"Voix : celle de l'appareil (choisie dans la rubrique Voix)."
+    :`Voix d'enfant : ${v0} / ${v1} gardées sur cet appareil`+(v0<v1&&navigator.onLine?' (téléchargement en cours, une quinzaine par minute)':'')+'.'+(WARM.verr?` Dernière erreur : ${WARM.verr}.`:'');
   o.innerHTML=`<h3>Hors connexion</h3><p>${navigator.onLine?'Connecté.':'<b>Pas de connexion</b> : l\'application utilise sa copie locale.'} `+
-    (sw?`Gardé sur cet appareil : ${i0} / ${i1} images${v1?`, ${v0} / ${v1} voix`:''}.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+
+    (sw?`Gardé sur cet appareil : ${i0} / ${i1} images.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+(sw?`<p>${esc(voice)}</p>`:'')+
     (BIP?'<div class="row"><label>Installer sur cet appareil (écran d\'accueil)</label><button class="test" id="inst">Installer</button></div>':'<p>Pour l\'installer : menu du navigateur, « Ajouter à l\'écran d\'accueil ».</p>');
   if($('inst'))$('inst').onclick=async()=>{try{await BIP.prompt()}catch(e){}BIP=null;drawOff()}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;drawOff()});

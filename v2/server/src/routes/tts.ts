@@ -70,6 +70,10 @@ async function synthesize(voice: string, locale: string, rate: number, pitch: nu
   }
   // Offre gratuite Azure : 20 requêtes par minute. L'appareil réessaiera plus tard.
   if (res.status === 429) throw new HttpError(503, 'Service de voix occupé, réessayez dans un moment');
+  if (res.status === 401 || res.status === 403) {
+    throw new HttpError(502, `Azure refuse la clé (${res.status}) : vérifiez AZURE_SPEECH_KEY et AZURE_SPEECH_REGION (région de la ressource Speech) dans .env`);
+  }
+  if (res.status === 400) throw new HttpError(502, `Azure refuse la demande (400) : nom de voix inconnu ? (${voice})`);
   if (!res.ok) throw new HttpError(502, `Le service de voix a refusé la demande (${res.status})`);
   generated++;
   return Buffer.from(await res.arrayBuffer());
