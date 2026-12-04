@@ -13,3 +13,5 @@ dist/
 prototype/data.json
 prototype/images-*.json
 prototype/signes/
+# Démo construite (régénérée par tools/build_demo.py)
+demo/dist/

@@ -1,0 +1,67 @@
+{
+  "_comment": "Données FICTIVES de la démo (aucune donnée personnelle). Images : pictogrammes ARASAAC du dossier assets/images.",
+  "langs": ["fr", "es"],
+  "types": [
+    { "id": 1, "name": "verbe" }, { "id": 2, "name": "nom" }, { "id": 3, "name": "social" },
+    { "id": 4, "name": "adjectif" }, { "id": 5, "name": "pronom" }, { "id": 6, "name": "divers" }
+  ],
+  "user": { "id": 1, "login": "parent", "pseudo": "Parent", "password": "demo" },
+  "profile": { "id": 1, "name": "Démo", "pin": "1234" },
+  "words": [
+    [1, "je", "yo", 5, "3780-je"], [2, "tu", "tú", 5, "2077-tu"],
+    [3, "vouloir", "querer", 1, "40-Je_veux"], [4, "aimer", "gustar", 1, "-aimer"],
+    [5, "jouer", "jugar", 1, "44-jouer"], [6, "aider", "ayudar", 1, "-aide"],
+    [7, "sortir", "salir", 1, "-sortir"], [8, "oui", "sí", 3, "968-oui"],
+    [9, "non", "no", 3, "-non"], [10, "fini", "terminado", 3, "-fini"],
+    [11, "merci", "gracias", 3, "2657-merci"], [12, "content", "contento", 4, "46-Content"],
+    [13, "triste", "triste", 4, "59-Triste"],
+    [20, "eau", "agua", 2, "2415-eau_potable"], [21, "jus", "zumo", 2, "-jus"],
+    [22, "lait", "leche", 2, "-lait"], [23, "orange", "naranja", 2, "-orange"],
+    [24, "fraise", "fresa", 2, "-fraise"], [25, "mangue", "mango", 2, "-mangue"],
+    [26, "kiwi", "kiwi", 2, "-kiwi"], [27, "cerises", "cerezas", 2, "-cerises"],
+    [28, "ananas", "piña", 2, "-ananas"], [29, "pain", "pan", 2, "1564-pain"],
+    [30, "gâteau", "pastel", 2, "3912-gâteau"], [31, "fruits", "frutas", 2, "-Fruits"],
+    [40, "chaussures", "zapatos", 2, "-chaussures"], [41, "chaussettes", "calcetines", 2, "-chaussettes"],
+    [42, "pantalon", "pantalón", 2, "-pantalon"], [43, "manteau", "abrigo", 2, "-manteau"],
+    [44, "casquette", "gorra", 2, "-casquette"], [45, "s'habiller", "vestirse", 1, "-habiller"],
+    [46, "lunettes de soleil", "gafas de sol", 2, "-lunette_de_soleil"], [47, "crème solaire", "crema solar", 2, "-creme_solaire"],
+    [50, "lego", "lego", 2, "-lego"], [51, "ballon", "pelota", 2, "-Ballon"],
+    [52, "balle de tennis", "pelota de tenis", 2, "-Balle_de_tennis"], [53, "crayon", "lápiz", 2, "-crayon"],
+    [54, "feutres", "rotuladores", 2, "-feutres"], [55, "colle", "pegamento", 2, "-colle"],
+    [56, "bac à sable", "arenero", 2, "-bac_a_sable"], [57, "musique", "música", 2, "2063-musique"],
+    [58, "parc", "parque", 2, "-parc"]
+  ],
+  "_library": "Mots de la bibliothèque commune : utilisables, pas modifiables (on en fait une copie).",
+  "library": [
+    [70, "plage", "playa", 2, "-Plage"], [71, "se baigner", "bañarse", 1, "-baigner"],
+    [72, "jardin", "jardín", 2, "-jardin"], [73, "attendre", "esperar", 1, "-attendre"],
+    [74, "se cacher", "esconderse", 1, "-cacher"], [75, "compter", "contar", 1, "-compter"],
+    [76, "ouvrir la porte", "abrir la puerta", 1, "-ouvrir_la_porte"], [77, "entrer", "entrar", 1, "-entrer"],
+    [78, "classe", "clase", 2, "-classe"], [79, "famille", "familia", 2, "-famille"],
+    [80, "chat", "gato", 2, "2912-chaton"], [81, "se doucher", "ducharse", 1, "-Doucher"],
+    [82, "se coiffer", "peinarse", 1, "-coiffer"], [83, "se laver les mains", "lavarse las manos", 1, "-frotter"]
+  ],
+  "sentences": [
+    [1, "Bonjour !", "¡Hola!", "2502-bonjour"],
+    [2, "J'ai besoin d'aide.", "Necesito ayuda.", "-aide"],
+    [3, "Je veux sortir.", "Quiero salir.", "-sortir"]
+  ],
+  "_pages": "Cases : w12 = mot 12, s1 = phrase 1, p2 = lien vers la page 2, h9 = mot 9 masqué, e = case vide.",
+  "pages": [
+    { "id": 1, "fr": "Accueil", "es": "Inicio", "img": "46-Content", "cols": 4, "rows": 3, "nav": true,
+      "cells": ["w1", "w3", "w4", "w5", "w8", "w9", "w6", "p2", "w12", "w13", "s1", "p3", "w10", "w11", "w2", "p4", "s2", "s3"] },
+    { "id": 2, "fr": "Manger et boire", "es": "Comer y beber", "img": "-Boisson", "cols": 4, "rows": 3, "nav": true,
+      "cells": ["w20", "w21", "w22", "w31", "w23", "w24", "w25", "w26", "w27", "w28", "w29", "w30"] },
+    { "id": 3, "fr": "Habits", "es": "Ropa", "img": "-manteau", "cols": 4, "rows": 2, "nav": true,
+      "cells": ["w45", "w40", "w41", "w42", "w43", "w44", "w46", "w47"] },
+    { "id": 4, "fr": "Jouer", "es": "Jugar", "img": "-lego", "cols": 4, "rows": 3, "nav": true,
+      "cells": ["w5", "w50", "w51", "w52", "w53", "w54", "w55", "e", "w56", "w57", "w58", "w7"] }
+  ],
+  "_arasaac": "Faux ARASAAC de la démo : mots-clés supplémentaires par image (en plus du nom du mot).",
+  "arasaac_extra": {
+    "-baigner": ["piscine", "nager"], "-Plage": ["mer", "vacances"], "2912-chaton": ["chaton"],
+    "2415-eau_potable": ["boire"], "44-jouer": ["jeu"], "40-Je_veux": ["je veux"], "-Fruits": ["fruit"],
+    "-frotter": ["laver", "mains"], "-Doucher": ["douche"], "-coiffer": ["cheveux", "peigne"],
+    "-Ballon": ["baudruche"], "-lego": ["jouet", "construire"], "-parc": ["toboggan", "balançoire"]
+  }
+}

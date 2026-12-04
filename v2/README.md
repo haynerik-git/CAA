@@ -135,6 +135,18 @@ python3 export_board.py --sqlite caa.sqlite --out ../prototype \
 Les fichiers générés (`data.json`, `images-*.json`) et les vidéos de signes contiennent des
 **données personnelles** : ils sont exclus du dépôt par `v2/.gitignore`.
 
+## Démo sans serveur
+
+```bash
+pip install pillow
+python3 v2/tools/build_demo.py      # → v2/demo/dist/caa-demo.html (non versionné)
+```
+
+Une seule page HTML à ouvrir dans un navigateur : l'interface réelle, un faux serveur dans la page
+(`demo/mock-api.js`, mêmes routes et mêmes règles que l'API) et des données **fictives**
+(`demo/seed.json`, pictogrammes ARASAAC uniquement). Identifiant `parent`, mot de passe `demo`,
+PIN `1234`. Les modifications restent dans le navigateur ; « Réinitialiser la démo » repart de zéro.
+
 ## Prochaines étapes
 
 1. ~~Brancher l'interface sur l'API avec écran de connexion et liaison de la tablette.~~ Fait.
