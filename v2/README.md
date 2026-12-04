@@ -208,6 +208,8 @@ Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou t
   pictogramme **ARASAAC**, **photo** prise avec la tablette ou image importée (réduite à 512 px) ;
 - un mot de la bibliothèque commune (`word.user_id` vide) ne se modifie pas : on en crée une copie ;
 - **Déplacer vers une autre case…** : vers n'importe quelle feuille de la page ;
+- **signe** d'un mot (LSF, Makaton) : dans « Modifier ce mot », filmer ou importer la vidéo, la voir,
+  la supprimer (vidéo gardée sur la tablette) ;
 - **phrases** : créer (texte, traductions, image) et modifier ;
 - **pages** : « ＋ Nouvelle page » dans la barre, et « Réglages de la page » : nom, image, colonnes × lignes,
   affichage dans la barre, place dans la barre, suppression (les liens vers elle deviennent des cases vides) ;

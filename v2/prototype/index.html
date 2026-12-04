@@ -190,7 +190,7 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .dots button::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dots button[aria-current=true]::before{background:var(--ink);width:26px;border-radius:6px}
 /* panneau signes */
-.signs{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;z-index:8;align-items:center;justify-content:center;padding:16px}
+.signs{position:fixed;inset:0;background:rgba(10,12,16,.55);display:none;z-index:18;align-items:center;justify-content:center;padding:16px}
 .signs.on{display:flex}
 .sbox{background:var(--bg);border-radius:24px;width:min(720px,100%);max-height:100%;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .stage{position:relative;aspect-ratio:4/3;max-height:58vh;border-radius:18px;background:#eaf1ff;overflow:hidden;display:grid;place-items:center}
@@ -215,12 +215,6 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .seq .chip{opacity:.45;transition:opacity .2s}.seq .chip.now{opacity:1}.seq .chip.now img,.seq .chip.now .sym{outline:3px solid var(--say);outline-offset:2px}
 .srow{display:flex;gap:10px}.srow button{flex:1;height:64px;border-radius:16px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:18px}
 .srow .pri{background:var(--say);border-color:var(--say);color:#fff}
-.slist{display:flex;flex-direction:column}
-.si{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.si img,.si .sym{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:8px;font-size:11px;display:grid;place-items:center;color:#17181c;font-weight:700}
-.si span{flex:1}.si em{font-style:normal;font-size:13px;color:var(--mute);display:block}
-.si button{height:40px;padding:0 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
-.si .ok{color:#2e9b4f}
 @media(prefers-reduced-motion:reduce){.card{animation:none}}
 @media(max-width:700px){
   .tile.sent{grid-column:span 1;flex-direction:column}.tile.sent img{width:100%;height:auto}
@@ -435,8 +429,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des vidéos de signes</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Signes de démonstration inclus (ex. « hélicoptère »)</label><div class="seg" id="ds"></div></div>
-    <p>Pour chaque picto, filmez le signe (LSF ou Makaton) : 2 à 3 secondes, cadré buste et mains, fond uni. Sur tablette, « Filmer / importer » ouvre l'appareil photo ou la galerie. <b id="scount"></b></p>
-    <input id="sq" type="search" placeholder="Chercher un picto…" style="width:100%;height:44px;font:inherit;font-size:16px;border-radius:10px;border:2px solid var(--line);padding:0 10px;background:var(--bg);color:var(--ink);margin-bottom:6px"><div class="slist" id="slist"></div>
+    <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <input type="file" id="vf" accept="video/*" capture="user" hidden>
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
@@ -682,7 +675,7 @@ let ht=null;const gear=$('gear');
 gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');aide()},1500)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{if(ht){clearTimeout(ht);ht=null;if(gear.classList.contains('hold')){$('tip').classList.add('on');setTimeout(()=>$('tip').classList.remove('on'),1800)}}gear.classList.remove('hold')}));
 gear.addEventListener('click',e=>e.preventDefault());
-function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignList();drawAcct();drawOff();drawVoice();$('close').focus()}
+function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignCount();drawAcct();drawOff();drawVoice();$('close').focus()}
 function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);syncOut();apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
 $('close').onclick=closeSet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
@@ -698,7 +691,7 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('ds',[['video','Vidéo réelle'],['perso','Personnage']],'ds');
-seg('lg',[['fr','Français'],['es','Español']],'lg',()=>{set.voice='';loadVoices();drawSignList();drawVoice();warm()});
+seg('lg',[['fr','Français'],['es','Español']],'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()});
 seg('lay',[['old','Comme avant'],['auto','Automatique']],'lay');
 seg('adir',[['v','Défiler vers le bas'],['h','Glisser de droite à gauche']],'adir');
 if(set.pg==='left'||set.pg==='right')set.pg='tabs';
@@ -776,22 +769,17 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(900/set.sv)])}
     await wait(250)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
-function closeSigns(){run++;try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan)startScan()}
+function closeSigns(){run++;try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
 $('replay').onclick=()=>showSigns();$('sclose').onclick=closeSigns;
 $('signs').addEventListener('click',e=>{if(e.target.id==='signs')closeSigns()});
-let target=null,WORDS=[];
-async function drawSignList(){const have=new Set(await signKeys()||[]),q=norm($('sq').value||'');
-  const list=WORDS.filter(w=>!q||norm(L(w)).includes(q));
-  $('scount').textContent=`${WORDS.filter(w=>have.has('w'+w.id)).length} signe(s) filmé(s) sur ${WORDS.length} pictos.`;
-  $('slist').innerHTML=list.slice(0,80).map(w=>{const h=have.has('w'+w.id),d=demoOf(w);return `<div class="si">${w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}<span>${esc(L(w))}<em class="${h||d?'ok':''}">${h?'Signe enregistré':d?'Démo incluse':'À filmer'}</em></span>${h||d?`<button data-play="${w.id}">Voir</button>`:''}${h?`<button data-del="${w.id}">Supprimer</button>`:''}<button data-add="${w.id}">${h?'Remplacer':'Filmer / importer'}</button></div>`}).join('')+
-  (list.length>80?`<p>… ${list.length-80} autres : utilisez la recherche.</p>`:'')}
-$('sq').oninput=drawSignList;
-$('slist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.add){target='w'+b.dataset.add;$('vf').value='';$('vf').click()}
-  else if(b.dataset.del){await delSign('w'+b.dataset.del);drawSignList()}
-  else if(b.dataset.play){const w=WORDS.find(x=>String(x.id)===b.dataset.play);const keep=toks;toks=[w];$('sheet').classList.remove('on');showSigns();toks=keep}});
-$('vf').onchange=async e=>{const f=e.target.files[0];if(!f||!target)return;if(f.size>40e6){$('scount').textContent='Vidéo trop lourde (40 Mo max) : filmez 2 à 3 secondes.';return}
-  await putSign(target,f);target=null;drawSignList()};
+let WORDS=[];
+async function drawSignCount(){const have=new Set(await signKeys()||[]);$('scount').textContent=`${WORDS.filter(w=>have.has('w'+w.id)).length} signe(s) filmé(s) sur cette tablette, pour ${WORDS.length} mots.`}
+/* vidéo du signe d'un mot : filmée ou choisie sur la tablette (fiche du mot, en mode modification) */
+let onSignPicked=null;
+$('vf').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&onSignPicked)onSignPicked(f)};
+function pickSignVideo(cb){onSignPicked=cb;$('vf').click()}
+/* le signe d'un mot seul (bouton « Voir ») */
+function playSign(w){const keep=toks;toks=[w];showSigns();toks=keep}
 
 /* ---------- chargement ---------- */
 $('grid').innerHTML='<p class="loading">Chargement…</p>';
@@ -970,7 +958,7 @@ function openCell(i){const c=PAGES[cur].cells[i];
   if(c.k==='x')return;
   const t=c.k==='p'?PAGES[c.to]:c,col=c.k==='w'?C[c.c]||C.misc:c.k==='s'?'var(--soc)':'#3b4150',name=L(t);
   dlg(`<div class="ehead"><span class="eprev" style="--c:${col}">${pic(t)}</span><div><p>${{w:'Mot',s:'Phrase',p:'Lien vers une page'}[c.k]}${c.h?' · masqué':''}</p><h1 id="et1">${esc(name)}</h1></div></div>
-    ${c.k==='w'?'<button class="pri" data-a="word">Modifier ce mot : nom, image, couleur</button>':''}
+    ${c.k==='w'?'<button class="pri" data-a="word">Modifier ce mot : nom, image, couleur, signe</button>':''}
     ${c.k==='s'?'<button class="pri" data-a="sent">Modifier cette phrase : texte, image</button>':''}
     ${c.k==='p'?'<button class="pri" data-a="open">Ouvrir cette page</button>':''}
     <button class="sec2" data-a="move">Déplacer vers une autre case…</button>
@@ -1048,6 +1036,7 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
     <label>${W?'Le mot':'La phrase'}<input id="wfr" value="${esc(w.labels.fr||'')}" maxlength="${W?200:300}" autocomplete="off" placeholder="${W?'ex. : piscine':'ex. : Je voudrais aller à la piscine.'}"></label>
     ${pickerHTML()}
     ${W?'<div><p class="lab">Couleur (type de mot)</p><div class="types" id="wtypes"></div></div>':''}
+    ${W&&id&&!copy?'<div><p class="lab">Signe (langue des signes)</p><div id="wsign"></div></div>':''}
     ${tradHTML(w.labels,W?200:300)}
     <div class="gerr" role="alert"></div>
     <button class="pri" data-a="save">${at!=null&&(!id||copy)?'Enregistrer et mettre dans la case':'Enregistrer'}</button><button class="sec2" data-a="x">Annuler</button>`);
@@ -1055,7 +1044,18 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
   const drawTypes=()=>{if(W)$('wtypes').innerHTML=META.types.map(t=>`<button data-ty="${t.id}" style="--c:${C[t.c]||C.misc}" aria-pressed="${t.id===st.typeId}">${esc(cap(t.name))}</button>`).join('')};
   drawPrev();drawTypes();$('wfr').oninput=()=>{if(!st.preview)drawPrev()};if(!id)$('wfr').focus();
   const pick=picker(st,drawPrev);
+  /* signe du mot : vidéo gardée sur cette tablette */
+  const sw=()=>WORDS.find(x=>x.id===id)||{k:'w',id,...w.labels,img:w.img,c:'misc'};
+  const drawSign=async()=>{const box=$('wsign');if(!box)return;const has=!!(await getSign('w'+id)),d=demoOf(sw());
+    box.innerHTML=`<p class="muted">${has?'Signe filmé, gardé sur cette tablette.':d?'Signe de démonstration inclus.':'Pas encore filmé : 2 à 3 secondes, cadré buste et mains, fond uni.'}</p>`+
+      `<div class="etabs" style="margin-top:8px">${has||d?'<button data-s="play">Voir</button>':''}<button data-s="rec">${has?'Remplacer':'Filmer / importer'}</button>${has?'<button data-s="del">Supprimer</button>':''}</div>`};
+  drawSign();
   $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||pick(b))return;const a=b.dataset.a;
+    if(b.dataset.s){const k=b.dataset.s;
+      if(k==='play')playSign(sw());
+      else if(k==='rec')pickSignVideo(async f=>{if(f.size>40e6){dlgErr('Vidéo trop lourde (40 Mo maximum) : filmez 2 à 3 secondes.');return}await putSign('w'+id,f);drawSign()});
+      else if(k==='del'){await delSign('w'+id);drawSign()}
+      return}
     if(b.dataset.ty){st.typeId=+b.dataset.ty;drawTypes();drawPrev();return}
     if(a==='x')return closeDlg();
     if(a==='save'){const labels=readLabels(id&&!copy);
