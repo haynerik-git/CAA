@@ -1,0 +1,81 @@
+/*
+ * CAA Loui — service worker : l'application fonctionne sans connexion.
+ *
+ *  interface (page, icônes)          réseau d'abord, copie locale si hors connexion
+ *  /api/me, tableau, réglages        réseau d'abord (5 s), copie locale si hors connexion
+ *  images /media/… et voix /api/tts  copie locale d'abord : leur adresse ne change jamais de contenu
+ *  polices Google                    copie locale, mise à jour en arrière-plan
+ *
+ * Connexion, déconnexion ou liaison d'une tablette : la copie de /api/… est effacée
+ * (elle appartient à la personne connectée).
+ */
+const SHELL = 'caa-shell-v2', API = 'caa-api', MEDIA = 'caa-media', VOICE = 'caa-voice', FONTS = 'caa-fonts';
+const SHELL_FILES = ['/', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(SHELL).then((c) => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('caa-shell-') && k !== SHELL).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+const offline = () => new Response(JSON.stringify({ error: 'Hors connexion' }), { status: 503, headers: { 'content-type': 'application/json' } });
+
+async function networkFirst(req, cacheName, ms, key = req) {
+  const cache = await caches.open(cacheName);
+  const net = fetch(req).then((r) => { if (r.ok) cache.put(key, r.clone()); return r; });
+  try {
+    return await Promise.race([net, new Promise((_, rej) => setTimeout(() => rej(new Error('lent')), ms))]);
+  } catch (e) {
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    try { return await net; } catch (e2) { return null; }
+  }
+}
+
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  try {
+    const r = await fetch(req);
+    if (r.ok) cache.put(req, r.clone());
+    return r;
+  } catch (e) {
+    return new Response('', { status: 504, statusText: 'Hors connexion' });
+  }
+}
+
+async function staleWhileRevalidate(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  const net = fetch(req).then((r) => { if (r.ok || r.type === 'opaque') cache.put(req, r.clone()); return r; }).catch(() => hit || new Response('', { status: 504, statusText: 'Hors connexion' }));
+  return hit || net;
+}
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request, url = new URL(req.url);
+  if (url.origin === location.origin) {
+    const p = url.pathname;
+    if (req.method !== 'GET') {
+      if (/^\/api\/(auth\/(login|logout)|profiles\/\d+\/link-device)$/.test(p)) {
+        e.respondWith(fetch(req).then((r) => caches.delete(API).then(() => r)));
+      }
+      return;
+    }
+    if (p.startsWith('/media/')) return e.respondWith(cacheFirst(req, MEDIA));
+    if (p === '/api/tts') return e.respondWith(cacheFirst(req, VOICE));
+    if (p === '/api/me' || p === '/api/tts/status' || /^\/api\/profiles\/\d+\/(board|settings)$/.test(p)) {
+      return e.respondWith(networkFirst(req, API, 5000).then((r) => r || offline()));
+    }
+    if (p.startsWith('/api/')) return;
+    if (req.mode === 'navigate') return e.respondWith(networkFirst(req, SHELL, 4000, '/').then((r) => r || caches.match('/')));
+    if (SHELL_FILES.includes(p)) return e.respondWith(networkFirst(req, SHELL, 4000).then((r) => r || caches.match(req)));
+    return;
+  }
+  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') e.respondWith(staleWhileRevalidate(req, FONTS));
+});

@@ -97,6 +97,12 @@ def main() -> None:
     if page.count(anchor) != 1 or page.count('<title>CAA Loui – Mes pages</title>') != 1:
         sys.exit("index.html a changé : point d'insertion introuvable")
     page = page.replace('<title>CAA Loui – Mes pages</title>', '<title>CAA Loui – Démo</title>')
+    # Pas d'installation ni de service worker dans la démo : elle tient en une page.
+    import re
+    page = re.sub(r'<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?', '', page)
+    if page.count('  registerSW();\n') != 1:
+        sys.exit("index.html a changé : appel registerSW() introuvable")
+    page = page.replace('  registerSW();\n', '', 1)
     page = page.replace(anchor, f'<script>window.DEMO={data};</script>\n<script>\n{mock}\n</script>\n{GUIDE}\n{anchor}', 1)
 
     OUT.parent.mkdir(parents=True, exist_ok=True)

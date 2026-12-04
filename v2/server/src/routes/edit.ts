@@ -21,7 +21,7 @@ import { execute, pool, query } from '../db.js';
  */
 
 const int = z.coerce.number().int().nonnegative();
-const params = (req: FastifyRequest) => z.object({ id: int, pageId: int.optional(), index: int.optional(), wordId: int.optional() }).parse(req.params);
+const params = (req: FastifyRequest) => z.object({ id: int, pageId: int.optional(), index: int.optional(), wordId: int.optional(), sentenceId: int.optional() }).parse(req.params);
 
 /** Au plus 200 cases par page : protège contre une position absurde. */
 const MAX_CELLS = 200;
@@ -199,17 +199,14 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
     const { auth } = await requireEditor(req, id);
     const body = WordBody.parse(req.body);
     await checkType(body.typeId);
-    // Propriétaire du mot : le compte historique du profil (celui qui possède ses pages
-    // dans Symfony), sinon l'adulte qui le crée.
-    const dev = await query<{ user_id: number }>("SELECT user_id FROM profile_member WHERE profile_id = ? AND role = 'device' LIMIT 1", [id]);
-    const owner = dev[0]?.user_id ?? auth.user?.id ?? null;
+    const owner = await ownerOf(id, auth);
     const image = await takeImage(body);
     const { insertId } = await execute(
       'INSERT INTO word (name, filename, display_order, user_id, arasaac, type_id) VALUES (?, NULL, 0, ?, ?, ?)',
       [body.labels.fr, owner, body.arasaacId ?? null, body.typeId],
     );
     if (image) await execute('UPDATE word SET filename = ? WHERE id = ?', [await saveImage(insertId, body.labels.fr, image), insertId]);
-    await saveTranslations(insertId, body.labels);
+    await saveTranslations('word', insertId, body.labels);
     return { id: insertId };
   });
 
@@ -227,8 +224,132 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
     if (image) {
       await execute('UPDATE word SET filename = ?, arasaac = ? WHERE id = ?', [await saveImage(w.id, body.labels.fr, image), body.arasaacId ?? null, w.id]);
     }
-    await saveTranslations(w.id, body.labels);
+    await saveTranslations('word', w.id, body.labels);
     return { id: w.id };
+  });
+
+  // -------------------------------------------------------------------------
+  // Phrases toutes faites
+  // -------------------------------------------------------------------------
+  const TextBody = z.object({
+    labels: z.record(z.string().regex(LANG_NAMES), z.string().trim().max(300)).refine((l) => !!l.fr, 'Le texte en français est obligatoire'),
+    image: z.string().max(7_000_000).optional(),
+    arasaacId: int.optional(),
+  });
+
+  app.get('/api/profiles/:id/editor/sentences/:sentenceId', async (req) => {
+    const { id, sentenceId } = params(req);
+    await requireEditor(req, id);
+    await usableSentence(id, sentenceId!);
+    const r = await query<{ id: number; name: string; filename: string | null }>('SELECT id, name, filename FROM sentences WHERE id = ?', [sentenceId]);
+    const labels = await translations('sentences_translation', 'sentence_translation_id', 'sentence', [r[0].id]);
+    return { id: r[0].id, img: mediaUrl(r[0].filename), labels: withBase(labels.get(r[0].id), r[0].name), editable: true };
+  });
+
+  app.post('/api/profiles/:id/editor/sentences', { bodyLimit: 8 * 1024 * 1024 }, async (req) => {
+    const { id } = params(req);
+    const { auth } = await requireEditor(req, id);
+    const body = TextBody.parse(req.body);
+    const image = await takeImage(body);
+    const { insertId } = await execute(
+      'INSERT INTO sentences (name, description, filename, display_order, user_id, profile_id) VALUES (?, NULL, NULL, 0, ?, ?)',
+      [body.labels.fr, await ownerOf(id, auth), id],
+    );
+    if (image) await execute('UPDATE sentences SET filename = ? WHERE id = ?', [await saveImage(insertId, body.labels.fr, image), insertId]);
+    await saveTranslations('sentence', insertId, body.labels);
+    return { id: insertId };
+  });
+
+  app.put('/api/profiles/:id/editor/sentences/:sentenceId', { bodyLimit: 8 * 1024 * 1024 }, async (req) => {
+    const { id, sentenceId } = params(req);
+    await requireEditor(req, id);
+    await usableSentence(id, sentenceId!);
+    const body = TextBody.parse(req.body);
+    const image = await takeImage(body);
+    await execute('UPDATE sentences SET name = ? WHERE id = ?', [body.labels.fr, sentenceId]);
+    if (image) await execute('UPDATE sentences SET filename = ? WHERE id = ?', [await saveImage(sentenceId!, body.labels.fr, image), sentenceId]);
+    await saveTranslations('sentence', sentenceId!, body.labels);
+    return { id: sentenceId };
+  });
+
+  // -------------------------------------------------------------------------
+  // Pages : créer, régler (nom, image, colonnes × lignes, barre), ordre, supprimer
+  // -------------------------------------------------------------------------
+  const PageBody = z.object({
+    labels: z.record(z.string().regex(LANG_NAMES), z.string().trim().max(200)).refine((l) => !!l.fr, 'Le nom de la page est obligatoire'),
+    cols: z.number().int().min(1).max(12),
+    rows: z.number().int().min(1).max(12),
+    nav: z.boolean(),
+    image: z.string().max(7_000_000).optional(),
+    arasaacId: int.optional(),
+  });
+
+  app.post('/api/profiles/:id/pages', { bodyLimit: 8 * 1024 * 1024 }, async (req) => {
+    const { id } = params(req);
+    const { auth } = await requireEditor(req, id);
+    const body = PageBody.parse(req.body);
+    const owner = await ownerOf(id, auth);
+    if (owner === null) throw new HttpError(400, 'Aucun compte propriétaire pour ce profil');
+    const image = await takeImage(body);
+    const max = await query<{ m: number | null }>('SELECT MAX(display_order) AS m FROM page WHERE profile_id = ?', [id]);
+    const { insertId } = await execute(
+      `INSERT INTO page (user_id, profile_id, title, nb_col, nb_row, auto_speak, display_order, visible, add_has_word)
+       VALUES (?, ?, ?, ?, ?, 0, ?, ?, 0)`,
+      [owner, id, body.labels.fr, body.cols, body.rows, Number(max[0]?.m ?? -1) + 1, body.nav ? 1 : 0],
+    );
+    if (image) await execute('UPDATE page SET filename = ? WHERE id = ?', [await saveImage(insertId, body.labels.fr, image), insertId]);
+    await saveTranslations('page', insertId, body.labels);
+    return { id: insertId };
+  });
+
+  app.put('/api/profiles/:id/pages/:pageId', { bodyLimit: 8 * 1024 * 1024 }, async (req) => {
+    const { id, pageId } = params(req);
+    await requireEditor(req, id);
+    await ownPage(id, pageId!);
+    const body = PageBody.parse(req.body);
+    const image = await takeImage(body);
+    await execute('UPDATE page SET title = ?, nb_col = ?, nb_row = ?, visible = ? WHERE id = ?', [body.labels.fr, body.cols, body.rows, body.nav ? 1 : 0, pageId]);
+    if (image) await execute('UPDATE page SET filename = ? WHERE id = ?', [await saveImage(pageId!, body.labels.fr, image), pageId]);
+    await saveTranslations('page', pageId!, body.labels);
+    return { id: pageId };
+  });
+
+  /** Ordre des pages (barre des pages) : la liste complète des pages du profil. */
+  app.put('/api/profiles/:id/page-order', async (req) => {
+    const { id } = params(req);
+    await requireEditor(req, id);
+    const { ids } = z.object({ ids: z.array(int).max(500) }).parse(req.body);
+    const pages = await query<{ id: number }>('SELECT id FROM page WHERE profile_id = ?', [id]);
+    const all = new Set(pages.map((p) => p.id));
+    if (ids.length !== all.size || new Set(ids).size !== ids.length || ids.some((x) => !all.has(x))) {
+      throw new HttpError(400, 'La liste doit contenir chaque page du profil une fois');
+    }
+    for (const [i, pid] of ids.entries()) await execute('UPDATE page SET display_order = ? WHERE id = ?', [i, pid]);
+    return { ok: true };
+  });
+
+  /** Supprime une page : ses cases, ses traductions ; les liens vers elle deviennent des cases vides. */
+  app.delete('/api/profiles/:id/pages/:pageId', async (req) => {
+    const { id, pageId } = params(req);
+    await requireEditor(req, id);
+    await ownPage(id, pageId!);
+    const n = await query<{ n: number }>('SELECT COUNT(*) AS n FROM page WHERE profile_id = ?', [id]);
+    if (Number(n[0].n) <= 1) throw new HttpError(400, 'Impossible de supprimer la dernière page du profil');
+    const db = await pool.getConnection();
+    try {
+      await db.beginTransaction();
+      await db.execute("UPDATE page_order SET type = 'empty', page_picto_id = NULL WHERE page_picto_id = ?", [pageId!]);
+      await db.execute('DELETE FROM page_order WHERE page_id = ?', [pageId!]);
+      await db.execute('DELETE FROM page_translation WHERE page_id = ?', [pageId!]);
+      await db.execute('DELETE FROM page WHERE id = ?', [pageId!]);
+      await db.commit();
+    } catch (e) {
+      await db.rollback();
+      throw e;
+    } finally {
+      db.release();
+    }
+    return { ok: true };
   });
 }
 
@@ -251,7 +372,7 @@ async function withPage(pageId: number, fn: (rows: Row[], db: PoolConnection) =>
   const db = await pool.getConnection();
   try {
     await db.beginTransaction();
-    const [res] = await db.query('SELECT id, type, hidden FROM page_order WHERE page_id = ? ORDER BY order_display, id FOR UPDATE', [pageId]);
+    const [res] = await db.query('SELECT id, type, hidden FROM page_order WHERE page_id = ? ORDER BY order_display, id FOR UPDATE', [pageId!]);
     await fn(res as Row[], db);
     await db.commit();
   } catch (e) {
@@ -336,15 +457,29 @@ async function translations(table: string, ref: string, col: string, ids: number
 
 const withBase = (labels: Record<string, string> | undefined, base: string) => ({ ...labels, fr: labels?.fr ?? base });
 
-/** Remplace les traductions du mot ; une langue laissée vide retombe sur le français. */
-async function saveTranslations(wordId: number, labels: Record<string, string>): Promise<void> {
+/** Tables de traductions : [table, colonne de l'élément, colonne du texte] */
+const TR = {
+  word: ['word_translation', 'word_translation_id', 'name'],
+  sentence: ['sentences_translation', 'sentence_translation_id', 'sentence'],
+  page: ['page_translation', 'page_id', 'name'],
+} as const;
+
+/** Remplace les traductions ; une langue laissée vide retombe sur le français. */
+async function saveTranslations(kind: keyof typeof TR, id: number, labels: Record<string, string>): Promise<void> {
+  const [table, ref, col] = TR[kind];
   const langs = await query<{ id: number; name: string }>('SELECT id, name FROM lang');
   for (const l of langs) {
     if (!(l.name in labels)) continue;
-    await execute('DELETE FROM word_translation WHERE word_translation_id = ? AND lang_id = ?', [wordId, l.id]);
+    await execute(`DELETE FROM ${table} WHERE ${ref} = ? AND lang_id = ?`, [id, l.id]);
     const v = labels[l.name].trim();
-    if (v) await execute('INSERT INTO word_translation (word_translation_id, lang_id, name) VALUES (?, ?, ?)', [wordId, l.id, v]);
+    if (v) await execute(`INSERT INTO ${table} (${ref}, lang_id, ${col}) VALUES (?, ?, ?)`, [id, l.id, v]);
   }
+}
+
+/** Propriétaire des nouveaux éléments : le compte historique du profil (celui qui possède ses pages dans Symfony), sinon l'adulte. */
+async function ownerOf(profileId: number, auth: { user: { id: number } | null }): Promise<number | null> {
+  const dev = await query<{ user_id: number }>("SELECT user_id FROM profile_member WHERE profile_id = ? AND role = 'device' LIMIT 1", [profileId]);
+  return dev[0]?.user_id ?? auth.user?.id ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -387,9 +522,9 @@ async function takeImage(body: { image?: string; arasaacId?: number }): Promise<
  * Nom de fichier « id-nom-aléa.ext », comme Symfony (id-nom.png) plus un suffixe
  * aléatoire : une image remplacée change d'adresse, le cache des appareils suit.
  */
-async function saveImage(wordId: number, name: string, img: Img): Promise<string> {
+async function saveImage(itemId: number, name: string, img: Img): Promise<string> {
   const slug = name.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'mot';
-  const file = `${wordId}-${slug}-${randomBytes(3).toString('hex')}.${img.ext}`;
+  const file = `${itemId}-${slug}-${randomBytes(3).toString('hex')}.${img.ext}`;
   await mkdir(config.uploadDir, { recursive: true });
   await writeFile(path.join(config.uploadDir, file), img.bytes);
   return file;

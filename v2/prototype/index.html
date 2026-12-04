@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CAA Loui – Mes pages</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#bfe2f8">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CAA Loui">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -298,6 +303,22 @@ html[data-ecr=side] .area{min-width:0}
 #acct .pinrow{display:flex;gap:10px;margin-top:8px}
 #acct .pinrow input{flex:1;font:inherit;font-size:18px;height:48px;border-radius:10px;border:2px solid var(--line);padding:0 10px;-webkit-user-select:text;user-select:text}
 /* ===== Mode modification ===== */
+.ebar .eb{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.ebar button.s2{background:#fff;color:#3b2f00;border:2px solid #e0b93a}
+.ebar button:disabled{opacity:.45}
+.cat.addp{border-style:dashed;color:#3b4150}
+.cat.offnav{border-style:dashed;opacity:.8}
+.tile.moving{outline:5px dashed var(--say);outline-offset:3px}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:56px;height:56px;border-radius:14px;border:2px solid #b7d8ef;background:#fff;font-size:28px;font-weight:700;color:#17181c}
+.step b{min-width:2ch;text-align:center;font-size:26px}
+.gprev{display:grid;gap:4px;width:min(100%,260px);aspect-ratio:4/3;padding:6px;border-radius:12px;background:#eef4fb}
+.gprev i{border-radius:5px;background:#fff;border:2px solid #b7d8ef}
+.chk{flex-direction:row!important;align-items:center;gap:12px!important;font-weight:700}
+.chk input{width:28px!important;height:28px!important}
+.gbox .danger{border-color:#f0b4b4!important;color:#a51d1d}
+.gbox .danger.armed{background:#a51d1d;color:#fff;border-color:#a51d1d!important}
 .ebar{display:none;align-items:center;gap:14px;padding:10px 14px;background:linear-gradient(180deg,#fff1c2 0%,#ffd866 100%);border-bottom:1px solid #e0b93a;color:#3b2f00;position:relative;z-index:3}
 html.editing .ebar{display:flex}
 html.editing .bar,html.editing .gear{display:none}
@@ -345,7 +366,7 @@ details.trad label{margin-top:8px}
 </head>
 <body>
 <div class="app">
-  <div class="ebar" id="ebar"><div class="et" id="etxt"></div><button id="edone">Terminé</button></div>
+  <div class="ebar" id="ebar"><div class="et" id="etxt"></div><div class="eb" id="ebtn"></div></div>
   <div class="bar">
     <button class="strip" id="strip" aria-label="Phrase en cours : toucher pour la dire">
       <div class="chips" id="chips"></div>
@@ -393,11 +414,12 @@ details.trad label{margin-top:8px}
     <div class="row"><label>Taille des pictos</label><div class="seg" id="sz"></div></div>
     <div class="row"><label for="hc">Contraste élevé</label><input type="checkbox" id="hc"></div>
     <h3>Voix</h3>
-    <div class="row" style="display:block"><label for="voice">Voix</label><select id="voice"></select></div>
+    <div class="row" id="ttsrow" hidden><label>Voix</label><div class="seg" id="tts"></div></div>
+    <div class="row" style="display:block"><label for="voice">Voix de l'appareil</label><select id="voice"></select></div>
     <div class="row" style="display:block"><label for="pitch">Hauteur (plus aigu = plus enfantin) : <b id="pv"></b></label><input type="range" id="pitch" min="0.5" max="2" step="0.1"></div>
     <div class="row" style="display:block"><label for="rate">Vitesse : <b id="rv"></b></label><input type="range" id="rate" min="0.5" max="1.4" step="0.05"></div>
     <div class="row"><label>Tester la voix</label><button class="test" id="test">Bonjour, je m'appelle Loui</button></div>
-    <p>Prototype : voix du navigateur. Dans l'application finale, chaque mot sera lu par une vraie voix d'enfant enregistrée, identique sur tous les appareils et disponible hors-ligne.</p>
+    <p id="vnote">Voix de l'appareil (navigateur).</p>
     <h3>Comportement</h3>
     <div class="row"><label for="spk">Dire chaque mot au toucher</label><input type="checkbox" id="spk"></div>
     <div class="row"><label>Langue des pictos et de la voix</label><div class="seg" id="lg"></div></div>
@@ -418,6 +440,7 @@ details.trad label{margin-top:8px}
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
     <div class="row"><label>Vitesse du défilement</label><div class="seg" id="ss"></div></div>
+    <div id="offl"></div>
     <div id="acct"></div>
     <button class="close" id="close">Fermer</button>
     <p class="credit">Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), Gouvernement d'Aragon – licence CC BY-NC-SA.</p>
@@ -444,7 +467,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={size:'M',hc:false,voice:'',pitch:1.5,rate:0.9,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,ds:'video',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:0.9,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,ds:'video',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -491,10 +514,28 @@ const syn=window.speechSynthesis;let voices=[];
 function loadVoices(){if(!syn)return;voices=syn.getVoices().filter(v=>v.lang.toLowerCase().startsWith(set.lg));const sel=$('voice');
   sel.innerHTML='<option value="">Automatique</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=set.voice}
 if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
-function speak(t){return new Promise(res=>{if(!syn||!t)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};
+function speakDevice(t){return new Promise(res=>{if(!syn||!t)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};
   try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=set.lg==='es'?'es-ES':'fr-FR';
   const v=voices.find(x=>x.voiceURI===set.voice)||voices.find(x=>x.lang===u.lang)||voices[0];if(v)u.voice=v;u.pitch=set.pitch;u.rate=set.rate;
   u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*140/set.rate);syn.speak(u)}catch(e){fin()}})}
+
+/* voix d'enfant : fichier audio généré une fois par le serveur, gardé ensuite sur l'appareil */
+let TTS={enabled:false,langs:[]};
+const ttsUrl=t=>`/api/tts?l=${encodeURIComponent(set.lg)}&r=${Math.round(set.rate*20)/20}&t=${encodeURIComponent(t)}`;
+const useClip=()=>!!PROF&&TTS.enabled&&TTS.langs.includes(set.lg)&&set.tts!=='appareil';
+const player=new Audio();
+function playUrl(u){return new Promise((res,rej)=>{let done=false;const fin=ok=>{if(done)return;done=true;player.onended=player.onerror=null;ok?res():rej(new Error('audio'))};
+  try{syn&&syn.cancel()}catch(e){}player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=u;player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000)})}
+async function cached(u){try{return!!(await caches.match(u))}catch(e){return false}}
+/* pp : la phrase mot par mot, pour la rejouer hors connexion avec les voix déjà gardées */
+function speak(t,pp){if(!t)return Promise.resolve();if(!useClip())return speakDevice(t);
+  return(async()=>{try{
+    if(navigator.onLine||await cached(ttsUrl(t))){await playUrl(ttsUrl(t));return}
+    if(pp&&pp.length){const us=pp.filter(Boolean).map(ttsUrl);if((await Promise.all(us.map(cached))).every(Boolean)){for(const u of us)await playUrl(u);return}}
+    throw new Error('hors connexion')}catch(e){await speakDevice(t)}})()}
+function drawVoice(){const on=!!PROF&&TTS.enabled;$('ttsrow').hidden=!on;
+  $('vnote').textContent=on?(TTS.langs.includes(set.lg)?"Voix d'enfant : chaque mot est préparé une fois par le serveur puis gardé sur cet appareil, donc disponible hors connexion. La hauteur et le choix ci-dessus ne concernent que la voix de l'appareil.":"Pas de voix d'enfant pour cette langue : la voix de l'appareil est utilisée.")
+    :"Voix de l'appareil (navigateur). Une voix d'enfant identique sur tous les appareils peut être activée sur le serveur (voir le README).";}
 
 /* ---------- rendu ---------- */
 const im=n=>n?`<img src="${src(n)}" data-k="${n}" alt="" draggable="false" loading="lazy">`:'';
@@ -505,8 +546,8 @@ const HOUSE='<span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" s
 function drawCats(){if(EDIT)drawEbar();if(set.ecr==='home'&&!EDIT){const t=cur==='home'?'Toutes mes pages':cur==='hist'?'Mes phrases':esc(L(PAGES[cur]));
     $('cats').innerHTML=`<button class="cat" data-cat="home" aria-pressed="${cur==='home'}">${HOUSE}Accueil</button>`+(stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'')+`<span class="here">${cur!=='home'&&cur!=='hist'&&PAGES[cur].img?`<img src="${src(PAGES[cur].img)}" alt="">`:''}${t}</span>`;return}
   const back=stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'';
-  $('cats').innerHTML=back+NAV.map(id=>{const p=PAGES[id];return `<button class="cat" data-cat="${id}" aria-pressed="${String(id)===String(cur)}">${p.img?`<img src="${src(p.img)}" data-k="${p.img}" alt="">`:''}${esc(L(p))}</button>`}).join('')+
-  (EDIT?'':`<button class="cat" data-cat="hist" aria-pressed="${cur==='hist'}"><span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" stroke="#17181c" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Mes phrases</button>`);
+  $('cats').innerHTML=back+NAV.map(id=>{const p=PAGES[id];return `<button class="cat${EDIT&&!p.nav?' offnav':''}"${EDIT&&!p.nav?' title="Hors de la barre des pages"':''} data-cat="${id}" aria-pressed="${String(id)===String(cur)}">${p.img?`<img src="${src(p.img)}" data-k="${p.img}" alt="">`:''}${esc(L(p))}</button>`}).join('')+
+  (EDIT?'<button class="cat addp" data-newpage="1">＋ Nouvelle page</button>':`<button class="cat" data-cat="hist" aria-pressed="${cur==='hist'}"><span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" stroke="#17181c" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Mes phrases</button>`);
   const on=$('cats').querySelector('[aria-pressed=true]');if(on){on.scrollIntoView({inline:'nearest',block:'nearest'});flash(on)}}
 let sIdx=0,nSheets=1;
 /* case libre : un « + » en mode modification */
@@ -514,6 +555,7 @@ const voidHTML=i=>EDIT?`<button class="tile add" data-i="${i}" aria-label="Ajout
 function cellHTML(c,i){
   if(EDIT&&c&&(c.k==='e'||c.k==='x'))return c.k==='e'?voidHTML(i):`<button class="tile add" data-i="${i}" disabled title="Case d'un autre type : modifiable dans l'ancienne application">?</button>`;
   let h=cellHTML0(c,i);
+  if(EDIT&&MOVE&&MOVE.pageId===cur&&MOVE.from===i)h=h.replace('class="tile','class="tile moving');
   if(EDIT&&c&&c.h)h=h.replace('class="tile','class="tile hid').replace(/<\/button>$/,'<span class="badge">masqué</span></button>');
   return h}
 function cellHTML0(c,i){if(!c)return '<span class="tile void"></span>';
@@ -583,7 +625,9 @@ const histKey=()=>PROF?'hist.'+PROF.id:'hist';
 function addHist(s){hist=[s,...hist.filter(h=>h!==s)].slice(0,20);store.set(histKey(),hist)}
 
 $('grid').addEventListener('click',e=>{
-  if(EDIT){const b=e.target.closest('[data-i]');if(b&&!b.disabled&&PAGES[cur]&&Date.now()-dragEnd>350)openCell(+b.dataset.i);return}
+  if(EDIT){const b=e.target.closest('[data-i]');if(!b||b.disabled||!PAGES[cur]||Date.now()-dragEnd<350)return;const i=+b.dataset.i;
+    if(MOVE){const m=MOVE;MOVE=null;drawEbar();if(i===m.from||m.pageId!==cur){drawGrid(true);return}cellOp('POST','/move',{from:m.from,to:i},{label:`déplacer « ${m.label} »`,ops:[['POST','/move',{from:m.from,to:i}]]});return}
+    openCell(i);return}
   const b=e.target.closest('button');if(!b||!guard())return;
   if(b.dataset.h){speak(hist[+b.dataset.h]);return}
   if(b.dataset.go){go(b.dataset.go==='hist'?'hist':+b.dataset.go,false);return}
@@ -593,8 +637,9 @@ $('grid').addEventListener('click',e=>{
   toks.push(c);drawStrip();if(set.spk)speak(L(c));
   if(set.home&&stack.length){cur=stack.pop();drawCats();drawGrid()}});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!guard())return;
+  if(b.dataset.newpage){pageForm(null);return}
   if(b.dataset.back){cur=stack.pop();drawCats();drawGrid()}else go(b.dataset.cat==='hist'||b.dataset.cat==='home'?b.dataset.cat:+b.dataset.cat,false)});
-function say(){const s=phrase();if(!s)return;addHist(s);if(set.sg)showSigns();else speak(s);if(cur==='hist')drawGrid()}
+function say(){const s=phrase();if(!s)return;addHist(s);if(set.sg)showSigns();else speak(s,parts(toks));if(cur==='hist')drawGrid()}
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
 $('back').onclick=()=>{if(guard()){toks.pop();drawStrip()}};
 $('clear').onclick=()=>{if(guard()){toks=[];drawStrip()}};
@@ -605,13 +650,14 @@ let ht=null;const gear=$('gear');
 gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');aide()},1500)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{if(ht){clearTimeout(ht);ht=null;if(gear.classList.contains('hold')){$('tip').classList.add('on');setTimeout(()=>$('tip').classList.remove('on'),1800)}}gear.classList.remove('hold')}));
 gear.addEventListener('click',e=>e.preventDefault());
-function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignList();drawAcct();$('close').focus()}
+function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignList();drawAcct();drawOff();drawVoice();$('close').focus()}
 function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);syncOut();apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
 $('close').onclick=closeSet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
 function seg(id,opts,key,cb){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(id,opts,key,cb);apply();if(cb)cb()}}
 seg('sz',[['S','S'],['M','M'],['L','L'],['XL','XL']],'size');
+seg('tts',[['enfant',"Voix d'enfant"],['appareil',"Voix de l'appareil"]],'tts',()=>warm());
 seg('ecr',[['top','Pages en haut'],['side','Pages à gauche'],['home',"Page d'accueil"]],'ecr');
 seg('tpl',[['ciel','Ciel'],['menthe','Menthe'],['papier','Papier'],['nuit','Nuit']],'tpl');
 seg('pt',[['brillant','Brillant'],['bord','Bordure'],['bandeau','Bandeau'],['haut','Texte en haut'],['image','Image seule']],'pt');
@@ -619,7 +665,7 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('ds',[['video','Vidéo réelle'],['perso','Personnage']],'ds');
-seg('lg',[['fr','Français'],['es','Español']],'lg',()=>{set.voice='';loadVoices();drawSignList()});
+seg('lg',[['fr','Français'],['es','Español']],'lg',()=>{set.voice='';loadVoices();drawSignList();warm()});
 seg('lay',[['old','Comme avant'],['auto','Automatique']],'lay');
 seg('adir',[['v','Défiler vers le bas'],['h','Glisser de droite à gauche']],'adir');
 if(set.pg==='left'||set.pg==='right')set.pg='tabs';
@@ -785,11 +831,12 @@ async function linkDevice(p){
 
 async function openProfile(p,role){PROF=p;ROLE=role;PIN=null;ungate();
   $('cats').innerHTML='';$('grid').className='grid';$('grid').innerHTML='<p class="loading">Chargement…</p>';
-  const [b,s]=await Promise.all([api('GET',`/api/profiles/${p.id}/board`),api('GET',`/api/profiles/${p.id}/settings`).catch(()=>({settings:{}}))]);
-  syncIn(s.settings);start(b)}
+  const [b,s,t]=await Promise.all([api('GET',`/api/profiles/${p.id}/board`),api('GET',`/api/profiles/${p.id}/settings`).catch(()=>({settings:{}})),
+    api('GET','/api/tts/status').then(x=>{store.set('tts',x);return x}).catch(()=>store.get('tts',{enabled:false,langs:[]}))]);
+  TTS=t;syncIn(s.settings);start(b);warm()}
 
 /* réglages : communs au profil, sauf ceux propres à l'appareil (voix installées, taille de l'écran) */
-const LOCAL=['voice','size'];
+const LOCAL=['voice','size','tts'];
 function syncIn(o){if(o&&typeof o==='object')for(const k of Object.keys(S0))if(!LOCAL.includes(k)&&k in o)set[k]=o[k];store.set('settings',set)}
 function syncOut(){if(!PROF)return;const o={};for(const k of Object.keys(S0))if(!LOCAL.includes(k))o[k]=set[k];
   const body={settings:o};if(PIN)body.pin=PIN;PIN=null;
@@ -838,19 +885,28 @@ const LANGN={fr:'Français',es:'Español',en:'English',ca:'Català',de:'Deutsch'
 const cap=t=>t?t[0].toUpperCase()+t.slice(1):t;
 const pic=o=>o&&o.img?`<img src="${src(o.img)}" alt="">`:`<span class="sym">${esc(o?L(o):'')}</span>`;
 const pbase=()=>`/api/profiles/${PROF.id}`;
-async function startEdit(pin){EPIN=pin||null;
+let UNDO=[],MOVE=null;
+async function startEdit(pin){
+  if(!navigator.onLine)return showError('La modification des pages demande une connexion internet.');
+  EPIN=pin||null;
   try{const [b,m]=await Promise.all([api('GET',pbase()+'/board/edit'),META||api('GET',pbase()+'/editor/meta')]);META=m;
-    EDIT=true;stopScan();document.documentElement.classList.add('editing');setBoard(b);
+    EDIT=true;UNDO=[];MOVE=null;stopScan();document.documentElement.classList.add('editing');setBoard(b);
     if(!PAGES[cur])cur=NAV[0];stack=[];sIdx=0;
-    if(!NAV.length){drawEbar();$('cats').innerHTML='';$('grid').innerHTML='<p class="loading">Ce profil n\'a encore aucune page.</p>';return}
+    if(!NAV.length){drawEbar();$('cats').innerHTML='<button class="cat addp" data-newpage="1">＋ Nouvelle page</button>';$('grid').innerHTML='<p class="loading">Ce profil n\'a encore aucune page : créez-en une.</p>';return}
     drawCats();drawGrid()}
   catch(e){EDIT=false;EPIN=null;document.documentElement.classList.remove('editing');showError(e.message)}}
 async function endEdit(){closeDlg();const keep=cur;
-  try{const b=await api('GET',pbase()+'/board');EDIT=false;EPIN=null;document.documentElement.classList.remove('editing');setBoard(b)}
+  try{const b=await api('GET',pbase()+'/board');EDIT=false;EPIN=null;UNDO=[];MOVE=null;document.documentElement.classList.remove('editing');setBoard(b)}
   catch(e){showMsg(e.message);return}
-  cur=PAGES[keep]?keep:NAV[0];stack=[];sIdx=0;drawCats();drawGrid();apply()}
-$('edone').onclick=endEdit;
-function drawEbar(){const p=PAGES[cur];$('etxt').innerHTML=`<b>✎ ${p?esc(L(p)):'Modification'}</b><br>Touchez une case pour la changer, faites-la glisser sur une autre pour les échanger.`}
+  cur=PAGES[keep]?keep:NAV[0];stack=[];sIdx=0;drawCats();drawGrid();apply();warm()}
+async function reloadEdit(keep){const b=await api('GET',pbase()+'/board/edit');setBoard(b);cur=PAGES[keep]?keep:NAV[0]}
+function drawEbar(){const p=PAGES[cur],u=UNDO[UNDO.length-1];
+  if(MOVE){$('etxt').innerHTML=`<b>Déplacer « ${esc(MOVE.label)} »</b><br>Touchez la case où le mettre. Les onglets « Suite » et « Avant » changent de feuille.`;
+    $('ebtn').innerHTML='<button data-e="nomove" class="s2">Annuler le déplacement</button>';return}
+  $('etxt').innerHTML=`<b>✎ ${p?esc(L(p)):'Modification'}</b><br>Touchez une case pour la changer, faites-la glisser sur une autre pour les échanger.`;
+  $('ebtn').innerHTML=`<button data-e="undo" class="s2"${u?` title="Annuler : ${esc(u.label)}"`:' disabled'}>↶ Annuler</button>${p?'<button data-e="page" class="s2">Réglages de la page</button>':''}<button data-e="done">Terminé</button>`}
+$('ebar').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||b.disabled)return;const a=b.dataset.e;
+  if(a==='done')endEdit();else if(a==='undo')undo();else if(a==='page')pageForm(PAGES[cur].id);else if(a==='nomove'){MOVE=null;drawEbar();drawGrid(true)}});
 let msgT=null;function showMsg(t){$('etxt').innerHTML=`<span class="err">${esc(t)}</span>`;clearTimeout(msgT);msgT=setTimeout(drawEbar,5000)}
 /* fenêtre de modification */
 function dlg(h){const b=$('ebox');b.onclick=null;b.innerHTML=h;$('edlg').classList.add('on');$('edlg').scrollTop=0}
@@ -858,45 +914,63 @@ function closeDlg(){$('edlg').classList.remove('on')}
 function dlgErr(t){const x=$('ebox').querySelector('.gerr');if($('edlg').classList.contains('on')&&x)x.textContent=t;else showMsg(t)}
 $('edlg').addEventListener('click',e=>{if(e.target.id==='edlg')closeDlg()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('edlg').classList.contains('on'))closeDlg()});
-/* modifie une case de la page affichée ; le serveur renvoie la page à jour */
-async function cellOp(method,sub,body){const p=PAGES[cur];
-  try{const np=await api(method,`${pbase()}/pages/${p.id}${sub}`,body);PAGES[np.id]=np;closeDlg();drawGrid(true)}catch(e){dlgErr(e.message)}}
+
+/* ----- annuler : chaque opération sur une case ou une page garde de quoi revenir en arrière ----- */
+function pushUndo(u){UNDO.push(u);if(UNDO.length>30)UNDO.shift();drawEbar()}
+/* opérations qui remettent la case i dans son état actuel */
+function restoreOps(i){const c=PAGES[cur].cells[i],k=c&&['w','s','p'].includes(c.k)?c.k:'e',ops=[['PUT',`/cells/${i}`,k==='e'?{k:'e'}:{k,ref:k==='p'?c.to:c.id}]];
+  if(c&&c.h)ops.push(['PATCH',`/cells/${i}`,{hidden:true}]);return ops}
+const cellName=i=>{const c=PAGES[cur].cells[i];return !c||c.k==='e'||c.k==='x'?'case vide':L(c.k==='p'?PAGES[c.to]:c)};
+async function undo(){const u=UNDO.pop();if(!u)return;drawEbar();
+  try{if(u.page){for(const [m,path,b] of u.ops)await api(m,path,b);await reloadEdit(u.page);drawCats();drawGrid(true);return}
+    if(cur!==u.pageId&&PAGES[u.pageId]){cur=u.pageId;sIdx=0;drawCats()}
+    for(const [m,sub,b] of u.ops){const np=await api(m,`${pbase()}/pages/${u.pageId}${sub}`,b);PAGES[np.id]=np}
+    drawGrid(true)}catch(e){showMsg(e.message)}}
+/* modifie une case de la page affichée ; le serveur renvoie la page à jour ; un = de quoi annuler */
+async function cellOp(method,sub,body,un){const p=PAGES[cur];
+  try{const np=await api(method,`${pbase()}/pages/${p.id}${sub}`,body);PAGES[np.id]=np;if(un)pushUndo({pageId:p.id,...un});closeDlg();drawGrid(true);return true}
+  catch(e){dlgErr(e.message);return false}}
 
 function openCell(i){const c=PAGES[cur].cells[i];
   if(!c||c.k==='e')return showAdd(i);
   if(c.k==='x')return;
-  const t=c.k==='p'?PAGES[c.to]:c,col=c.k==='w'?C[c.c]||C.misc:c.k==='s'?'var(--soc)':'#3b4150';
-  dlg(`<div class="ehead"><span class="eprev" style="--c:${col}">${pic(t)}</span><div><p>${{w:'Mot',s:'Phrase',p:'Lien vers une page'}[c.k]}${c.h?' · masqué':''}</p><h1 id="et1">${esc(L(t))}</h1></div></div>
+  const t=c.k==='p'?PAGES[c.to]:c,col=c.k==='w'?C[c.c]||C.misc:c.k==='s'?'var(--soc)':'#3b4150',name=L(t);
+  dlg(`<div class="ehead"><span class="eprev" style="--c:${col}">${pic(t)}</span><div><p>${{w:'Mot',s:'Phrase',p:'Lien vers une page'}[c.k]}${c.h?' · masqué':''}</p><h1 id="et1">${esc(name)}</h1></div></div>
     ${c.k==='w'?'<button class="pri" data-a="word">Modifier ce mot : nom, image, couleur</button>':''}
+    ${c.k==='s'?'<button class="pri" data-a="sent">Modifier cette phrase : texte, image</button>':''}
     ${c.k==='p'?'<button class="pri" data-a="open">Ouvrir cette page</button>':''}
+    <button class="sec2" data-a="move">Déplacer vers une autre case…</button>
     <button class="sec2" data-a="repl">Remplacer par autre chose</button>
     <button class="sec2" data-a="hide">${c.h?'Afficher à nouveau':'Masquer (la case garde sa place)'}</button>
     <button class="sec2" data-a="del">Retirer de la page</button>
     <div class="gerr" role="alert"></div><button class="sec2" data-a="x">Annuler</button>`);
   $('ebox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
-    if(a==='x')closeDlg();else if(a==='word')wordForm(c.id,i);else if(a==='open'){closeDlg();go(c.to,true)}else if(a==='repl')showAdd(i);
-    else if(a==='hide')cellOp('PATCH',`/cells/${i}`,{hidden:!c.h});else if(a==='del')cellOp('PUT',`/cells/${i}`,{k:'e'})}}
+    if(a==='x')closeDlg();else if(a==='word')itemForm('w',c.id,i);else if(a==='sent')itemForm('s',c.id,i);else if(a==='open'){closeDlg();go(c.to,true)}
+    else if(a==='repl')showAdd(i);else if(a==='move'){MOVE={pageId:cur,from:i,label:name};closeDlg();drawEbar();drawGrid(true)}
+    else if(a==='hide')cellOp('PATCH',`/cells/${i}`,{hidden:!c.h},{label:`${c.h?'afficher':'masquer'} « ${name} »`,ops:[['PATCH',`/cells/${i}`,{hidden:!!c.h}]]});
+    else if(a==='del')cellOp('PUT',`/cells/${i}`,{k:'e'},{label:`retirer « ${name} »`,ops:restoreOps(i)})}}
 
-/* choisir ce qui va dans une case : mot existant ou nouveau, phrase, lien vers une page */
+/* choisir ce qui va dans une case : mot ou phrase (existant ou nouveau), lien vers une page */
 function showAdd(i,tab){tab=tab||'w';
   dlg(`<h1 id="et1">Que mettre dans cette case ?</h1>
     <div class="etabs">${[['w','Un mot'],['s','Une phrase'],['p','Une page']].map(([k,l])=>`<button data-t="${k}" aria-pressed="${k===tab}">${l}</button>`).join('')}</div>
-    ${tab==='w'?'<button class="pri" data-a="new">＋ Créer un nouveau mot</button>':''}
+    ${tab==='w'?'<button class="pri" data-a="new">＋ Créer un nouveau mot</button>':tab==='s'?'<button class="pri" data-a="new">＋ Créer une phrase</button>':'<button class="pri" data-a="newp">＋ Créer une page</button>'}
     ${tab!=='p'?`<input type="search" id="eq" placeholder="${tab==='w'?'Chercher un mot existant…':'Chercher une phrase…'}" autocomplete="off" aria-label="Chercher">`:''}
     <div class="res" id="eres"><p class="muted">Chargement…</p></div>
     <div class="gerr" role="alert"></div><button class="sec2" data-a="x">Annuler</button>`);
   let seq=0,t=null;
-  const show=items=>{$('eres').innerHTML=items.length?items.map(o=>{const x=tab==='p'?o:o,col=tab==='w'?C[o.c]||C.misc:tab==='s'?'var(--soc)':'#3b4150';
-      return `<button data-pick="${o.id}" style="--c:${col}">${pic(x)}<span>${esc(L(x))}</span></button>`}).join('')
-    :`<p class="muted">${tab==='w'?'Aucun mot trouvé. Créez-le avec « Créer un nouveau mot ».':tab==='s'?'Aucune phrase trouvée.':'Aucune autre page.'}</p>`};
+  const show=items=>{$('eres').innerHTML=items.length?items.map(o=>{const col=tab==='w'?C[o.c]||C.misc:tab==='s'?'var(--soc)':'#3b4150';
+      return `<button data-pick="${o.id}" style="--c:${col}">${pic(o)}<span>${esc(L(o))}</span></button>`}).join('')
+    :`<p class="muted">${tab==='w'?'Aucun mot trouvé. Créez-le avec « Créer un nouveau mot ».':tab==='s'?'Aucune phrase trouvée. Créez-la avec « Créer une phrase ».':'Aucune autre page.'}</p>`};
   const load=async()=>{const me=++seq,q=$('eq')?$('eq').value.trim():'';
-    if(tab==='p')return show(Object.values(PAGES).filter(x=>x.id!==PAGES[cur].id));
+    if(tab==='p')return show(NAV.map(id=>PAGES[id]).filter(x=>x.id!==cur));
     try{const r=await api('GET',`${pbase()}/editor/${tab==='w'?'words':'sentences'}?q=${encodeURIComponent(q)}`);if(me===seq)show(r)}catch(e){dlgErr(e.message)}};
   if($('eq')){$('eq').oninput=()=>{clearTimeout(t);t=setTimeout(load,250)};$('eq').focus()}
   load();
   $('ebox').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.t)showAdd(i,b.dataset.t);else if(b.dataset.a==='x')closeDlg();else if(b.dataset.a==='new')wordForm(null,i);
-    else if(b.dataset.pick)cellOp('PUT',`/cells/${i}`,{k:tab,ref:+b.dataset.pick})}}
+    if(b.dataset.t)showAdd(i,b.dataset.t);else if(b.dataset.a==='x')closeDlg();else if(b.dataset.a==='new')itemForm(tab,null,i);else if(b.dataset.a==='newp')pageForm(null,i);
+    else if(b.dataset.pick){const ref=+b.dataset.pick,o=tab==='p'?PAGES[ref]:null;
+      cellOp('PUT',`/cells/${i}`,{k:tab,ref},{label:`placer « ${o?L(o):b.textContent.trim()} »`,ops:restoreOps(i)})}}}
 
 /* image choisie sur l'appareil : réduite à 512 px avant l'envoi */
 function readImage(f){return new Promise((res,rej)=>{if(!f||!/^image\//.test(f.type))return rej(new Error('Choisissez une image.'));
@@ -909,49 +983,127 @@ let onPicked=null;
 for(const id of ['fcam','ffile'])$(id).onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!onPicked)return;
   try{onPicked(await readImage(f))}catch(err){dlgErr(err.message)}};
 
-/* formulaire d'un mot : création (id null) ou modification ; « at » = case où le mettre */
-async function wordForm(id,at){
-  let w={labels:{},typeId:(META.types.find(t=>t.c==='noun')||META.types[0]||{}).id??null,img:null,editable:true};
-  if(id){try{w=await api('GET',`${pbase()}/editor/words/${id}`)}catch(e){return dlgErr(e.message)}}
-  const copy=id&&!w.editable;   /* mot de la bibliothèque commune : on en crée une copie */
-  const st={typeId:w.typeId,preview:copy&&!w.arasaac?null:w.img,image:null,arasaacId:copy?w.arasaac:null};
-  const others=META.langs.filter(l=>l!=='fr'),col=()=>C[(META.types.find(t=>t.id===st.typeId)||{}).c]||C.misc;
-  dlg(`<h1 id="et1">${copy?'Copier le mot':id?'Modifier le mot':'Nouveau mot'}</h1>
-    ${copy?'<p>Ce mot vient de la bibliothèque commune : il ne peut pas être modifié. Une copie, modifiable, va le remplacer dans cette case.</p>':''}
-    <label>Le mot<input id="wfr" value="${esc(w.labels.fr||'')}" maxlength="200" autocomplete="off" placeholder="ex. : piscine"></label>
-    <div><p class="lab">Image</p><div class="imgrow"><span class="eprev big" id="wprev"></span><div class="imgbtns">
-      <button class="sec2" data-a="ara">Chercher un pictogramme</button><button class="sec2" data-a="cam">Prendre une photo</button><button class="sec2" data-a="file">Choisir une image</button></div></div>
-      <div id="abox"></div></div>
-    <div><p class="lab">Couleur (type de mot)</p><div class="types" id="wtypes"></div></div>
-    ${others.length?`<details class="trad"${others.some(l=>w.labels[l])?' open':''}><summary>Traductions (facultatif)</summary>${others.map(l=>`<label>${LANGN[l]||esc(l)}<input data-l="${esc(l)}" value="${esc(w.labels[l]||'')}" maxlength="200" autocomplete="off"></label>`).join('')}</details>`:''}
-    <div class="gerr" role="alert"></div>
-    <button class="pri" data-a="save">${at!=null&&(!id||copy)?'Enregistrer et mettre dans la case':'Enregistrer'}</button><button class="sec2" data-a="x">Annuler</button>`);
-  const drawPrev=()=>{const v=$('wprev');v.style.setProperty('--c',col());v.innerHTML=st.preview?`<img src="${src(st.preview)}" alt="">`:`<span>${esc($('wfr').value.trim()||'Pas d\'image')}</span>`};
-  const drawTypes=()=>{$('wtypes').innerHTML=META.types.map(t=>`<button data-ty="${t.id}" style="--c:${C[t.c]||C.misc}" aria-pressed="${t.id===st.typeId}">${esc(cap(t.name))}</button>`).join('')};
-  drawPrev();drawTypes();$('wfr').oninput=()=>{if(!st.preview)drawPrev()};if(!id)$('wfr').focus();
-  onPicked=d=>{st.image=d;st.arasaacId=null;st.preview=d;drawPrev();$('abox').innerHTML=''};
+/* ----- choix d'une image (pictogramme ARASAAC, photo, fichier), commun aux mots, phrases et pages ----- */
+const pickerHTML=()=>`<div><p class="lab">Image</p><div class="imgrow"><span class="eprev big" id="wprev"></span><div class="imgbtns">
+  <button class="sec2" data-a="ara">Chercher un pictogramme</button><button class="sec2" data-a="cam">Prendre une photo</button><button class="sec2" data-a="file">Choisir une image</button></div></div>
+  <div id="abox"></div></div>`;
+/* st : {preview, image, arasaacId} ; renvoie true si le clic concernait l'image */
+function picker(st,drawPrev){onPicked=d=>{st.image=d;st.arasaacId=null;st.preview=d;drawPrev();$('abox').innerHTML=''};
   const ara=async()=>{const q=$('aq').value.trim();if(!q)return;$('ares').innerHTML='<p class="muted">Recherche…</p>';
     try{const r=await api('GET',`${pbase()}/editor/arasaac?q=${encodeURIComponent(q)}&lang=${encodeURIComponent(set.lg)}`);
       $('ares').innerHTML=r.length?r.map(a=>`<button data-ara="${a.id}" data-th="${esc(a.thumb)}" aria-pressed="${a.id===st.arasaacId}"><img src="${src(a.thumb)}" alt="" loading="lazy"><span>${esc(a.label)}</span></button>`).join(''):'<p class="muted">Aucun pictogramme trouvé : essayez un autre mot.</p>'}
     catch(e){$('ares').innerHTML=`<p class="muted">${esc(e.message)}</p>`}};
-  $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;
-    if(b.dataset.ty){st.typeId=+b.dataset.ty;drawTypes();drawPrev();return}
-    if(b.dataset.ara){st.arasaacId=+b.dataset.ara;st.image=null;st.preview=b.dataset.th;drawPrev();$('ares').querySelectorAll('[data-ara]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
-    if(a==='x')return closeDlg();
+  return b=>{const a=b.dataset.a;
+    if(b.dataset.ara){st.arasaacId=+b.dataset.ara;st.image=null;st.preview=b.dataset.th;drawPrev();$('ares').querySelectorAll('[data-ara]').forEach(x=>x.setAttribute('aria-pressed',x===b));return true}
     if(a==='ara'){$('abox').innerHTML=`<form class="asearch" id="af"><input type="search" id="aq" value="${esc($('wfr').value.trim())}" aria-label="Chercher un pictogramme" autocomplete="off"><button class="sec2">Chercher</button></form><div class="res" id="ares" style="margin-top:10px"></div><p class="muted" style="margin-top:6px">Pictogrammes ARASAAC (Sergio Palao, licence CC BY-NC-SA).</p>`;
-      $('af').onsubmit=ev=>{ev.preventDefault();ara()};if($('aq').value)ara();else $('aq').focus();return}
-    if(a==='cam'||a==='file'){$(a==='cam'?'fcam':'ffile').click();return}
-    if(a==='save'){const labels={fr:$('wfr').value.trim()};
-      if(!labels.fr){dlgErr('Écrivez le mot.');$('wfr').focus();return}
-      $('ebox').querySelectorAll('[data-l]').forEach(x=>{const v=x.value.trim();if(v||(id&&!copy))labels[x.dataset.l]=v});
-      const body={labels,typeId:st.typeId};if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;
+      $('af').onsubmit=ev=>{ev.preventDefault();ara()};if($('aq').value)ara();else $('aq').focus();return true}
+    if(a==='cam'||a==='file'){$(a==='cam'?'fcam':'ffile').click();return true}
+    return false}}
+const tradHTML=(labels,max)=>{const others=META.langs.filter(l=>l!=='fr');return others.length?`<details class="trad"${others.some(l=>labels[l])?' open':''}><summary>Traductions (facultatif)</summary>${others.map(l=>`<label>${LANGN[l]||esc(l)}<input data-l="${esc(l)}" value="${esc(labels[l]||'')}" maxlength="${max}" autocomplete="off"></label>`).join('')}</details>`:''};
+const readLabels=keepEmpty=>{const labels={fr:$('wfr').value.trim()};$('ebox').querySelectorAll('[data-l]').forEach(x=>{const v=x.value.trim();if(v||keepEmpty)labels[x.dataset.l]=v});return labels};
+
+/* formulaire d'un mot (kind 'w') ou d'une phrase ('s') : création (id null) ou modification ; « at » = case où le mettre */
+async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
+  let w={labels:{},typeId:W?(META.types.find(t=>t.c==='noun')||META.types[0]||{}).id??null:null,img:null,editable:true};
+  if(id){try{w=await api('GET',`${pbase()}/editor/${ep}/${id}`)}catch(e){return dlgErr(e.message)}}
+  const copy=id&&!w.editable;   /* mot de la bibliothèque commune : on en crée une copie */
+  const st={typeId:w.typeId,preview:copy&&!w.arasaac?null:w.img,image:null,arasaacId:copy?w.arasaac:null};
+  const col=()=>W?C[(META.types.find(t=>t.id===st.typeId)||{}).c]||C.misc:'var(--soc)';
+  dlg(`<h1 id="et1">${copy?'Copier le mot':id?(W?'Modifier le mot':'Modifier la phrase'):(W?'Nouveau mot':'Nouvelle phrase')}</h1>
+    ${copy?'<p>Ce mot vient de la bibliothèque commune : il ne peut pas être modifié. Une copie, modifiable, va le remplacer dans cette case.</p>':''}
+    <label>${W?'Le mot':'La phrase'}<input id="wfr" value="${esc(w.labels.fr||'')}" maxlength="${W?200:300}" autocomplete="off" placeholder="${W?'ex. : piscine':'ex. : Je voudrais aller à la piscine.'}"></label>
+    ${pickerHTML()}
+    ${W?'<div><p class="lab">Couleur (type de mot)</p><div class="types" id="wtypes"></div></div>':''}
+    ${tradHTML(w.labels,W?200:300)}
+    <div class="gerr" role="alert"></div>
+    <button class="pri" data-a="save">${at!=null&&(!id||copy)?'Enregistrer et mettre dans la case':'Enregistrer'}</button><button class="sec2" data-a="x">Annuler</button>`);
+  const drawPrev=()=>{const v=$('wprev');v.style.setProperty('--c',col());v.innerHTML=st.preview?`<img src="${src(st.preview)}" alt="">`:`<span>${esc($('wfr').value.trim()||'Pas d\'image')}</span>`};
+  const drawTypes=()=>{if(W)$('wtypes').innerHTML=META.types.map(t=>`<button data-ty="${t.id}" style="--c:${C[t.c]||C.misc}" aria-pressed="${t.id===st.typeId}">${esc(cap(t.name))}</button>`).join('')};
+  drawPrev();drawTypes();$('wfr').oninput=()=>{if(!st.preview)drawPrev()};if(!id)$('wfr').focus();
+  const pick=picker(st,drawPrev);
+  $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||pick(b))return;const a=b.dataset.a;
+    if(b.dataset.ty){st.typeId=+b.dataset.ty;drawTypes();drawPrev();return}
+    if(a==='x')return closeDlg();
+    if(a==='save'){const labels=readLabels(id&&!copy);
+      if(!labels.fr){dlgErr(W?'Écrivez le mot.':'Écrivez la phrase.');$('wfr').focus();return}
+      const body={labels};if(W)body.typeId=st.typeId;if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;
       b.disabled=true;b.textContent='Enregistrement…';
       try{
-        if(id&&!copy){await api('PUT',`${pbase()}/editor/words/${id}`,body);
-          const bd=await api('GET',pbase()+'/board/edit');setBoard(bd);closeDlg();drawGrid(true)}
-        else{const r=await api('POST',`${pbase()}/editor/words`,body);
-          if(at!=null)await cellOp('PUT',`/cells/${at}`,{k:'w',ref:r.id});else closeDlg()}}
+        if(id&&!copy){await api('PUT',`${pbase()}/editor/${ep}/${id}`,body);await reloadEdit(cur);closeDlg();drawGrid(true)}
+        else{const r=await api('POST',`${pbase()}/editor/${ep}`,body);
+          if(at!=null)await cellOp('PUT',`/cells/${at}`,{k:kind,ref:r.id},{label:`placer « ${labels.fr} »`,ops:restoreOps(at)});else closeDlg()}}
       catch(err){dlgErr(err.message);b.disabled=false;b.textContent='Enregistrer'}}}}
+
+/* ----- réglages d'une page, ou nouvelle page (id null ; « at » : case où mettre un lien vers elle) ----- */
+function pageForm(id,at){const p=id?PAGES[id]:null,idx=NAV.indexOf(id);
+  const st={preview:p?p.img:null,image:null,arasaacId:null,cols:p?p.cols:4,rows:p?p.rows:3};
+  const old=p?{labels:Object.fromEntries(META.langs.filter(l=>l==='fr'||p[l]!==p.fr).map(l=>[l,p[l]])),cols:p.cols,rows:p.rows,nav:!!p.nav}:null;
+  const labels=p?{...old.labels}:{};
+  dlg(`<h1 id="et1">${p?'Réglages de la page':'Nouvelle page'}</h1>
+    <label>Nom de la page<input id="wfr" value="${esc(labels.fr||'')}" maxlength="200" autocomplete="off" placeholder="ex. : Piscine"></label>
+    ${pickerHTML()}
+    <div><p class="lab">Taille de la grille</p><div class="steps">
+      <div class="step" data-k="cols"><button data-s="-1" aria-label="Moins de colonnes">−</button><b id="vcols"></b><span>colonnes</span><button data-s="1" aria-label="Plus de colonnes">+</button></div>
+      <div class="step" data-k="rows"><button data-s="-1" aria-label="Moins de lignes">−</button><b id="vrows"></b><span>lignes</span><button data-s="1" aria-label="Plus de lignes">+</button></div></div>
+      <div class="gprev" id="gprev" style="margin-top:10px" aria-hidden="true"></div>
+      ${p?'<p class="muted" style="margin-top:6px">Les pictos gardent leur ordre ; leur place sur la feuille suit le nombre de colonnes.</p>':''}</div>
+    <label class="chk"><input type="checkbox" id="pnav" ${!p||p.nav?'checked':''}>Afficher dans la barre des pages</label>
+    ${tradHTML(labels,200)}
+    ${p&&NAV.length>1?`<div><p class="lab">Place dans la barre</p><div class="etabs"><button data-a="left"${idx<=0?' disabled':''}>◀ Plus tôt</button><button data-a="right"${idx>=NAV.length-1?' disabled':''}>Plus tard ▶</button></div></div>`:''}
+    <div class="gerr" role="alert"></div>
+    <button class="pri" data-a="save">${p?'Enregistrer':at!=null?'Créer la page et mettre un lien dans la case':'Créer la page'}</button>
+    ${p&&NAV.length>1?'<button class="sec2 danger" data-a="delp">Supprimer la page</button>':''}
+    <button class="sec2" data-a="x">Annuler</button>`);
+  const drawPrev=()=>{const v=$('wprev');v.style.setProperty('--c','#3b4150');v.innerHTML=st.preview?`<img src="${src(st.preview)}" alt="">`:`<span>${esc($('wfr').value.trim()||'Pas d\'image')}</span>`};
+  const drawSize=()=>{$('vcols').textContent=st.cols;$('vrows').textContent=st.rows;const g=$('gprev');g.style.gridTemplateColumns=`repeat(${st.cols},1fr)`;g.style.gridTemplateRows=`repeat(${st.rows},1fr)`;g.innerHTML='<i></i>'.repeat(st.cols*st.rows)};
+  drawPrev();drawSize();$('wfr').oninput=()=>{if(!st.preview)drawPrev()};if(!p)$('wfr').focus();
+  const pick=picker(st,drawPrev);let armed=false;
+  const order=async d=>{const ids=NAV.slice(),k=ids.indexOf(id);[ids[k],ids[k+d]]=[ids[k+d],ids[k]];
+    await api('PUT',pbase()+'/page-order',{ids});pushUndo({page:id,label:'changer la place de la page',ops:[['PUT',pbase()+'/page-order',{ids:NAV.slice()}]]});
+    await reloadEdit(id);closeDlg();drawCats()};
+  $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled||pick(b))return;const a=b.dataset.a,step=b.closest('.step');
+    if(step&&b.dataset.s){const k=step.dataset.k;st[k]=Math.max(1,Math.min(8,st[k]+ +b.dataset.s));drawSize();return}
+    if(a==='x')return closeDlg();
+    try{
+      if(a==='left'||a==='right')return await order(a==='left'?-1:1);
+      if(a==='delp'){if(!armed){armed=true;const n=p.cells.filter(c=>c&&c.k!=='e').length;b.classList.add('armed');b.textContent=`Supprimer « ${L(p)} » et ses ${n} case(s) ? Toucher pour confirmer`;return}
+        await api('DELETE',`${pbase()}/pages/${id}`);UNDO=UNDO.filter(u=>u.pageId!==id&&u.page!==id);await reloadEdit(NAV.find(x=>x!==id));closeDlg();stack=[];drawCats();drawGrid();return}
+      if(a==='save'){const lab=readLabels(!!p);if(!lab.fr){dlgErr('Écrivez le nom de la page.');$('wfr').focus();return}
+        const body={labels:lab,cols:st.cols,rows:st.rows,nav:$('pnav').checked};if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;
+        b.disabled=true;b.textContent='Enregistrement…';
+        if(p){await api('PUT',`${pbase()}/pages/${id}`,body);pushUndo({page:id,label:'réglages de la page',ops:[['PUT',`${pbase()}/pages/${id}`,old]]});await reloadEdit(id);closeDlg();drawCats();drawGrid(true);return}
+        const r=await api('POST',pbase()+'/pages',body);
+        if(at!=null){const from=cur;await cellOp('PUT',`/cells/${at}`,{k:'p',ref:r.id},{label:`lien vers « ${lab.fr} »`,ops:restoreOps(at)});await reloadEdit(from);drawCats();drawGrid(true);return}
+        await reloadEdit(r.id);sIdx=0;closeDlg();drawCats();drawGrid()}}
+    catch(err){dlgErr(err.message);b.disabled=false;if(a==='save')b.textContent='Enregistrer'}}}
+
+/* ---------- hors connexion : copie locale des images et des voix ---------- */
+let WARM={img:[0,0],voice:[0,0]},warmRun=0,BIP=null;
+async function pool(items,n,fn){let k=0;await Promise.all(Array.from({length:n},async()=>{while(k<items.length)await fn(items[k++])}))}
+async function warm(){
+  if(!PROF||EDIT||!('caches' in window)||!navigator.serviceWorker||!navigator.serviceWorker.controller)return;
+  const me=++warmRun,imgs=new Set(),texts=new Set();
+  for(const p of Object.values(PAGES)){if(p.img)imgs.add(p.img);for(const c of p.cells){if(!c)continue;if(c.img)imgs.add(c.img);if(c.k==='w'||c.k==='s')texts.add(L(c))}}
+  const list=[...imgs].filter(u=>u.startsWith('/media/')),vs=useClip()?[...texts].map(ttsUrl):[];
+  /* d'abord compter ce qui est déjà gardé (exact même hors connexion), puis compléter si connecté */
+  const have=async l=>(await Promise.all(l.map(cached)));
+  const hi=await have(list),hv=await have(vs);if(me!==warmRun)return;
+  WARM={img:[hi.filter(Boolean).length,list.length],voice:[hv.filter(Boolean).length,vs.length]};drawOff();
+  if(!navigator.onLine)return;
+  await pool(list.filter((u,k)=>!hi[k]),4,async u=>{if(me!==warmRun)return;try{if((await fetch(u)).ok){WARM.img[0]++;drawOff()}}catch(e){}});
+  for(const u of vs.filter((u,k)=>!hv[k])){if(me!==warmRun||!navigator.onLine)return;
+    for(let tries=0;tries<3;tries++){try{const r=await fetch(u);if(r.ok){WARM.voice[0]++;drawOff();break}if(r.status===503){await wait(30000);continue}}catch(e){}break}
+    await wait(300)}}
+function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
+  const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;
+  o.innerHTML=`<h3>Hors connexion</h3><p>${navigator.onLine?'Connecté.':'<b>Pas de connexion</b> : l\'application utilise sa copie locale.'} `+
+    (sw?`Gardé sur cet appareil : ${i0} / ${i1} images${v1?`, ${v0} / ${v1} voix`:''}.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+
+    (BIP?'<div class="row"><label>Installer sur cet appareil (écran d\'accueil)</label><button class="test" id="inst">Installer</button></div>':'<p>Pour l\'installer : menu du navigateur, « Ajouter à l\'écran d\'accueil ».</p>');
+  if($('inst'))$('inst').onclick=async()=>{try{await BIP.prompt()}catch(e){}BIP=null;drawOff()}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();BIP=e;drawOff()});
+addEventListener('online',()=>{drawOff();warm()});addEventListener('offline',()=>{drawOff();warm()});
+function registerSW(){if(!('serviceWorker' in navigator))return;
+  try{navigator.serviceWorker.register('/sw.js').catch(()=>{});navigator.serviceWorker.addEventListener('controllerchange',()=>warm())}catch(e){}}
 
 /* glisser une case sur une autre : les deux échangent leur place */
 let drag=null;
@@ -967,14 +1119,16 @@ addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
   if(over&&over!==drag.t&&!over.disabled)over.classList.add('drop')});
 function endDrag(ok){const d=drag;drag=null;if(!d||!d.on)return;dragEnd=Date.now();d.g.remove();d.t.classList.remove('dragging');
   const over=document.querySelector('#grid .tile.drop');document.querySelectorAll('#grid .tile.drop').forEach(x=>x.classList.remove('drop'));
-  if(ok&&over)cellOp('POST','/move',{from:d.i,to:+over.dataset.i})}
+  if(ok&&over){const to=+over.dataset.i;cellOp('POST','/move',{from:d.i,to},{label:'échanger deux cases',ops:[['POST','/move',{from:d.i,to}]]})}}
 addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)endDrag(true)});
 addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)endDrag(false)});
 
 /* au démarrage : le serveur dit qui est connecté ; sans serveur, prototype seul */
 async function boot(){ME=null;PROF=null;ROLE=null;PIN=null;EDIT=false;EPIN=null;META=null;document.documentElement.classList.remove('editing');
   let r=null;try{r=await fetch('/api/me',{credentials:'same-origin'})}catch(e){}
+  if(r&&r.status===503&&(r.headers.get('content-type')||'').includes('json'))return showError('Pas de connexion, et cet appareil n\'a pas encore de copie des pages. Reconnectez-vous à internet une première fois.');
   if(!r||!r.ok||!(r.headers.get('content-type')||'').includes('json'))return loadStatic();
+  registerSW();
   try{ME=await r.json();
     if(!ME.authenticated)return showLogin();
     if(ME.kind==='device'){if(!ME.profile)return showLogin('Cette tablette n\'est plus reliée à un profil.');return await openProfile(ME.profile,'device')}

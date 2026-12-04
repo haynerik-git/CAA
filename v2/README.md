@@ -94,6 +94,43 @@ branchée sur l'API :
   et la taille des pictos, propres à chaque appareil. L'historique « Mes phrases » est propre à
   chaque profil.
 
+### Hors connexion et installation
+
+L'interface est une application web installable (`manifest.webmanifest`, icônes) qui fonctionne sans réseau
+grâce à un service worker (`prototype/sw.js`) :
+
+| Contenu | Stratégie |
+|---|---|
+| page, icônes | réseau d'abord, copie locale si hors connexion |
+| `/api/me`, tableau, réglages, statut de la voix | réseau d'abord (5 s), copie locale sinon |
+| images `/media/…`, voix `/api/tts` | copie locale d'abord (leur adresse ne change jamais de contenu) |
+
+Après l'ouverture d'un profil, la tablette télécharge en arrière-plan toutes les images et les voix de ses
+pages (état dans le mode aidant, rubrique « Hors connexion »). Connexion, déconnexion ou liaison d'une
+tablette effacent la copie de `/api/…`. Le mode modification demande une connexion.
+Installation : bouton « Installer » du mode aidant (Chrome / Android), ou « Ajouter à l'écran d'accueil »
+(Safari). Un service worker n'est accepté que sur **HTTPS** (ou `localhost`).
+
+### Voix d'enfant
+
+Avec une clé Azure « Speech » (l'offre gratuite suffit pour commencer), chaque mot et chaque phrase est lu
+par une voix neuronale, la même sur tous les appareils :
+
+```bash
+# v2/server/.env
+AZURE_SPEECH_KEY=…
+AZURE_SPEECH_REGION=westeurope
+AZURE_VOICE_FR=fr-FR-EloiseNeural   # voix par langue : à choisir dans la liste des voix Azure
+```
+
+Chaque texte n'est généré **qu'une fois** : le serveur le garde (`TTS_DIR`, par défaut `server/cache/tts`),
+la tablette aussi. Hors connexion, une phrase jamais entendue est rejouée mot par mot avec les voix déjà
+gardées, sinon avec la voix de l'appareil. Sans clé, l'interface garde la voix de l'appareil. L'offre
+gratuite Azure limite à 20 demandes par minute : le premier téléchargement des voix prend donc quelques
+minutes ; l'appareil attend et reprend tout seul. Limite de sécurité : `AZURE_TTS_MAX_PER_HOUR` (2000).
+Seules les voix d'enfant existantes dans le catalogue Azure peuvent être choisies : vérifiez-y le nom de la
+voix pour chaque langue (les valeurs par défaut autres que le français sont à confirmer).
+
 ### Mode modification
 
 Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou tablette après le PIN) :
@@ -104,7 +141,13 @@ Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou t
 - toucher une case vide **+** : y mettre un mot existant (recherche), une phrase, un lien vers une page,
   ou **créer un nouveau mot** : nom, couleur (type de mot), traductions, et une image —
   pictogramme **ARASAAC**, **photo** prise avec la tablette ou image importée (réduite à 512 px) ;
-- un mot de la bibliothèque commune (`word.user_id` vide) ne se modifie pas : on en crée une copie.
+- un mot de la bibliothèque commune (`word.user_id` vide) ne se modifie pas : on en crée une copie ;
+- **Déplacer vers une autre case…** : vers n'importe quelle feuille de la page ;
+- **phrases** : créer (texte, traductions, image) et modifier ;
+- **pages** : « ＋ Nouvelle page » dans la barre, et « Réglages de la page » : nom, image, colonnes × lignes,
+  affichage dans la barre, place dans la barre, suppression (les liens vers elle deviennent des cases vides) ;
+- **↶ Annuler** : revient sur les dernières opérations sur les cases et les réglages de pages
+  (pas sur la création ou la modification d'un mot, ni sur la suppression d'une page).
 
 Les modifications vont dans les tables Symfony (`page_order`, `word`, `word_translation`) et se voient
 aussi dans l'ancienne application. Les images sont enregistrées dans `assets/images` (`UPLOAD_DIR`).
@@ -117,6 +160,10 @@ aussi dans l'ancienne application. Les images sont enregistrées dans `assets/im
 | GET / POST / PUT | `/api/profiles/:id/editor/words[/:wordId]` | lire, créer, modifier un mot |
 | PUT / PATCH | `/api/profiles/:id/pages/:pageId/cells/:index` | contenu / masquage d'une case |
 | POST | `/api/profiles/:id/pages/:pageId/move` `{from, to}` | échanger deux cases |
+| GET / POST / PUT | `/api/profiles/:id/editor/sentences[/:sentenceId]` | lire, créer, modifier une phrase |
+| POST / PUT / DELETE | `/api/profiles/:id/pages[/:pageId]` | créer, régler, supprimer une page |
+| PUT | `/api/profiles/:id/page-order` `{ids}` | ordre des pages |
+| GET | `/api/tts?l=fr&r=0.9&t=…` · `/api/tts/status` | voix d'enfant (toute session) |
 
 Ces routes demandent `editor`+, ou, pour une tablette, le PIN dans l'en-tête `x-aide-pin`.
 
@@ -150,11 +197,10 @@ PIN `1234`. Les modifications restent dans le navigateur ; « Réinitialiser la 
 ## Prochaines étapes
 
 1. ~~Brancher l'interface sur l'API avec écran de connexion et liaison de la tablette.~~ Fait.
-2. Passer l'interface en PWA React + TypeScript (Vite) : hors-ligne (service worker, cache des
-   images et des sons), installable, puis emballage Android (APK) avec Capacitor.
-3. Voix d'enfant neuronale pré-générée par mot (Azure), cache hors-ligne.
-4. Mode édition : ~~modifier les cases, créer un mot, ARASAAC~~ fait ; reste créer / renommer une page,
-   ses colonnes × lignes, sa visibilité, et créer une phrase.
+2. ~~Hors connexion, installable~~ fait. Reste : réécriture React + TypeScript (Vite) quand l'interface
+   se stabilise, emballage Android (APK) avec Capacitor si une vraie application est souhaitée.
+3. ~~Voix d'enfant Azure, gardée hors connexion~~ fait (clé Azure à fournir).
+4. ~~Mode édition complet~~ fait.
 5. Vidéos de signes stockées sur le serveur et partagées entre les adultes du profil.
 
 ## ⚠️ Sécurité du dépôt

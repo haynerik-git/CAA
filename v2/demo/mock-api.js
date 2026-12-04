@@ -90,6 +90,8 @@
     }
     if (method === 'POST' && path === '/api/auth/logout') { S.session = null; return { ok: true }; }
     if (method === 'POST' && path === '/api/auth/password') throw new E(400, 'Non disponible dans la démo');
+    // La démo n'a pas de serveur de voix : l'interface garde la voix de l'appareil.
+    if (method === 'GET' && path === '/api/tts/status') { needAuth(); return { enabled: false, langs: [] }; }
 
     if (!(m = /^\/api\/profiles\/(\d+)(\/.*)$/.exec(path))) throw new E(404, 'Introuvable');
     if (+m[1] !== 1) { needAuth(); throw new E(403, 'Accès refusé à ce profil'); }
@@ -131,6 +133,32 @@
     }
     if (method === 'POST' && sub === '/editor/words') { const w = { id: S.next++, lib: false, labels: {} }; applyWord(w, body); S.words[w.id] = w; return { id: w.id }; }
 
+    // ----- phrases
+    if ((m = /^\/editor\/sentences\/(\d+)$/.exec(sub))) {
+      const t = S.sentences[+m[1]]; if (!t) throw new E(404, 'Phrase introuvable');
+      if (method === 'GET') return { id: t.id, img: img(t.img), labels: { fr: t.name, ...t.labels }, editable: true };
+      if (method === 'PUT') { applyText(t, body); return { id: t.id }; }
+    }
+    if (method === 'POST' && sub === '/editor/sentences') { const t = { id: S.next++, labels: {} }; applyText(t, body); S.sentences[t.id] = t; return { id: t.id }; }
+
+    // ----- pages
+    if (method === 'POST' && sub === '/pages') { const p = { id: S.next++, labels: {}, cells: [] }; applyPage(p, body); S.pages.push(p); return { id: p.id }; }
+    if (method === 'PUT' && sub === '/page-order') {
+      const ids = (body.ids || []).map(Number), all = S.pages.map((p) => p.id);
+      if (ids.length !== all.length || new Set(ids).size !== ids.length || ids.some((x) => !all.includes(x))) throw new E(400, 'La liste doit contenir chaque page du profil une fois');
+      S.pages.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id)); return { ok: true };
+    }
+    if ((m = /^\/pages\/(\d+)$/.exec(sub))) {
+      const p = pageById(+m[1]);
+      if (method === 'PUT') { applyPage(p, body); return { id: p.id }; }
+      if (method === 'DELETE') {
+        if (S.pages.length <= 1) throw new E(400, 'Impossible de supprimer la dernière page du profil');
+        S.pages = S.pages.filter((x) => x !== p);
+        for (const x of S.pages) x.cells = x.cells.map((c) => (c.type === 'page' && c.ref === p.id ? { type: 'empty' } : c));
+        return { ok: true };
+      }
+    }
+
     if ((m = /^\/pages\/(\d+)\/cells\/(\d+)$/.exec(sub))) {
       const p = pageById(+m[1]), i = +m[2];
       if (method === 'PUT') {
@@ -158,6 +186,26 @@
     for (const l of langs) if (l !== 'fr' && l in labels) { if (labels[l].trim()) w.labels[l] = labels[l].trim(); else delete w.labels[l]; }
     if (body.image) { if (!/^data:image\/(png|jpeg|webp);base64,/.test(body.image)) throw new E(400, 'Image illisible'); w.img = body.image; w.arasaac = null; }
     else if (body.arasaacId) { const e = catalog().find((x) => x.id === +body.arasaacId); if (!e) throw new E(502, 'Impossible de récupérer ce pictogramme ARASAAC.'); w.img = e.img; w.arasaac = e.id; }
+  }
+
+  function setImage(o, body) {
+    if (body.image) { if (!/^data:image\/(png|jpeg|webp);base64,/.test(body.image)) throw new E(400, 'Image illisible'); o.img = body.image; }
+    else if (body.arasaacId) { const e = catalog().find((x) => x.id === +body.arasaacId); if (!e) throw new E(502, 'Impossible de récupérer ce pictogramme ARASAAC.'); o.img = e.img; }
+  }
+  function setLabels(o, labels, field) {
+    o[field] = labels.fr.trim();
+    for (const l of langs) if (l !== 'fr' && l in labels) { if (labels[l].trim()) o.labels[l] = labels[l].trim(); else delete o.labels[l]; }
+  }
+  function applyText(t, body) {
+    const labels = body.labels || {};
+    if (!String(labels.fr || '').trim()) throw new E(400, 'Le texte en français est obligatoire');
+    setLabels(t, labels, 'name'); setImage(t, body);
+  }
+  function applyPage(p, body) {
+    const labels = body.labels || {};
+    if (!String(labels.fr || '').trim()) throw new E(400, 'Le nom de la page est obligatoire');
+    const n = (v) => Math.max(1, Math.min(12, Math.round(+v || 1)));
+    setLabels(p, labels, 'title'); p.cols = n(body.cols); p.rows = n(body.rows); p.nav = !!body.nav; setImage(p, body);
   }
 
   const realFetch = window.fetch.bind(window);

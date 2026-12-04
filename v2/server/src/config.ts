@@ -27,6 +27,22 @@ export const config = {
   /** Banque de pictogrammes ARASAAC (modifiable pour les tests) */
   arasaacApi: process.env.ARASAAC_API ?? 'https://api.arasaac.org/v1',
   arasaacStatic: process.env.ARASAAC_STATIC ?? 'https://static.arasaac.org',
+  /** Voix générées (cache disque) */
+  ttsDir: abs(process.env.TTS_DIR ?? './cache/tts'),
+  /**
+   * Voix d'enfant Azure (facultatif) : AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
+   * Voix par langue : AZURE_VOICE_FR=fr-FR-EloiseNeural, etc. (liste des voix sur le portail Azure).
+   */
+  azure: {
+    key: process.env.AZURE_SPEECH_KEY || null,
+    url: process.env.AZURE_TTS_URL ?? `https://${process.env.AZURE_SPEECH_REGION ?? 'westeurope'}.tts.speech.microsoft.com/cognitiveservices/v1`,
+    format: process.env.AZURE_TTS_FORMAT ?? 'audio-24khz-48kbitrate-mono-mp3',
+    maxPerHour: Number(process.env.AZURE_TTS_MAX_PER_HOUR ?? 2000),
+    voices: Object.fromEntries(
+      Object.entries({ fr: ['fr-FR', 'fr-FR-EloiseNeural'], es: ['es-ES', 'es-ES-ElviraNeural'], en: ['en-GB', 'en-GB-MaisieNeural'], ca: ['ca-ES', 'ca-ES-JoanaNeural'], de: ['de-DE', 'de-DE-GiselaNeural'] })
+        .map(([l, [locale, voice]]) => [l, { locale, voice: process.env[`AZURE_VOICE_${l.toUpperCase()}`] || voice }]),
+    ) as Record<string, { locale: string; voice: string }>,
+  },
   /** Durée d'une session adulte */
   userSessionDays: 30,
   /** Durée d'une tablette reliée à un profil */

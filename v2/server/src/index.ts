@@ -8,6 +8,7 @@ import { pool } from './db.js';
 import { authRoutes } from './routes/auth.js';
 import { editRoutes } from './routes/edit.js';
 import { profileRoutes } from './routes/profiles.js';
+import { ttsRoutes } from './routes/tts.js';
 
 const app = Fastify({ logger: { level: config.production ? 'info' : 'debug' }, trustProxy: true });
 
@@ -37,11 +38,14 @@ await app.register(fastifyStatic, {
 });
 
 // Interface web (le prototype pour l'instant, la PWA React ensuite).
+// Servis avec max-age=0 : la page et le service worker (sw.js) sont revérifiés à chaque visite,
+// c'est ainsi que les mises à jour arrivent sur les tablettes.
 await app.register(fastifyStatic, { root: config.webDir, prefix: '/', decorateReply: false });
 
 await app.register(authRoutes);
 await app.register(profileRoutes);
 await app.register(editRoutes);
+await app.register(ttsRoutes);
 
 app.get('/api/health', async () => {
   await pool.query('SELECT 1');
