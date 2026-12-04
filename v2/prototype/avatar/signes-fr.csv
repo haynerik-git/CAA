@@ -282,3 +282,45 @@ voiture de course;1;droite;poing;neutre haut;dedans;avant;haut;2;1;;Elix : deux 
 voiture de course;1;gauche;poing;neutre haut;dedans;avant;bas;2;1;;
 voiture de course;2;droite;poing;poitrine avant gauche;bas;avant;gauche;;0.8;;Le poing droit passe devant la poitrine, comme pour changer de vitesse. À vérifier
 scooter;1;deux;poing;ventre haut avant dehors;bas;dedans;secouer;2;1.2;;Elix : deux poings tiennent le guidon, les poignets tournent comme sur la poignée d'accélérateur
+semi-remorque;1;gauche;plate;ventre haut avant;bas;droite;;;0.4;;Elix : avant-bras gauche à l'horizontale, main à plat : le plateau de la remorque
+semi-remorque;1;droite;index;dos autre main;bas;gauche;droite;1;0.8;;L'index droit glisse le long du bras gauche
+semi-remorque;2;droite;c;poitrine haut avant dehors;gauche;haut;haut;1;0.8;;La main droite en C se lève au-dessus du bras : la hauteur de la caisse. À vérifier
+métro;1;gauche;plate;poitrine avant;bas;droite;;;0.4;;Elix : main gauche à plat, paume vers le bas : le sol
+métro;1;droite;v;autre main;soi;bas;;;0.4;;La main droite en V pend sous la main gauche
+métro;2;droite;v;autre main droite;soi;bas;droite;1;0.8;;Elle passe sous la main gauche : le train souterrain. À vérifier
+ambulance;1;gauche;plate;ventre haut avant;haut;droite;;;1.4;;Elix : avant-bras gauche à l'horizontale sous le coude droit
+ambulance;1;droite;griffe;epaule haut dehors;dedans;haut;secouer;3;1.4;;Main droite levée en griffe qui tourne : le gyrophare
+sous-marin;1;gauche;plate;poitrine haut avant;bas;droite;;;0.4;;Elix : main gauche à plat, la surface de l'eau
+sous-marin;1;droite;l;poitrine bas avant droite;dedans;gauche;;;0.4;;La main droite en L, sous l'eau
+sous-marin;2;droite;l;poitrine bas loin;dedans;gauche;;;0.8;;Elle avance sous la main gauche. À vérifier
+tramway;1;droite;v;tempe haut dehors;avant;haut;avant;1;1;;Elix : main en V levée à côté de la tête : la perche du tramway
+poule;1;droite;pince;bouche avant;bas;avant;hocher;2;1.1;;Elix : pouce et index en pince devant la bouche : le bec qui picore
+bonjour;1;droite;plate;menton proche;soi;haut;;;0.4;sourire;Elix (vidéo Éveil et Signes) : main à plat contre le menton
+bonjour;2;droite;plate;poitrine avant loin;haut;avant;;;0.7;sourire;Elle s'avance vers l'autre, paume vers le haut. À vérifier
+content;1;droite;plate;poitrine proche;soi;gauche;haut;2;1.2;sourire;Elix (vidéo « jeu ») : main à plat sur la poitrine qui remonte. À vérifier
+jardin;1;deux;cinq;poitrine avant dehors;soi;haut;;;0.4;;Elix : deux mains ouvertes, doigts écartés vers le haut
+jardin;2;deux;cinq;poitrine avant;soi;haut;haut;2;1;;Elles se rapprochent et s'entrecroisent : la clôture, les plantes. À vérifier
+dessiner;1;gauche;plate;neutre avant;haut;droite;;;1.3;;Elix : main gauche à plat, la feuille
+dessiner;1;droite;pince;autre main dessus;bas;bas;zigzag;2;1.3;;La main droite tient un crayon et dessine sur la paume
+oui;1;droite;cinq;epaule avant;avant;haut;;;0.35;;Elix : main ouverte levée près de l'épaule
+oui;2;droite;poing;poitrine haut avant;bas;avant;;;0.6;oui de la tete;Elle se ferme en poing en descendant, comme la tête qui acquiesce
+non;1;droite;index;epaule avant;avant;haut;balancer;3;1.2;non de la tete;Elix : index levé, paume vers l'avant, qui se balance de gauche à droite
+puzzle;1;deux;bec;neutre haut avant dehors;bas;avant;dedans;2;1.2;;Elix : deux mains aux doigts pliés, paumes vers le bas, qui se rapprochent jusqu'à se toucher, comme deux pièces qui s'emboîtent. À vérifier
+emboîter;1;deux;c;neutre loin dehors;dedans;avant;;;0.45;;Elix : deux mains en C écartées, face à face
+emboîter;2;deux;griffe;neutre haut centre;soi;dedans;dedans;;0.8;;Elles se rejoignent et les doigts s'emboîtent les uns dans les autres. À vérifier
+loto;1;gauche;plate;neutre;haut;avant droite;;;;;Elix : la main gauche à plat, paume vers le haut : la grille
+loto;1;droite;f;epaule haut avant;avant;haut;;;0.45;;La main droite en F (pouce et index en rond) tient un pion
+loto;2;droite;f;autre main haut;bas;avant;bas;2;1.2;;Elle pose le pion sur la grille, deux fois
+cacher;1;gauche;plate;poitrine avant;bas;droite;;;;;Elix, sens « tenir secret » : main gauche à plat devant la poitrine
+cacher;1;droite;plate;dos autre main;bas;gauche;bas;;1;;La main droite à plat recouvre le dos de la main gauche et les deux descendent un peu
+doucher;1;droite;bec;tempe haut dehors avant;bas;bas;ouvrir;2;1.2;;Elix : main en bec au-dessus de la tête, doigts vers le bas, qui s'ouvre deux fois : l'eau de la douche
+réveiller;1;deux;pince;yeux dehors bas;avant;haut;;;0.4;;Elix : deux mains en pince près des yeux
+réveiller;2;deux;l;yeux dehors bas;avant;haut;ouvrir;;0.7;sourcils levés;Elles s'ouvrent en L : les yeux s'ouvrent
+paddle;1;droite;poing;epaule haut avant;dedans;gauche;soi;2;1.2;;Elix : deux poings l'un au-dessus de l'autre tiennent la pagaie, qui tire vers l'arrière
+paddle;1;gauche;poing;poitrine avant;dedans;droite;soi;2;1.2;;
+paddle;2;gauche;poing;epaule haut avant;dedans;droite;soi;2;1.2;;Puis la pagaie passe de l'autre côté. À vérifier
+paddle;2;droite;poing;poitrine avant;dedans;gauche;soi;2;1.2;;
+soleil;1;droite;griffe;tempe haut dehors loin;bas;dedans;;;1;;Elix : main en griffe, levée au-dessus de la tête sur le côté : le soleil. À vérifier
+neiger;1;deux;cinq;tempe haut dehors avant;avant;haut;;;0.45;;Elix : deux mains ouvertes levées
+neiger;2;deux;cinq;poitrine haut dehors avant;bas;avant;bas + agiter doigts;;1.3;;Elles descendent en agitant les doigts : les flocons
+brouillard;1;deux;cinq;devant visage dehors loin;soi;haut;dedans;2;1.4;;Elix : deux mains ouvertes, paumes vers le visage, passent devant les yeux : on ne voit plus rien
