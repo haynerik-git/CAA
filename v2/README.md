@@ -66,6 +66,15 @@ L'outil liste les mots, phrases et pages dont l'image est introuvable dans `IMAG
 chacune, il indique s'il existe un fichier proche ailleurs dans le projet (autre dossier,
 autre majuscule, autre extension). Il ne modifie rien.
 
+### Liste des mots (pour préparer les signes)
+
+```bash
+cd v2/server && npm run -s words > mots.csv
+```
+
+Le fichier contient une ligne par mot placé dans une page : identifiant, type, puis le mot
+dans chaque langue de la base.
+
 ### En production (pm2)
 
 ```bash

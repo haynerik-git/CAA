@@ -12,7 +12,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
-    "images": "tsx src/tools/images.ts"
+    "images": "tsx src/tools/images.ts",
+    "words": "tsx src/tools/words.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.1",
