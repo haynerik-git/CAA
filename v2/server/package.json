@@ -11,7 +11,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "images": "tsx src/tools/images.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.1",

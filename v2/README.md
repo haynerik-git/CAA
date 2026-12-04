@@ -56,6 +56,16 @@ npm install
 npm run dev                 # http://localhost:3000
 ```
 
+### Images manquantes
+
+```bash
+cd v2/server && npm run images
+```
+
+L'outil liste les mots, phrases et pages dont l'image est introuvable dans `IMAGES_DIRS`. Pour
+chacune, il indique s'il existe un fichier proche ailleurs dans le projet (autre dossier,
+autre majuscule, autre extension). Il ne modifie rien.
+
 ### En production (pm2)
 
 ```bash
