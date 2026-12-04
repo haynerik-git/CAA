@@ -73,3 +73,65 @@ Scorpion;2;droite;crochet;neutre haut;avant;haut;hocher;2;1.2;;L'index se plie d
 Étoile de mer;3;gauche;pince;neutre bas dehors dehors;avant;bas;;;0.6;;
 crabe;1;deux;v;neutre haut dehors;avant;haut dedans;devient pince;3;1.4;;Elix : deux mains de chaque côté, les doigts s'ouvrent et se ferment comme des pinces. À vérifier
 Excité;1;deux;griffe;poitrine;soi;haut;haut;3;1;sourcils levés;Elix (sens « agité ») : deux mains en griffe qui frottent la poitrine vers le haut, vite. À vérifier
+zèbre;1;deux;griffe;poitrine haut proche centre;soi;dedans;;;0.4;;Elix : deux mains en griffe posées sur le haut de la poitrine
+zèbre;2;deux;cinq;epaule avant dehors dehors;avant;haut;;;0.8;;Elles s'écartent sur les côtés en s'ouvrant : les rayures
+singe;1;deux;griffe;neutre haut dehors dehors;bas;avant;haut;2;1.3;bouche o;Elix : bras écartés, mains en griffe paumes vers le bas, qui remuent comme un singe. À vérifier
+hippopotame;1;droite;crochet;neutre haut avant;bas;bas;haut;2;1.4;bouche ouverte;Elix : main droite en crochet en haut, doigts vers le bas, main gauche en crochet en dessous : la grande gueule qui s'ouvre. À vérifier
+hippopotame;1;gauche;crochet;poitrine haut avant;soi;haut;;;1.4;;
+panda;1;droite;c;yeux dehors avant;dedans;haut;tapoter;2;1.3;;Elix (vidéo Éveil et Signes) : main en C autour de l'œil droit, la tache noire du panda
+koala;1;droite;c;tempe avant;soi;haut;;;1.2;bouche o;Elix : main creusée contre le côté du visage, à hauteur de l'œil. À vérifier
+dauphin;1;droite;u;neutre haut droite;soi;gauche;;;0.4;;Elix : index et majeur tendus, pouce levé, doigts vers la gauche
+dauphin;2;droite;u;neutre haut gauche;soi;gauche haut;;;0.8;;La main avance vers la gauche en sautant comme un dauphin. À vérifier
+kangourou;1;deux;bec;neutre;bas;bas;haut;3;1.5;;Elix : deux mains pliées, doigts vers le bas, qui sautent vers l'avant comme les pattes du kangourou
+baleine;1;droite;o;tete;avant;haut;;;0.4;;Elix : doigts réunis sur le dessus de la tête
+baleine;2;droite;cinq;tete haut;avant;haut;haut;2;1;joues gonflées;La main s'ouvre vers le haut, deux fois : le jet d'eau
+ours;1;deux;c;tempe dehors;avant;haut;hocher;2;1.3;sourcils froncés;Elix : deux mains en C de chaque côté de la tête : les oreilles rondes de l'ours. À vérifier
+vache;1;droite;y;tempe;avant;haut;secouer;2;1.1;;Elix : main en Y, pouce contre la tempe, qui pivote : la corne. Sens noté dans Elix : « vache (adj.) », mais la vidéo montre la corne de l'animal. À vérifier
+cheval;1;deux;v;tempe dehors;avant;haut;hocher;2;1.3;;Elix : deux mains en V à côté de la tête, qui se plient : les oreilles du cheval
+cochon;1;deux;bec;joue bas dehors;bas;dedans haut;tapoter;2;1.3;;Elix : deux mains pliées sous les joues, doigts vers la mâchoire, qui tapotent. À vérifier
+lapin;1;deux;u;tempe dehors;avant;haut;hocher;3;1.4;;Elix : deux mains en U levées à côté de la tête, qui se plient : les oreilles du lapin
+aigle;1;droite;crochet;nez avant;dedans;avant;;;0.4;;Elix : index plié en crochet devant le nez, le bec
+aigle;2;droite;crochet;bouche avant;dedans;avant bas;;;0.7;;Il descend un peu devant la bouche
+hibou;1;deux;f;yeux bas dehors avant;avant;haut;;;1.2;sourcils levés;Elix : pouce et index en rond autour des yeux, autres doigts levés : les grands yeux
+pingouin;1;deux;plate;cote haut dehors;bas;dehors;hocher;3;1.4;;Elix : deux mains à plat écartées à hauteur de la taille, qui battent comme des petites ailes
+perroquet;1;droite;crochet;bouche avant;avant;haut;hocher;2;1.2;;Elix : index plié en crochet devant la bouche, qui se plie plusieurs fois : le bec
+paon;1;gauche;poing;neutre centre;bas;droite;;;1.4;;Elix : avant-bras gauche à l'horizontale
+paon;1;droite;bec;poignet autre main;bas;avant;;;0.4;;La main droite posée sur le poignet gauche, doigts réunis
+paon;2;droite;cinq;neutre centre haut;avant;haut;;;1;;Elle se redresse en écartant les doigts : la roue. À vérifier
+cygne;1;gauche;plate;neutre centre;haut;droite;;;1.6;;Elix : avant-bras gauche à l'horizontale, paume vers le haut : le corps
+cygne;1;droite;bec;epaule haut avant;bas;avant;hocher;1;1.6;;Avant-bras droit dressé, main pliée en bec : le long cou et la tête. À vérifier
+canard;1;droite;bec;bouche avant;bas;avant;devient pince;2;1.2;;Elix : main devant la bouche, doigts qui se ferment sur le pouce : le bec qui s'ouvre et se ferme
+dinde;1;droite;index;nez avant;soi;bas;bas;1;1.2;;Elix : index qui pend devant le nez et descend un peu : la caroncle. À vérifier
+crocodile;1;gauche;griffe;neutre avant;haut;avant;;;1.6;;Elix : deux mains en griffe l'une sur l'autre, poignets joints : la mâchoire
+crocodile;1;droite;griffe;autre main;bas;avant;;;0.4;;
+crocodile;2;droite;griffe;neutre haut avant;avant bas;avant;;;0.5;;La main du dessus s'ouvre vers le haut
+crocodile;3;droite;griffe;autre main;bas;avant;;;0.5;;Et se referme
+tortue;1;gauche;poing;neutre centre;bas;droite;avant;2;1.6;;Elix : poing gauche (la tête) sous la main droite (la carapace). À vérifier
+tortue;1;droite;c;dos autre main;bas;avant;;;1.6;;
+grenouille;1;gauche;plate;poitrine avant;soi;bas;;;1.3;;Elix : avant-bras gauche horizontal, main pendante
+grenouille;1;droite;pince;poignet autre main haut;bas;bas;tapoter;2;1.3;;La main droite en pince posée sur le poignet gauche. À vérifier
+requin;1;droite;plate;front haut;gauche;haut;avant;1;1.1;;Elix : main à plat posée sur le haut du front, tranche en avant, doigts vers le haut : l'aileron
+saumon;1;droite;plate;poitrine avant droite;gauche;haut;avant + balancer;2;1.3;;Elix : main à plat verticale devant l'épaule droite, paume vers la gauche, qui ondule en avançant. À vérifier
+truite;1;gauche;plate;neutre centre;droite;haut;;;1.3;;Elix : main gauche à plat, verticale, paume vers la droite
+truite;1;droite;pince;autre main;gauche;haut;tapoter;3;1.3;;Les doigts réunis de la main droite touchent plusieurs fois la paume gauche (les taches). À vérifier
+fourmi;1;droite;griffe;neutre haut gauche;bas;gauche;agiter doigts;3;1.4;sourcils froncés;Elix : deux mains en griffe, paumes vers le bas, l'une au-dessus de l'autre, doigts qui bougent : les pattes
+fourmi;1;gauche;griffe;neutre droite;bas;droite;agiter doigts;3;1.4;;
+abeille;1;droite;pince;joue dehors;soi;haut;tapoter;2;0.8;;Elix : doigts réunis contre la joue, le dard. À vérifier
+abeille;2;deux;plate;epaule avant dehors;haut;dehors;vibrer;3;1.2;;Puis deux mains à plat sur les côtés, paumes vers le haut, qui battent : les ailes
+papillon;1;droite;plate;poitrine haut avant gauche;soi;haut gauche;;;0.4;;Elix : mains croisées aux poignets devant la poitrine, pouces accrochés, paumes vers soi
+papillon;1;gauche;plate;poitrine haut avant droite;soi;haut droite;;;0.4;;
+papillon;2;droite;plate;cou avant gauche;soi;haut gauche;hocher;3;1.3;;Elles montent devant le cou en battant des ailes
+papillon;2;gauche;plate;cou avant droite;soi;haut droite;hocher;3;1.3;;
+coccinelle;1;gauche;poing;neutre centre;bas;droite;;;1.4;;Elix : poing gauche, paume vers le bas : la carapace
+coccinelle;1;droite;index;dos autre main;bas;bas;tapoter;3;1.4;;L'index droit pique plusieurs fois le dos du poing : les points
+sauterelle;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Elix : avant-bras gauche à plat, paume vers le bas
+sauterelle;1;droite;v;dos autre main;bas;bas;;;0.4;;Index et majeur posés dessus : les pattes
+sauterelle;2;droite;v;epaule haut avant;avant;haut;;;0.6;;Elle saute en l'air
+sauterelle;3;droite;v;dos autre main;bas;bas;;;0.5;;Et retombe sur le bras. À vérifier
+libellule;1;droite;plate;neutre haut gauche;bas;gauche;hocher;3;1.4;;Elix : deux mains à plat croisées aux poignets, paumes vers le bas, qui battent : les quatre ailes. À vérifier
+libellule;1;gauche;plate;neutre haut droite;bas;droite;hocher;3;1.4;;
+scarabée;1;deux;c;neutre centre;bas;avant;;;0.5;joues gonflées;Elix : deux mains arrondies côte à côte, paumes vers le bas : la carapace
+scarabée;2;deux;plate;epaule haut avant dehors;bas;avant;hocher;2;1;;Elles s'ouvrent et montent en battant : les ailes sortent. À vérifier
+moustique;1;droite;f;tempe haut dehors loin;avant;haut;zigzag;2;0.8;;Elix : main en F levée qui vole
+moustique;1;gauche;plate;neutre centre;bas;droite;;;0.8;;
+moustique;2;droite;pince;dos autre main;bas;bas;hocher;2;0.9;sourcils froncés;Elle se pose sur le dos de la main gauche et pique

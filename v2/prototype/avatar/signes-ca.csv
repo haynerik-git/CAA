@@ -78,3 +78,73 @@ Estimar / aimer;1;gauche;plate;poitrine droite;soi;droite haut;;;0.4;sourire;
 Estimar / aimer;2;droite;plate;poitrine gauche;soi;gauche haut;;;0.8;sourire;On serre contre soi
 Estimar / aimer;2;gauche;plate;poitrine droite;soi;droite haut;;;0.8;sourire;
 Plorar / pleurer;1;droite;index;joue haut;soi;haut;bas;2;1.2;sourcils froncés;Mira què dic : l'index sous l'œil descend deux fois sur la joue : les larmes
+zebra / zèbre;1;deux;crochet;tempe haut dehors;avant;haut;hocher;2;1;;Mira què dic : deux mains crochues sur le dessus de la tête, les oreilles. À vérifier
+zebra / zèbre;2;deux;cinq;poitrine avant centre;soi;dedans;dehors;2;1.2;;Puis deux mains ouvertes devant la poitrine, doigts vers le milieu, qui s'écartent : les rayures
+hipopòtam / hippopotame;1;gauche;griffe;neutre avant;haut;avant;;;1.4;;Mira què dic : deux mains creusées l'une au-dessus de l'autre devant la poitrine
+hipopòtam / hippopotame;1;droite;griffe;neutre haut avant;bas;avant;haut;2;1.4;bouche ouverte;La main du dessus s'ouvre et se referme : la grande gueule
+dofí / dauphin;1;droite;u;neutre haut droite;bas;avant gauche;;;0.4;;Mira què dic : main droite, index et majeur tendus, en haut à droite
+dofí / dauphin;2;droite;u;neutre centre;bas;avant gauche;;;0.8;;Elle plonge vers le centre en arc, comme un dauphin. À vérifier
+cangur / kangourou;1;deux;bec;neutre;bas;bas;haut;3;1.5;;Mira què dic : deux mains pliées devant la poitrine, qui sautent vers l'avant. À vérifier
+balena / baleine;1;deux;index;front avant dehors;avant;haut;;;0.4;;Mira què dic : deux index levés devant le front
+balena / baleine;2;deux;index;tempe haut dehors dehors;avant;haut dedans;;;0.8;joues gonflées;Ils montent et s'écartent : le jet d'eau. À vérifier
+ós / ours;1;droite;griffe;neutre haut droite;avant;haut;hocher;2;1.3;sourcils froncés;Mira què dic : deux mains en griffe, la droite plus haute : les pattes de l'ours. À vérifier
+ós / ours;1;gauche;griffe;neutre gauche;avant;haut;hocher;2;1.3;;
+cavall / cheval;1;droite;u;tempe dehors;avant;haut;hocher;2;1.3;;Mira què dic : main droite, index et majeur levés à côté du front, qui se plient : l'oreille. À vérifier
+porc / cochon;1;droite;f;bouche avant loin;dedans;haut;secouer;2;1.1;;Mira què dic : main en F (pouce et index en rond) devant la bouche et le nez : le groin. À vérifier
+conill / lapin;1;deux;u;tempe haut dehors;avant;haut;hocher;3;1.4;;Mira què dic : deux mains en U au-dessus du front, qui se plient : les oreilles du lapin
+guineu / renard;1;droite;cinq;nez avant;soi;haut;;;0.4;;Mira què dic : main ouverte devant le nez
+guineu / renard;2;droite;o;nez avant loin;dedans;avant;;;0.8;;Elle avance en se refermant : le museau pointu
+falcó / faucon;1;droite;crochet;nez avant;dedans;avant;;;0.4;;Mira què dic : index plié en crochet devant le nez, le bec
+falcó / faucon;2;deux;plate;epaule dehors loin;bas;dehors;hocher;2;1.2;;Les deux mains à plat écartées, comme des ailes qui battent
+mussol / hibou;1;droite;crochet;nez avant;dedans;avant;;;0.4;;Mira què dic : index plié devant le nez, le bec
+mussol / hibou;2;deux;c;yeux bas dehors avant;dedans;haut;;;1.2;sourcils levés;Les deux mains en C autour des yeux : les grands yeux
+pingüí / pingouin;1;deux;plate;cote haut dehors;bas;dehors;hocher;3;1.4;;Mira què dic : deux mains à plat de chaque côté de la taille, qui battent comme des petites ailes
+lloro / perroquet;1;droite;crochet;bouche avant;dedans;avant;;;0.5;;Mira què dic : index plié devant la bouche, le bec
+lloro / perroquet;2;deux;griffe;neutre avant;bas;avant bas;;;1;;Les deux mains en griffe paumes vers le bas : les pattes sur le perchoir. À vérifier
+cigne / cygne;1;gauche;plate;neutre centre;haut;droite;;;1.6;;Mira què dic : avant-bras gauche à l'horizontale, le corps
+cigne / cygne;1;droite;pince;epaule haut avant;bas;avant;hocher;1;1.6;;Avant-bras droit dressé, main en pince : le cou et le bec
+ànec / canard;1;droite;v;menton avant;avant;haut;hocher;2;1.2;;Mira què dic : index et majeur levés devant le menton, qui se plient deux fois : le bec. À vérifier
+serp / serpent;1;gauche;index;neutre centre;bas;droite;;;1.6;;Mira què dic : index gauche à l'horizontale
+serp / serpent;1;droite;v;epaule avant;avant;haut;hocher;3;1.6;;Avant-bras droit dressé, index et majeur pliés qui piquent : la tête du serpent. À vérifier
+cocodril / crocodile;1;gauche;plate;neutre avant;haut;avant;;;1.6;;Mira què dic : deux mains à plat l'une sur l'autre, poignets joints : la mâchoire
+cocodril / crocodile;1;droite;plate;autre main;bas;avant;;;0.4;;
+cocodril / crocodile;2;droite;plate;neutre haut avant;avant bas;avant;;;0.5;;La main du dessus s'ouvre vers le haut
+cocodril / crocodile;3;droite;plate;autre main;bas;avant;;;0.5;;Et se referme
+tortuga / tortue;1;gauche;poing;neutre centre;bas;droite;avant;2;1.6;;Mira què dic : poing gauche sous la main droite à plat : la carapace. À vérifier
+tortuga / tortue;1;droite;plate;dos autre main;bas;gauche;;;1.6;;
+llangardaix / lézard;1;gauche;plate;neutre centre;bas;droite;;;1.6;;Mira què dic : avant-bras gauche à l'horizontale
+llangardaix / lézard;1;droite;v;dos autre main;bas;avant;gauche + agiter doigts;1;1.6;;Index et majeur pliés qui grimpent le long du bras gauche. À vérifier
+granota / grenouille;1;gauche;plate;neutre centre;haut;droite;;;1.6;;Mira què dic : main gauche à plat, paume vers le haut
+granota / grenouille;1;droite;poing;autre main;bas;avant;;;0.4;;La main droite fermée dessus
+granota / grenouille;2;droite;v;autre main haut;avant;haut;;;0.4;;Elle saute en ouvrant index et majeur
+granota / grenouille;3;droite;poing;autre main;bas;avant;;;0.5;;Et retombe
+salamandra / salamandre;1;gauche;cinq;neutre centre haut;dedans;haut;;;1.4;;Mira què dic : deux mains doigts écartés, la droite croise devant la gauche et monte. À vérifier
+salamandra / salamandre;1;droite;cinq;neutre gauche avant;dedans;haut;haut;1;1.4;;
+tauró / requin;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Mira què dic : main gauche à plat, paume vers le bas
+tauró / requin;1;droite;pouce;bout autre main;gauche;avant;;;0.4;;Le poing droit, pouce levé, au bout des doigts gauches : l'aileron
+tauró / requin;2;droite;pouce;neutre droite dehors;gauche;avant;;;0.9;;Il glisse vers la droite. À vérifier
+salmó / saumon;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Mira què dic : avant-bras gauche à l'horizontale, l'eau
+salmó / saumon;1;droite;plate;neutre droite dehors;gauche;haut;;;0.4;;Main droite verticale à côté
+salmó / saumon;2;droite;plate;neutre haut gauche;bas;gauche haut;;;0.9;;Elle saute par-dessus le bras gauche, comme le saumon qui remonte. À vérifier
+formiga / fourmi;1;deux;crochet;menton dehors avant;soi;haut;hocher;3;1.3;;Mira què dic : deux index pliés aux coins de la bouche qui se plient : les mandibules
+abella / abeille;1;droite;pince;tempe haut dehors avant;avant;haut;zigzag;2;1.5;;Mira què dic : doigts réunis levés à côté de la tête, qui volent. À vérifier
+papallona / papillon;1;droite;plate;poitrine haut avant gauche;soi;haut gauche;;;0.4;;Mira què dic : mains croisées aux poignets, paumes vers soi, pouces accrochés
+papallona / papillon;1;gauche;plate;poitrine haut avant droite;soi;haut droite;;;0.4;;
+papallona / papillon;2;droite;plate;cou avant gauche;soi;haut gauche;hocher;3;1.3;;Elles montent vers l'épaule droite en battant des ailes
+papallona / papillon;2;gauche;plate;cou avant droite;soi;haut droite;hocher;3;1.3;;
+marieta / coccinelle;1;gauche;plate;neutre centre;bas;droite;;;0.5;;Mira què dic : main gauche à plat, paume vers le bas
+marieta / coccinelle;1;droite;poing;dos autre main;bas;avant;;;0.5;;Le poing droit posé dessus : la carapace
+marieta / coccinelle;2;droite;index;dos autre main;bas;bas;tapoter;3;1.2;;Puis l'index pique plusieurs fois le dos de la main : les points. À vérifier
+saltamartí / sauterelle;1;gauche;plate;neutre centre;haut;droite;;;0.4;;Mira què dic : main gauche paume vers le haut
+saltamartí / sauterelle;1;droite;pince;autre main;bas;bas;;;0.4;;Les doigts droits réunis posés dans la paume
+saltamartí / sauterelle;2;droite;cinq;tempe haut dehors loin;avant;haut;ouvrir;;0.7;;Elle bondit en l'air en s'ouvrant. À vérifier
+libèl·lula / libellule;1;droite;plate;poitrine haut avant gauche;soi;haut gauche;hocher;2;1;;Mira què dic : mains croisées aux poignets, paumes vers soi, qui battent : les ailes
+libèl·lula / libellule;1;gauche;plate;poitrine haut avant droite;soi;haut droite;hocher;2;1;;
+libèl·lula / libellule;2;deux;c;epaule haut dehors avant;dedans;avant;;;1.2;sourcils froncés;Puis deux mains en C écartées à hauteur des épaules : la grande envergure. À vérifier
+escarabat / scarabée;1;gauche;plate;neutre bas;haut;droite;;;0.5;;Mira què dic : main gauche paume vers le haut
+escarabat / scarabée;1;droite;griffe;autre main;bas;bas;;;0.5;;La main droite en griffe posée dedans : l'insecte
+escarabat / scarabée;2;droite;v;poitrine haut avant;bas;gauche;;;0.4;;Puis index et majeur écartés devant la poitrine
+escarabat / scarabée;3;droite;crochet;poitrine haut avant;bas;gauche;hocher;2;0.8;;qui se plient : les pinces. À vérifier
+mosquit / moustique;1;droite;pince;tempe haut dehors loin;avant;haut;zigzag;2;0.8;;Mira què dic : doigts réunis levés qui volent
+mosquit / moustique;1;gauche;plate;neutre centre;bas;droite;;;0.8;;
+mosquit / moustique;2;droite;pince;poignet autre main;bas;bas;hocher;2;0.9;;Ils se posent sur le poignet gauche et piquent
