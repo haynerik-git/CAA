@@ -135,7 +135,8 @@ AZURE_SPEECH_REGION=westeurope
 ```
 
 **Garçon ou fille, et langue.** Dans le mode aidant, « Loui est : un garçon / une fille ». La voix est
-fixée par le serveur selon le sexe de l'enfant **et la langue choisie** ; seule la **vitesse** se règle :
+fixée par le serveur selon le sexe de l'enfant **et la langue choisie** ; seule la **vitesse** se règle
+(appliquée à la lecture par la tablette, sans changer la hauteur : effet immédiat, sans retélécharger) :
 
 | Langue | Garçon | Fille |
 |---|---|---|
