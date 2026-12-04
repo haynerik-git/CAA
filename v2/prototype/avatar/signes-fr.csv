@@ -363,3 +363,46 @@ anniversaire;1;gauche;plate;neutre;haut;droite;;;0.4;;Elix : main gauche à plat
 anniversaire;1;droite;cinq;autre main haut;bas;avant gauche;balancer;2;1.2;sourire;La main droite, paume vers le bas, au-dessus de la gauche, pivote. À vérifier
 montagne;1;deux;plate;neutre dehors;dedans;haut dedans;;;0.4;;Elix : deux mains plates en biais, paumes face à face
 montagne;2;deux;plate;neutre haut centre;dedans;haut;;;0.7;;Elles montent et se rejoignent : le sommet
+bonbons;1;droite;index;bouche avant;dedans;haut;tapoter;2;1.1;;Elix, sens « petite confiserie » : index tendu vers le haut posé sur les lèvres. À vérifier (petit mouvement)
+faire peur;1;droite;cinq;poitrine proche;soi;dedans;vibrer;2;1;sourcils levés;Elix : main ouverte posée sur la poitrine, le cœur qui bat
+faire peur;2;droite;cinq;neutre avant;soi;dedans;avant;;0.5;sourcils levés;Elle part vers l'avant, vers la personne. À vérifier
+déguiser;1;deux;cinq;epaule avant;soi;haut;;;0.4;;Elix : deux mains ouvertes près des épaules, paumes vers soi
+déguiser;2;deux;cinq;poitrine avant dehors;avant;haut;secouer;2;1.1;;Elles descendent en tournant, paumes vers l'avant : on change d'habit. À vérifier
+monstre;1;deux;griffe;epaule avant dehors;avant;haut;;;0.4;sourcils froncés;Elix : deux mains en griffe près des épaules
+monstre;2;deux;griffe;epaule haut avant dehors;avant;haut;;;0.8;sourcils froncés + bouche ouverte;Elles montent de chaque côté de la tête, menaçantes
+vampire;1;droite;v;bouche avant;soi;bas;soi;2;1.1;;Elix : index et majeur pliés vers le bas devant la bouche, les crocs. À vérifier (doigts crochus)
+sorcière;1;droite;index;nez avant;dedans;haut;;;0.4;;Elix : index levé devant le nez
+sorcière;2;droite;crochet;nez avant;dedans;avant;bas;;0.8;sourcils froncés;L'index se plie et descend : le nez crochu
+sorcier;1;droite;crochet;nez avant;dedans;haut;;;0.6;sourcils froncés;Elix : index crochu devant le nez, le nez crochu
+sorcier;2;droite;index;menton avant droite;bas;avant gauche;avant;;0.7;sourcils froncés + bouche ouverte;L'index pointe vers l'avant : il jette un sort
+chauve-souris;1;gauche;crochet;neutre haut centre;soi;droite;;;0.4;;Elix : la main gauche, doigts crochus, la branche. À vérifier
+chauve-souris;1;droite;crochet;autre main dessous;avant;haut;;;0.4;;La main droite crochue s'y accroche, tête en bas
+chauve-souris;2;droite;crochet;autre main dessous;avant;haut;balancer;2;1.1;;Elle se balance accrochée
+peur;1;droite;v;poitrine proche droite;soi;dedans;gauche;;0.9;sourcils froncés;Elix : index et majeur à plat sur la poitrine, glissent vers le cœur. À vérifier (sens « énervement » dans Elix)
+chercher;1;droite;griffe;poitrine avant;bas;avant;cercle;2;1.4;;Elix : deux mains en griffe, paumes vers le bas, qui tournent en alternance
+chercher;1;gauche;griffe;poitrine avant;bas;avant;cercle;2;1.4;;
+parc;1;deux;v;joue avant dehors;avant;haut;secouer;2;1.2;;Elix, sens « jardin public » : deux mains en V près des joues, paumes vers l'avant, les poignets tournent. À vérifier
+hôpital;1;deux;c;neutre haut dehors;dedans;haut;hocher;2;0.9;;Elix : deux mains un peu creusées, paumes face à face. À vérifier
+hôpital;2;deux;c;neutre avant loin centre;dedans;avant;;;0.5;;Elles se rapprochent devant la poitrine
+coiffeur;1;deux;v;epaule haut dehors;bas;dedans haut;vibrer;3;1.2;;Elix : deux mains en V près de la tête, doigts vers les cheveux, comme des ciseaux
+lasagne;1;droite;plate;neutre haut avant;bas;avant;bas;2;1.4;;Elix : deux mains à plat, paumes vers le bas, l'une au-dessus de l'autre, qui passent l'une sous l'autre : les couches de pâte. À vérifier
+lasagne;1;gauche;plate;neutre avant;bas;avant;haut;2;1.4;;
+riz;1;droite;index;neutre haut centre;avant;haut;vibrer;2;1.2;;Elix : deux index levés, bouts réunis devant la poitrine, qui frottent un peu l'un contre l'autre. À vérifier
+riz;1;gauche;index;neutre haut centre;avant;haut;vibrer;2;1.2;;
+paëlla;1;deux;l;neutre avant dehors;dedans;avant dedans;avant;2;1.2;;Elix : deux mains en L écartées, index vers l'avant, qui avancent et reculent : le grand plat. À vérifier
+viande;1;gauche;plate;neutre;bas;droite;;;1.3;;Elix : main gauche à plat, paume vers le bas
+viande;1;droite;pince;dos autre main;bas;avant;tapoter;2;1.3;;La main droite pince la peau sur le dos de la main gauche : la chair
+poulet;1;deux;poing;poitrine haut avant dehors;bas;avant;haut;3;1.3;;Elix : deux poings devant la poitrine, coudes écartés, qui montent et descendent : les ailes. À vérifier
+pizza;1;deux;l;neutre haut dehors;dedans;haut;;;0.4;;Elix : deux mains en L levées devant la poitrine. À vérifier
+pizza;2;deux;l;neutre avant dehors;bas;avant dedans;;;0.7;;Elles basculent, index vers l'avant et le bas
+fromage;1;droite;cinq;bouche avant loin;gauche;haut;agiter doigts;2;1.2;;Elix : main ouverte devant le nez, les doigts bougent : l'odeur du fromage. À vérifier
+yaourt;1;gauche;c;neutre;dedans;avant;;;1.4;;Elix : main gauche en C, comme tenant le pot
+yaourt;1;droite;crochet;neutre haut;bas;avant;vers bouche;2;1.4;;La main droite prend à la cuillère dans le pot et monte vers la bouche. À vérifier
+courir;1;droite;poing;poitrine avant;dedans;haut;haut;3;1.2;;Elix : deux poings devant la poitrine qui montent et descendent en alternance, comme les bras qui courent
+courir;1;gauche;poing;poitrine avant;dedans;haut;bas;3;1.2;;
+grimper;1;droite;griffe;tempe dehors avant;avant;haut;;;0.5;;Elix : deux mains en griffe de chaque côté de la tête, paumes vers l'avant, qui montent l'une après l'autre : on escalade
+grimper;1;gauche;griffe;epaule haut dehors avant;avant;haut;;;0.5;;
+grimper;2;droite;griffe;epaule haut dehors avant;avant;haut;;;0.5;;
+grimper;2;gauche;griffe;tempe dehors avant;avant;haut;;;0.5;;
+grimper;3;droite;griffe;tempe dehors avant;avant;haut;;;0.5;;
+grimper;3;gauche;griffe;epaule haut dehors avant;avant;haut;;;0.5;;

@@ -310,3 +310,43 @@ Papá Noel / Père-Noël;1;droite;plate;tete;bas;gauche;;;0.5;;Spread the Sign :
 Papá Noel / Père-Noël;2;droite;griffe;joue dehors avant;dedans;haut;bas;;0.9;;Main en griffe à côté du visage, qui descend : la barbe. À vérifier
 montaña / montagne;1;droite;cinq;epaule haut dehors;avant;haut;haut;2;1.4;;Spread the Sign : deux mains ouvertes levées, qui montent et descendent en alternance : les sommets
 montaña / montagne;1;gauche;cinq;epaule haut dehors;avant;haut;bas;2;1.4;;
+calabaza / citrouille;1;deux;c;cou avant;bas;dedans;;;0.4;bouche ouverte;Spread the Sign : deux mains creusées jointes devant le cou
+calabaza / citrouille;2;deux;c;epaule haut avant dehors;avant;haut;;;0.5;bouche ouverte;Elles s'écartent et montent : le haut de la courge
+calabaza / citrouille;3;deux;c;neutre centre avant;haut;dedans;;;0.6;;Elles se rejoignent en bas, paumes vers le haut : une grosse boule. À vérifier
+monstruo / monstre;1;deux;griffe;epaule avant dehors;avant;haut;hocher;2;1.2;sourcils froncés;Spread the Sign : deux mains en griffe à hauteur des épaules, qui griffent vers le bas
+vampiro / vampire;1;droite;v;bouche dehors;soi;bas dedans;hocher;2;1.2;;Spread the Sign : index et majeur pliés au coin de la bouche, les crocs (signeur gaucher, mis à droite). À vérifier
+bruja / sorcière;1;droite;crochet;nez avant;dedans;avant;bas;;0.6;;Spread the Sign : index crochu devant le nez, le nez crochu
+bruja / sorcière;2;droite;crochet;menton avant;dedans;haut;;;0.7;;Puis devant le menton, le menton en galoche. À vérifier
+fantasma / fantôme;1;deux;cinq;epaule haut avant dehors;bas;avant;agiter doigts;;1.3;sourire;Spread the Sign : deux mains levées, paumes vers le bas, doigts qui bougent
+murciélago / chauve-souris;1;droite;plate;poitrine avant gauche;soi;haut gauche;hocher;2;0.9;;Spread the Sign : mains croisées sur la poitrine qui battent comme des ailes
+murciélago / chauve-souris;1;gauche;plate;poitrine avant droite;soi;haut droite;hocher;2;0.9;;
+murciélago / chauve-souris;2;droite;v;bouche dehors;soi;bas dedans;;;0.9;;Puis index et majeur pliés au coin de la bouche, les crocs. À vérifier
+miedo / peur;1;droite;crochet;joue;soi;haut;tapoter;2;1.1;sourcils levés;Spread the Sign : index plié contre la joue. À vérifier
+buscar / chercher;1;droite;v;poitrine avant;avant;haut;haut;2;1.3;;Spread the Sign : deux mains en V, doigts pliés, qui montent et descendent en alternance
+buscar / chercher;1;gauche;v;poitrine avant;avant;haut;bas;2;1.3;;
+parque / parc;1;gauche;l;neutre centre;soi;droite haut;;;0.4;;Spread the Sign : main gauche, index tendu à l'horizontale. À vérifier
+parque / parc;1;droite;c;autre main dessus;bas;avant;cercle;2;1.2;;La main droite creusée tourne au-dessus
+hospital / hôpital;1;droite;pouce;epaule haut;dedans;bas;bas;;0.6;;Spread the Sign : pouce sur l'épaule droite, trait vertical de la croix
+hospital / hôpital;2;droite;pouce;epaule haut;soi;dedans;dehors;;0.6;;Puis trait horizontal : la croix. À vérifier
+peluquero / coiffeur;1;deux;v;oreille dehors;dedans;haut;vibrer;3;1.2;;Spread the Sign : deux mains en V près des tempes, comme des ciseaux
+arroz / riz;1;gauche;plate;neutre;droite;haut;;;1.3;;Spread the Sign : main gauche à plat, paume vers la droite
+arroz / riz;1;droite;index;autre main;gauche;haut gauche;bas;2;1.3;;L'index droit frotte la paume gauche en descendant. À vérifier
+paella / paëlla;1;gauche;plate;neutre;droite;haut;;;1.3;;Spread the Sign : main gauche à plat, paume vers la droite
+paella / paëlla;1;droite;c;autre main;gauche;haut;tapoter;2;1.3;;La main droite en C contre la paume gauche. À vérifier
+carne / viande;1;gauche;plate;neutre;haut;droite;;;1.3;;Spread the Sign : main gauche paume vers le haut
+carne / viande;1;droite;plate;autre main;gauche;avant;avant;2;1.3;;Le tranchant de la main droite coupe sur la paume : on découpe la viande
+pollo / poulet;1;droite;plate;front avant;gauche;haut;;;0.5;;Spread the Sign : main dressée sur le front : la crête. À vérifier
+pollo / poulet;2;droite;index;bouche avant;gauche;haut;;;0.6;;Puis index devant la bouche : le bec
+sopa / soupe;1;gauche;plate;neutre bas;haut;droite;;;1.4;;Spread the Sign : main gauche paume vers le haut : l'assiette
+sopa / soupe;1;droite;crochet;autre main;haut;gauche;vers bouche;2;1.4;;La main droite prend à la cuillère et monte vers la bouche
+pizza / pizza;1;deux;pince;neutre centre;bas;dedans;;;0.4;;Spread the Sign : deux mains en pince réunies devant la poitrine. À vérifier
+pizza / pizza;2;deux;pince;neutre dehors;bas;avant;agiter doigts;2;1;;Elles s'écartent en frottant les doigts, comme on saupoudre
+queso / fromage;1;gauche;poing;neutre;dedans;avant;;;1.3;;Spread the Sign : poing gauche devant le ventre
+queso / fromage;1;droite;c;autre main dessus;bas;avant;secouer;2;1.3;;La main droite en C posée dessus tourne. À vérifier
+yogur / yaourt;1;gauche;plate;cou avant;bas;droite;;;1.3;;Spread the Sign : main gauche à plat sous le menton
+yogur / yaourt;1;droite;index;nez droite;bas;gauche;bas;;1.3;;Index droit à l'horizontale à côté du nez, qui descend vers la joue. À vérifier
+fruta / fruit;1;droite;poing;joue avant;dedans;haut;secouer;2;1.1;;Spread the Sign : poing contre la joue, le poignet tourne
+correr / courir;1;droite;poing;poitrine avant;dedans;avant;avant;3;1.2;;Spread the Sign : deux poings qui vont et viennent en alternance, comme les bras qui courent
+correr / courir;1;gauche;poing;poitrine avant;dedans;avant;soi;3;1.2;;
+ascender / grimper;1;droite;index;menton avant;gauche;haut;;;0.5;;Spread the Sign : index devant le menton. À vérifier
+ascender / grimper;2;droite;index;tempe haut dehors avant;avant;haut;;;0.8;;Il monte le long du visage jusqu'au-dessus de la tête
