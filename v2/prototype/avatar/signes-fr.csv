@@ -667,3 +667,62 @@ rose;1;droite;index;menton dehors;soi;dedans;;;0.4;;Spread the Sign : index sous
 rose;2;droite;index;joue;soi;haut;;;0.6;;Il monte toucher la joue. À vérifier
 plage;1;deux;bec;neutre avant;haut;avant;agiter doigts;2;1;;Spread the Sign : le sable qui file entre les doigts, paumes vers le haut
 plage;2;deux;plate;neutre dehors;bas;avant;dehors;;0.9;;Puis les mains à plat s'écartent : l'étendue de la plage
+manquer;1;droite;plate;devant visage proche;soi;haut;;;0.5;;Spread the Sign : la main à plat passe devant le visage, paume vers soi. À vérifier
+manquer;2;droite;plate;menton bas;bas;gauche;;;0.8;;Elle descend sous le menton
+manquer;2;gauche;bec;neutre centre;haut;avant;;;0.8;;L'autre main en bec devant la poitrine, paume vers le haut
+s'habiller;1;deux;poing;poitrine haut dehors;soi;haut;;;0.4;;Spread the Sign : deux poings près des épaules, comme tenant le col
+s'habiller;2;deux;cinq;poitrine dehors;soi;dedans;bas + ouvrir;;0.8;;Les mains s'ouvrent et descendent le long de la poitrine
+s'habiller;3;deux;plate;neutre avant dehors;haut;dedans;dehors;;0.6;;Elles finissent paumes vers le haut et s'écartent un peu
+se couvrir;1;deux;poing;epaule avant;dedans;haut;;;0.4;;Spread the Sign : deux poings levés près des épaules
+se couvrir;2;droite;poing;poitrine haut gauche;soi;haut;;;0.9;;Les bras se croisent sur la poitrine : on s'enveloppe
+se couvrir;2;gauche;poing;poitrine haut droite;soi;haut;;;0.9;;
+mettre la chaussette;1;deux;poing;neutre haut dehors;bas;avant;;;0.4;;Spread the Sign (signe « mettre » seul) : deux poings paumes vers le bas devant le corps
+mettre la chaussette;2;deux;poing;neutre avant dehors;bas;avant;avant;;0.8;;Ils avancent un peu vers l'avant et le bas : poser
+mettre les chaussures;1;deux;poing;neutre haut dehors;bas;avant;;;0.4;;Spread the Sign (signe « mettre » seul) : deux poings paumes vers le bas devant le corps
+mettre les chaussures;2;deux;poing;neutre avant dehors;bas;avant;avant;;0.8;;Ils avancent un peu vers l'avant et le bas : poser
+sable magique;1;deux;pince;epaule avant dehors;bas;avant;agiter doigts;3;1.4;;Spread the Sign (signe « sable » seul) : deux mains à hauteur des épaules, le pouce frotte les doigts : le sable qui coule
+circuit voiture;1;gauche;c;neutre centre;haut;avant;;;0.4;;Spread the Sign : main gauche arrondie, paume vers le haut. À vérifier
+circuit voiture;1;droite;index;autre main haut;bas;avant;;;0.4;;Index droit au-dessus
+circuit voiture;2;gauche;c;neutre centre;haut;avant;;;1.4;;
+circuit voiture;2;droite;index;neutre centre haut;bas;avant;cercle;2;1.4;;L'index fait le tour de la piste
+voiture pour enfants;1;droite;poing;neutre haut;dedans;avant;haut;2;1.4;;Spread the Sign (signe « voiture » seul) : deux poings tiennent un volant
+voiture pour enfants;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.4;;Ils montent et descendent en alternance
+laver les mains;1;gauche;plate;neutre centre haut;haut;avant dedans;;;1.4;;Spread the Sign : main gauche à plat, paume vers le haut
+laver les mains;1;droite;plate;autre main;bas;avant dehors;cercle;3;1.4;;La main droite frotte la paume gauche en tournant : on se lave les mains
+fantôme;1;deux;griffe;tempe dehors;avant;haut;agiter doigts;3;1.2;sourcils levés + bouche o;Spread the Sign : deux mains en griffe levées de chaque côté de la tête, les doigts bougent
+fantôme;2;deux;griffe;neutre dehors;bas;avant;;;0.6;;Elles redescendent
+souffler la bougie;1;droite;pince;bouche avant;soi;haut;;;0.4;joues gonflées;Spread the Sign : bout des doigts réunis devant la bouche
+souffler la bougie;2;droite;cinq;neutre haut loin;soi;haut;avant + ouvrir;;0.7;bouche o;La main s'ouvre vers l'avant : le souffle
+anguille;1;deux;bec;neutre centre avant;bas;avant;;;0.4;;Spread the Sign : les deux mains repliées, côte à côte devant la poitrine. À vérifier
+anguille;2;deux;bec;neutre haut dehors avant;bas;avant;zigzag;2;1;;Elles s'écartent largement en ondulant : le long corps de l'anguille
+anguille de feu;1;deux;bec;neutre centre avant;bas;avant;;;0.4;;Spread the Sign : signe d'« anguille » (pas de signe propre). Les deux mains repliées côte à côte. À vérifier
+anguille de feu;2;deux;bec;neutre haut dehors avant;bas;avant;zigzag;2;1;;Elles s'écartent largement en ondulant
+bras;1;gauche;poing;neutre centre;bas;droite;;;0.4;;Spread the Sign : l'avant-bras gauche à l'horizontale devant soi
+bras;1;droite;plate;neutre haut gauche dehors;bas;gauche;;;0.4;;La main droite à plat sur le haut du bras gauche
+bras;2;droite;plate;poignet autre main;bas;gauche;;;0.9;;Elle glisse le long du bras jusqu'au poignet
+ventre;1;droite;plate;ventre;soi;gauche;cercle;2;1.2;;Spread the Sign : la main à plat sur le ventre, petit cercle
+voiture de police;1;deux;griffe;neutre haut;dedans;avant;;;0.6;;Spread the Sign : les deux mains tiennent un volant
+voiture de police;2;droite;index;poitrine haut gauche;bas;gauche;bas;;0.8;;Puis l'index droit trace un trait sur le haut du bras gauche : la police. À vérifier
+jet ski;1;deux;poing;neutre haut dehors;bas;avant;;;0.6;;Spread the Sign : deux poings sur le guidon
+jet ski;2;gauche;poing;neutre haut dehors;bas;avant;;;1;;La main gauche reste sur le guidon
+jet ski;2;droite;crochet;epaule avant haut;avant;haut;hocher;2;1;;La main droite se lève, doigts crochus, et s'agite : le jet d'eau. À vérifier
+avion de tourisme;1;droite;y;neutre bas droite;bas;avant;;;0.3;;Spread the Sign : main en Y, comme les ailes, en bas à droite
+avion de tourisme;2;droite;y;devant visage haut gauche loin;bas;avant haut;;;0.8;;Elle s'envole en diagonale vers le haut et la gauche. À vérifier (forme)
+camion de pompiers;1;deux;c;neutre haut;dedans;haut;;;0.7;;Spread the Sign : les deux mains en C face à face, comme un gros objet rond
+camion de pompiers;2;droite;plate;front haut;bas;gauche;bas;;0.8;;Puis la main à plat au-dessus du front, la visière du casque de pompier. À vérifier
+camion de chantier;1;deux;l;neutre centre;avant;haut;;;0.4;;Spread the Sign : signe de « camion ». Les deux mains en L, pouces et index proches, au centre
+camion de chantier;2;droite;l;devant visage droite;avant;haut;;;0.8;;Elles s'écartent en diagonale : la droite en haut
+camion de chantier;2;gauche;l;neutre bas gauche;avant;haut;;;0.8;;la gauche en bas : la grande caisse du camion. À vérifier
+bus scolaire;1;droite;poing;tempe haut dehors;dedans;haut;bas;2;1;;Spread the Sign : « bus », poing levé à côté de la tête
+bus scolaire;2;gauche;plate;neutre centre;droite;haut;;;0.8;;puis « école » : la main gauche verticale
+bus scolaire;2;droite;plate;autre main;gauche;haut;tapoter;2;0.8;;la main droite frappe deux fois dedans. À vérifier
+voiture électrique;1;droite;poing;neutre haut;dedans;avant;haut;2;1.2;;Spread the Sign : signe de « voiture ». Deux poings tiennent un volant
+voiture électrique;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.2;;Ils montent et descendent en alternance
+skate électrique;1;gauche;plate;neutre bas avant;haut;droite;;;0.4;;Spread the Sign : la main gauche à plat, paume vers le haut, la planche
+skate électrique;1;droite;plate;neutre haut droite;bas;avant;;;0.4;;La main droite au-dessus
+skate électrique;2;droite;l;neutre centre;gauche;gauche;gauche;;0.8;;Elle prend la forme en L et file vers la gauche. À vérifier (forme et mouvement)
+constructions;1;gauche;plate;neutre bas;bas;droite;;;0.4;;Spread the Sign : les mains à plat se posent l'une sur l'autre, comme des briques
+constructions;1;droite;plate;dos autre main;bas;gauche;;;0.4;;
+constructions;2;gauche;plate;neutre haut;bas;droite;;;0.5;;La gauche passe au-dessus
+constructions;3;droite;plate;neutre haut haut;bas;gauche;;;0.5;;puis la droite : le mur monte
+regarder la télévision;1;droite;v;epaule haut avant;avant;haut;agiter doigts;2;1.2;;Spread the Sign : main en V près du visage, les doigts se plient. À vérifier

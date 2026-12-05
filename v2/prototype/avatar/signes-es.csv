@@ -551,3 +551,24 @@ cepillarse los dientes / se brosser les dents;1;droite;index;bouche dehors;bas;d
 rotuladores / feutres;1;gauche;index;neutre centre;bas;dedans;;;0.4;;Spread the Sign : index gauche à l'horizontale : le feutre. À vérifier
 rotuladores / feutres;1;droite;pince;bout autre main;bas;avant;;;0.4;;La main droite saisit le capuchon
 rotuladores / feutres;2;droite;pince;neutre haut dehors;bas;avant;;;0.6;;Elle le retire vers l'extérieur
+poner el calcetín / mettre la chaussette;1;gauche;plate;neutre centre;dedans;haut;;;0.4;;Spread the Sign (signe « poner » seul) : main gauche debout, paume vers la droite
+poner el calcetín / mettre la chaussette;1;droite;pince;neutre droite;gauche;avant;;;0.4;;Main droite en pince
+poner el calcetín / mettre la chaussette;2;gauche;plate;neutre centre;dedans;haut;;;0.8;;
+poner el calcetín / mettre la chaussette;2;droite;pince;autre main;gauche;avant;;;0.8;;Elle vient se poser contre la paume gauche
+arena mágica / sable magique;1;deux;pince;neutre haut dehors;bas;bas;agiter doigts;3;1.4;;Spread the Sign (signe « arena » seul) : deux mains paumes vers le bas, le pouce frotte les doigts : le sable qui coule
+lavar las manos / laver les mains;1;gauche;a;neutre centre haut;haut;avant dedans;;;1.4;;Spread the Sign : main gauche fermée, paume vers le haut
+lavar las manos / laver les mains;1;droite;a;autre main;bas;avant dehors;cercle;3;1.4;;La main droite frotte la gauche en tournant : on se lave les mains
+parque de atracciones / parc d'attractions;1;droite;griffe;poitrine haut avant;bas;avant;cercle;2;1.5;;Spread the Sign : deux mains en griffe, paumes vers le bas, l'une au-dessus de l'autre, qui tournent comme un manège. À vérifier
+parque de atracciones / parc d'attractions;1;gauche;griffe;neutre;bas;avant;cercle;2;1.5;;
+apagar la vela / souffler la bougie;1;deux;cinq;epaule haut avant dehors;avant;haut;;;0.4;;Spread the Sign (signe « apagar ») : deux mains ouvertes levées, paumes vers l'avant. À vérifier
+apagar la vela / souffler la bougie;2;deux;bec;epaule avant dehors;avant;haut;fermer;;0.8;;Les doigts se referment : la flamme s'éteint
+anguila / anguille;1;deux;index;neutre haut centre;bas;dedans;;;0.4;;Spread the Sign : les deux index pointés l'un vers l'autre au centre
+anguila / anguille;2;deux;index;neutre haut dehors dehors;bas;dedans;;;0.8;;Ils s'écartent : long et fin
+camión de obras / camion de chantier;1;gauche;plate;neutre centre gauche;droite;haut;;;1;;Spread the Sign : signe de « camión ». Main gauche verticale
+camión de obras / camion de chantier;1;droite;plate;neutre centre droite;bas;gauche;;;1;;Main droite à plat, le bout des doigts contre la gauche
+autobús escolar / bus scolaire;1;droite;c;epaule avant;avant dedans;haut;bas;2;1.2;;Spread the Sign : signe d'« autobús ». Deux mains en C, la droite plus haut
+autobús escolar / bus scolaire;1;gauche;c;neutre avant;droite;haut;;;1.2;;La main gauche en C, plus bas
+coche eléctrico / voiture électrique;1;droite;poing;neutre haut;dedans;avant;haut;2;1.2;;Spread the Sign : signe de « coche ». Deux poings tiennent un volant
+coche eléctrico / voiture électrique;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.2;;Ils montent et descendent en alternance
+ver la televisión / regarder la télévision;1;droite;v;joue avant;avant;haut;;;0.4;;Spread the Sign : main en V près de la joue
+ver la televisión / regarder la télévision;2;droite;v;epaule haut avant loin;avant;haut;avant;;0.8;;Elle avance un peu vers l'écran. À vérifier
