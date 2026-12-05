@@ -496,3 +496,47 @@ maquillar / maquillage;1;droite;bec;joue avant;soi;haut;cercle;2;1.3;;Mira què 
 maquillar / maquillage;1;gauche;bec;joue avant;soi;haut;cercle;2;1.3;;
 carretó / brouette;1;deux;poing;neutre avant dehors;dedans;avant;;;0.4;;Mira què dic : deux poings tiennent les bras de la brouette
 carretó / brouette;2;deux;poing;neutre loin dehors;dedans;avant;;;0.8;;Ils poussent vers l'avant
+adéu / au revoir;1;droite;plate;epaule haut dehors;avant;haut;;;0.35;sourire;Mira què dic : main à plat à côté de la tête, paume vers l'avant
+adéu / au revoir;2;droite;plate;epaule haut dehors;avant;haut;hocher;3;1.3;sourire;Les doigts se plient plusieurs fois, comme un salut
+descansar / se reposer;1;deux;bec;neutre avant dehors;bas;avant bas;;;0.4;;Mira què dic : les deux mains pendent mollement devant le ventre, paumes vers le bas. À vérifier
+descansar / se reposer;2;deux;bec;neutre avant dehors;bas;avant bas;bas;1;1.0;;Elles descendent un peu
+pintora / peintre;1;gauche;plate;neutre avant;haut;avant droite;;;0.4;;Mira què dic : la main gauche à plat, paume vers le haut, la palette ; la main droite en pince tient le pinceau. À vérifier
+pintora / peintre;1;droite;pince;epaule haut dehors avant;avant;haut;;;0.4;;
+pintora / peintre;2;droite;pince;epaule haut dehors avant;avant;haut;bas + haut;2;1.2;;Le pinceau peint vers le haut et le bas
+pintora / peintre;3;droite;pince;autre main haut;bas;avant;tapoter;2;1.0;;Il trempe dans la palette
+crep / crêpe;1;gauche;plate;neutre avant;haut;avant droite;;;0.4;;Mira què dic : la main gauche à plat, paume vers le haut : la poêle
+crep / crêpe;1;droite;plate;autre main haut;bas;avant gauche;;;0.4;;La main droite à plat posée dessus : la crêpe
+crep / crêpe;2;droite;plate;autre main haut;haut;avant gauche;;;0.6;;Elle se retourne
+crep / crêpe;3;droite;plate;autre main haut;bas;avant gauche;;;0.6;;Et se retourne encore
+dilluns / lundi;1;deux;index;neutre haut avant;bas;avant;avant;2;1.2;;Mira què dic : les deux index côte à côte, pointés vers l'avant, paumes vers le bas, petits mouvements vers l'avant. À vérifier
+dimarts / mardi;1;gauche;plate;neutre avant;bas;droite;;;0.4;;Mira què dic : avant-bras gauche à l'horizontale, main à plat ; la main droite levée, index et majeur tendus, posée dessus. À vérifier
+dimarts / mardi;1;droite;v;dos autre main haut;gauche;haut;;;0.4;;
+dimarts / mardi;2;droite;v;dos autre main haut;gauche;haut;tapoter;2;1.0;;Elle tape deux fois
+dimecres / mercredi;1;deux;griffe;neutre avant dehors;dedans;haut;dedans;2;1.3;;Mira què dic : deux mains ouvertes, doigts un peu pliés, paumes face à face, qui se rapprochent. À vérifier
+dijous / jeudi;1;droite;poing;neutre avant droite;dedans;haut;;;0.4;;Mira què dic : poing droit levé, l'index gauche pointé vers lui. À vérifier
+dijous / jeudi;1;gauche;index;neutre avant;bas;droite;;;0.4;;
+dijous / jeudi;2;gauche;index;neutre avant;bas;droite;droite;2;1.0;;L'index s'approche du poing deux fois
+divendres / vendredi;1;gauche;plate;ventre haut avant;haut;droite;;;0.4;;Mira què dic : la main gauche sous le coude droit, l'avant-bras droit levé, main ouverte
+divendres / vendredi;1;droite;cinq;epaule haut avant;avant;haut;;;0.4;;
+divendres / vendredi;2;droite;cinq;epaule haut avant;avant;haut;devient pince;2;1.2;;La main droite se referme en pince, deux fois
+dissabte / samedi;1;droite;poing;joue bas;soi;haut;tapoter;2;1.1;;Mira què dic : le poing droit tapote la joue, près de la mâchoire. À vérifier
+tomàquet / tomate;1;gauche;plate;neutre centre;haut;avant;;;0.4;;Mira què dic : main gauche à plat, paume vers le haut
+tomàquet / tomate;1;droite;griffe;autre main;bas;bas;;;0.4;;Main droite en griffe posée dessus
+tomàquet / tomate;2;gauche;plate;neutre centre;haut;avant;;;1.3;;
+tomàquet / tomate;2;droite;griffe;autre main;bas;bas;secouer;2;1.3;;Elle tourne sur la paume, comme pour presser. À vérifier
+ficar / mettre;1;gauche;c;neutre centre;dedans;avant;;;0.4;;Mira què dic : main gauche arrondie, un trou
+ficar / mettre;1;droite;pince;autre main haut;bas;bas;;;0.4;;Main droite en pince au-dessus
+ficar / mettre;2;gauche;c;neutre centre;dedans;avant;;;1.2;;
+ficar / mettre;2;droite;pince;autre main;bas;bas;;;1.2;;Elle entre dans la main gauche : mettre dedans. À vérifier
+esmorzar / déjeuner;1;droite;pince;bouche avant;soi;haut;soi;2;0.9;;Mira què dic : bout des doigts vers la bouche : manger
+esmorzar / déjeuner;2;droite;plate;joue dehors;dedans;haut;;;0.4;;Puis la main à plat à côté de la tête
+esmorzar / déjeuner;3;droite;plate;menton dehors;dedans;haut;;;0.8;;Elle descend le long de la joue. À vérifier
+plàtan / banane;1;gauche;index;neutre centre haut;soi;haut;;;0.4;;Mira què dic : index gauche levé, la banane
+plàtan / banane;1;droite;pince;autre main haut;avant;bas;;;0.4;;La main droite pince le haut
+plàtan / banane;2;gauche;index;neutre centre haut;soi;haut;;;1.4;;
+plàtan / banane;2;droite;pince;autre main;avant;bas;bas;2;1.4;;Elle descend deux fois : on l'épluche
+sempre / toujours;1;gauche;plate;neutre centre;bas;avant;;;0.4;;Mira què dic : main gauche à plat, paume vers le bas
+sempre / toujours;1;droite;plate;dos autre main;dedans;haut;;;0.4;;Main droite debout, le tranchant posé dessus
+sempre / toujours;2;gauche;plate;neutre centre;bas;avant;;;1;;
+sempre / toujours;2;droite;plate;dos autre main;dedans;haut;avant;1;1;;Elle avance un peu. À vérifier
+cor / cœur;1;droite;cinq;poitrine proche gauche;soi;gauche;tapoter;2;1.1;;Mira què dic : main ouverte sur le cœur, le majeur plié touche la poitrine

@@ -1,5 +1,7 @@
 # Rapports des signes
 
+Liste de tous les signes à vérifier, par langue : [`a-verifier.md`](a-verifier.md).
+
 Un fichier par lot de mots (`lot-01.md`, `lot-02.md`…). Pour chaque mot et chaque langue des
 signes, le rapport donne :
 - la vidéo de référence : lien Elix (LSF) ou Spread the Sign (LSE), ou mot de Mira què dic (LSC) ;

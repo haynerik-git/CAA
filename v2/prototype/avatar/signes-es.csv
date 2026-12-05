@@ -509,3 +509,41 @@ carretilla / brouette;1;deux;poing;neutre bas avant dehors;dedans;avant;;;0.4;;S
 carretilla / brouette;2;deux;poing;neutre avant dehors;dedans;avant;avant;1;0.8;joues gonflées;Ils soulèvent et poussent vers l'avant
 maceta / pot de fleur;1;deux;c;neutre avant dehors;dedans;haut;;;0.4;;Spread the Sign : deux mains en C face à face, le pot
 maceta / pot de fleur;2;deux;c;neutre haut avant dehors dehors;dedans;haut;;;0.7;;Elles montent en s'écartant, la forme du pot
+descansar / se reposer;1;deux;pince;epaule haut dehors;avant;haut;;;0.4;;Spread the Sign : les deux mains levées à hauteur des épaules. À vérifier
+descansar / se reposer;2;deux;index;neutre avant dehors;bas;bas avant;;;0.7;;Elles descendent en pointant l'index vers le bas
+escultor / sculpteur;1;droite;u;neutre avant;dedans;haut;;;0.4;;Spread the Sign : la main droite tient le ciseau vertical, le poing gauche frappe dessous. À vérifier
+escultor / sculpteur;1;gauche;poing;poignet autre main bas;dedans;avant;;;0.4;;
+escultor / sculpteur;2;gauche;poing;poignet autre main bas;dedans;avant;tapoter;2;1.1;;Le poing gauche tape deux fois
+joyero / bijoutier;1;droite;plate;neutre avant gauche;bas;gauche;;;0.4;;Spread the Sign : avant-bras droit à l'horizontale ; la main gauche, doigts pliés, se pose sur le poignet droit comme un bracelet. À vérifier
+joyero / bijoutier;1;gauche;bec;poignet autre main haut;bas;droite;;;0.4;;
+joyero / bijoutier;2;gauche;bec;poignet autre main haut;bas;droite;tapoter;2;1.1;;Elle tapote deux fois le poignet
+lunes / lundi;1;gauche;poing;neutre avant;soi;droite;;;0.4;;Spread the Sign : le poing gauche devant la poitrine, l'index droit vient taper dessus. À vérifier
+lunes / lundi;1;droite;index;dos autre main haut;bas;gauche;;;0.4;;
+lunes / lundi;2;droite;index;dos autre main haut;bas;gauche;tapoter;2;1.0;;Il tape deux fois
+martes / mardi;1;gauche;index;neutre avant;bas;droite;;;0.4;;Spread the Sign : index gauche à l'horizontale ; index et majeur droits croisés dessus, qui tapotent. À vérifier
+martes / mardi;1;droite;u;dos autre main haut;bas;gauche avant;;;0.4;;
+martes / mardi;2;droite;u;dos autre main haut;bas;gauche avant;tapoter;2;1.0;;
+jueves / jeudi;1;deux;plate;poitrine avant dehors;soi;dedans;;;0.4;;Spread the Sign : deux mains à plat devant la poitrine, paumes vers soi, doigts face à face
+jueves / jeudi;2;deux;plate;poitrine avant;soi;dedans;dehors;2;1.2;;Elles s'écartent et se rapprochent deux fois. À vérifier
+viernes / vendredi;1;gauche;index;ventre haut avant;bas;droite;;;0.4;;Spread the Sign : index gauche à l'horizontale devant le ventre ; l'index droit levé puis plié près de l'oreille. À vérifier
+viernes / vendredi;1;droite;index;epaule haut avant;avant;haut;;;0.4;;
+viernes / vendredi;2;droite;crochet;oreille avant;soi;haut;tapoter;2;1.1;;L'index plié tapote près de l'oreille
+domingo / dimanche;1;droite;cinq;front;soi;haut;;;1.2;;Spread the Sign : main ouverte, doigts écartés, posée sur le front
+fin de semana / fin de semaine;1;droite;poing;menton avant;soi;haut;;;0.5;;Spread the Sign : le poing près du menton, puis main ouverte posée sur le front (signe de « dimanche »). À vérifier
+fin de semana / fin de semaine;2;droite;cinq;front;soi;haut;;;1.0;;Main ouverte sur le front
+tomate / tomate;1;gauche;poing;neutre centre;bas;avant;;;0.4;;Spread the Sign : poing gauche, la tomate
+tomate / tomate;1;droite;index;dos autre main;bas;gauche;;;0.4;;L'index droit posé dessus
+tomate / tomate;2;gauche;poing;neutre centre;bas;avant;;;1.2;;
+tomate / tomate;2;droite;index;dos autre main;bas;gauche;soi;2;1.2;;Il glisse dessus deux fois : on la coupe. À vérifier
+inglés / anglais;1;droite;crochet;menton;soi;dedans;dedans;2;1.3;;Spread the Sign : index plié sous le menton, pouce sur le côté, qui frotte. À vérifier
+poner / mettre;1;gauche;plate;neutre centre;dedans;haut;;;0.4;;Spread the Sign : main gauche debout, paume vers la droite
+poner / mettre;1;droite;pince;neutre droite;gauche;avant;;;0.4;;Main droite en pince
+poner / mettre;2;gauche;plate;neutre centre;dedans;haut;;;0.8;;
+poner / mettre;2;droite;pince;autre main;gauche;avant;;;0.8;;Elle vient se poser contre la paume gauche. À vérifier
+aula / classe;1;deux;l;poitrine haut avant dehors;bas;avant;bas;2;1.2;;Spread the Sign : deux mains en L, index vers le bas, qui descendent deux fois : ici, la salle. À vérifier
+almorzar / déjeuner;1;droite;pince;bouche avant;soi;haut;soi;2;1;;Spread the Sign : bout des doigts réunis qui viennent à la bouche
+plátano / banane;1;gauche;index;neutre centre haut;soi;haut;;;0.4;;Spread the Sign : index gauche levé, la banane
+plátano / banane;1;droite;pince;autre main haut;avant;bas;;;0.4;;La main droite pince le haut
+plátano / banane;2;gauche;index;neutre centre haut;soi;haut;;;1.4;;
+plátano / banane;2;droite;pince;autre main;avant;bas;bas;2;1.4;;Elle descend deux fois : on l'épluche
+siempre / toujours;1;deux;bec;epaule avant loin;bas;avant;cercle;2;1.3;;Spread the Sign : deux mains, doigts pliés, qui roulent vers l'avant en cercles. À vérifier
