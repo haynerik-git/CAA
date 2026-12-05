@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAA Loui – Validation des signes</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:15px/1.45 system-ui,sans-serif;background:#f4f6fb;color:#17181c;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:#2b4f9c;color:#fff}
+header h1{margin:0 8px 0 0;font-size:18px}
+header select,header input{font:inherit;border-radius:10px;border:0;padding:7px 10px}
+header input{flex:1;min-width:140px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:inherit;border:0;border-radius:999px;padding:6px 11px;background:#3d63b5;color:#fff;cursor:pointer}
+.chip.on{background:#ffe07a;color:#3b2f00;font-weight:700}
+#count{font-size:13px;opacity:.9}
+.wrap{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}#list{max-height:30vh}}
+#list{overflow:auto;border-right:1px solid #d7deeb;background:#fff}
+#list button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:8px 12px;border-bottom:1px solid #eef1f7;cursor:pointer}
+#list button:hover{background:#eef3ff}#list button.cur{background:#ffe9a8}
+#list .b{margin-left:auto;font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.b.valide{background:#d9f2df;color:#13612a}.b.a-revoir{background:#ffe1c2;color:#7a3a00}.b.retire{background:#eee;color:#666;text-decoration:line-through}
+.b.verif{background:#fff4cc;color:#6b5200}.b.ok{background:#eef1f7;color:#4a4f5a}.b.mod{background:#dfe8ff;color:#1f3f8a}
+main{overflow:auto;padding:14px 16px 40px}
+.empty{color:#666;padding:30px;text-align:center}
+h2{margin:0 0 6px;font-size:22px}
+.meta{color:#4a4f5a;font-size:13px;margin-bottom:10px}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:1100px){.panes{grid-template-columns:1fr}}
+.pane{background:#fff;border-radius:16px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.pane h3{margin:2px 4px 8px;font-size:15px}
+.vid{aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#bbb;text-align:center;padding:0}
+.vid video{width:100%;height:100%;object-fit:contain}
+#stage{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:linear-gradient(#eaf1ff,#d6e4fb)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px}
+.row button,.act button{font:inherit;border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;min-height:36px}
+.row button.on{background:#ffe07a;border-color:#e0b93a}
+.sec{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.sec h3{margin:0 0 8px;font-size:15px}
+.expl p{margin:4px 0}.expl .why{color:#4a4f5a;font-style:italic}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th{text-align:left;font-weight:600;color:#4a4f5a;padding:4px}
+td{padding:3px}
+td select{min-width:92px}td [data-c="4"],td [data-c="7"]{min-width:130px}td [data-c="11"]{min-width:200px}
+td input,td select{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid #c9d3e6;border-radius:8px;background:#fff}
+td.n input{width:52px}
+.tablewrap{overflow-x:auto}
+textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid #c9d3e6;border-radius:10px;padding:8px}
+.pb{background:#fff4cc;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.act .pri{background:#1f8a42;border-color:#1f8a42;color:#fff;font-weight:700}
+.act .warn{background:#fff;border-color:#e28a2b;color:#8a4a00}
+.act .del{background:#fff;border-color:#c33;color:#a11}
+.act input{flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1px solid #c9d3e6;border-radius:10px}
+.msg{margin-top:8px;font-size:13px;min-height:18px}
+.msg.err{color:#a11}.msg.ok{color:#13612a}
+.dec{font-size:13px;margin-top:6px;color:#4a4f5a}
+.login{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <h1>Validation des signes</h1>
+  <select id="lg" aria-label="Langue des signes"><option value="fr">LSF (français)</option><option value="ca">LSC (catalan)</option><option value="es">LSE (espagnol)</option></select>
+  <div class="chips" id="filters"></div>
+  <input id="q" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot">
+  <span id="count"></span>
+</header>
+<div class="wrap">
+  <nav id="list" aria-label="Signes"></nav>
+  <main id="main"><p class="empty">Chargement…</p></main>
+</div>
+<script type="module">
+import { Avatar, parseSigns, VOCAB } from './avatar.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const COLS = ['mot', 'etape', 'main', 'forme', 'lieu', 'paume', 'doigts', 'mouvement', 'repetitions', 'duree', 'visage', 'note'];
+let DATA = null, cur = null, filter = 'tous', av = null, edited = null;
+
+/* ---------- état d'un signe ---------- */
+const rowsOf = (s) => s.decision?.rows ?? s.base;
+const verif = (s) => rowsOf(s).some((r) => /v[ée]rifier/i.test(r));
+function state(s) {
+  const d = s.decision;
+  if (d?.status === 'retire') return ['retire', 'retiré'];
+  if (d?.status === 'valide') return ['valide', d.rows ? 'validé, modifié' : 'validé'];
+  if (d?.status === 'a-revoir') return ['a-revoir', 'à revoir'];
+  return verif(s) ? ['verif', 'à vérifier'] : ['ok', 'non revu'];
+}
+const FILTERS = [['tous', 'Tous'], ['verif', 'À vérifier'], ['nonrevu', 'Non revus'], ['valide', 'Validés'], ['a-revoir', 'À revoir'], ['retire', 'Retirés']];
+function match(s) {
+  const st = state(s)[0];
+  if (filter === 'verif' && st !== 'verif') return false;
+  if (filter === 'nonrevu' && !(st === 'verif' || st === 'ok')) return false;
+  if (['valide', 'a-revoir', 'retire'].includes(filter) && st !== filter) return false;
+  const q = $('q').value.trim().toLowerCase();
+  return !q || s.mot.toLowerCase().includes(q);
+}
+
+/* ---------- liste ---------- */
+function drawFilters() {
+  $('filters').innerHTML = FILTERS.map(([k, l]) => `<button class="chip${k === filter ? ' on' : ''}" data-f="${k}">${l}</button>`).join('');
+}
+$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; drawFilters(); drawList(); };
+$('q').oninput = () => drawList();
+function drawList() {
+  const list = DATA.signs.filter(match);
+  const v = DATA.signs.filter((s) => s.decision?.status === 'valide').length;
+  $('count').textContent = `${v} validés sur ${DATA.signs.length} · ${list.length} affichés`;
+  $('list').innerHTML = list.map((s) => { const [k, l] = state(s); return `<button data-m="${esc(s.mot)}" class="${cur && s.mot === cur.mot ? 'cur' : ''}"><span>${esc(s.mot)}</span><span class="b ${k}">${l}</span></button>`; }).join('') || '<p class="empty">Aucun signe.</p>';
+}
+$('list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) open(DATA.signs.find((s) => s.mot === b.dataset.m)); };
+
+/* ---------- explication du geste ---------- */
+const FORME_TXT = {
+  plate: 'main à plat, doigts serrés', cinq: 'main ouverte, doigts écartés', poing: 'poing fermé', a: 'poing, pouce le long des doigts', pouce: 'pouce levé',
+  index: 'index tendu', v: 'index et majeur en V', l: 'pouce et index en L', y: 'pouce et auriculaire tendus', c: 'main en C', o: 'doigts en rond avec le pouce',
+  pince: 'pouce et index qui pincent', griffe: 'doigts pliés en griffe', crochet: 'index en crochet', bec: 'doigts pliés à angle droit', corne: 'index et auriculaire levés',
+  b: 'main plate, pouce replié', d: 'index levé, les autres en rond', e: 'doigts repliés sur le pouce', f: 'pouce et index en rond, trois doigts tendus', g: 'index et pouce parallèles',
+  i: 'auriculaire levé', k: 'index levé, majeur en avant', r: 'index et majeur croisés', t: 'pouce entre index et majeur', u: 'index et majeur serrés', w: 'trois doigts écartés',
+  trois: 'trois doigts serrés', lcrochet: 'L avec l\'index crochu', repos: 'main détendue',
+};
+const MAIN_TXT = { droite: 'main droite', gauche: 'main gauche', deux: 'les deux mains, en miroir', d: 'main droite', g: 'main gauche', '2': 'les deux mains, en miroir' };
+function explain(rows) {
+  const steps = new Map();
+  rows.forEach((r) => { const c = r.split(';'); const k = c[1] || String(steps.size + 1); if (!steps.has(k)) steps.set(k, []); steps.get(k).push(c); });
+  let n = 0;
+  return [...steps.values()].map((cs) => {
+    n++;
+    const parts = cs.map((c) => {
+      const [, , main, forme, lieu, paume, doigts, mvt, rep, dur, vis] = c;
+      const f = forme ? `${FORME_TXT[forme.toLowerCase()] ?? forme} (« ${forme} »)` : 'même forme qu\'avant';
+      let t = `<b>${esc(MAIN_TXT[(main || 'droite').toLowerCase()] ?? main)}</b> : ${esc(f)}`;
+      if (lieu) t += `, à « ${esc(lieu)} »`;
+      if (paume) t += `, paume vers « ${esc(paume)} »`;
+      if (doigts) t += `, doigts vers « ${esc(doigts)} »`;
+      if (mvt) t += ` ; mouvement « ${esc(mvt)} »${rep ? ` ×${esc(rep)}` : ''}`;
+      if (dur) t += ` ; ${esc(dur)} s`;
+      if (vis) t += ` ; visage : ${esc(vis)}`;
+      return t;
+    });
+    const why = cs.map((c) => c[11]).filter(Boolean).join(' ');
+    return `<p><b>Étape ${n}.</b> ${parts.join(' — ')}</p>${why ? `<p class="why">Pourquoi : ${esc(why)}</p>` : ''}`;
+  }).join('');
+}
+
+/* ---------- édition ---------- */
+const opts = (list, v) => [...new Set([v, ...list].filter((x) => x !== undefined))].map((x) => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+function drawEditor() {
+  const rows = edited;
+  $('tbody').innerHTML = rows.map((r, i) => {
+    const c = r.split(';'); while (c.length < 12) c.push('');
+    return `<tr data-i="${i}">
+      <td class="n"><input data-c="1" value="${esc(c[1])}" inputmode="numeric" aria-label="Étape"></td>
+      <td><select data-c="2" aria-label="Main">${opts(['droite', 'gauche', 'deux'], c[2] || 'droite')}</select></td>
+      <td><select data-c="3" aria-label="Forme">${opts(['', ...VOCAB.formes], c[3])}</select></td>
+      <td><input data-c="4" value="${esc(c[4])}" list="dl-lieu" aria-label="Lieu"></td>
+      <td><input data-c="5" value="${esc(c[5])}" list="dl-dir" aria-label="Paume"></td>
+      <td><input data-c="6" value="${esc(c[6])}" list="dl-dir" aria-label="Doigts"></td>
+      <td><input data-c="7" value="${esc(c[7])}" list="dl-mv" aria-label="Mouvement"></td>
+      <td class="n"><input data-c="8" value="${esc(c[8])}" aria-label="Répétitions"></td>
+      <td class="n"><input data-c="9" value="${esc(c[9])}" aria-label="Durée"></td>
+      <td><input data-c="10" value="${esc(c[10])}" list="dl-vis" aria-label="Visage"></td>
+      <td><input data-c="11" value="${esc(c[11])}" aria-label="Note"></td>
+      <td><button data-del="${i}" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></td></tr>`;
+  }).join('');
+  $('raw').value = rows.join('\n');
+  check();
+}
+function fromTable() {
+  edited = [...$('tbody').querySelectorAll('tr')].map((tr) => {
+    const c = [cur.mot]; tr.querySelectorAll('[data-c]').forEach((el) => { c[+el.dataset.c] = el.value.replace(/;/g, ',').trim(); });
+    return c.map((x) => x ?? '').join(';');
+  });
+  $('raw').value = edited.join('\n'); check();
+}
+function check() {
+  const { signs, problems } = parseSigns(DATA.head + '\n' + edited.join('\n'));
+  $('pbs').innerHTML = problems.map((p) => `<div class="pb">${esc(p.message)}</div>`).join('');
+  $('expl').innerHTML = explain(edited);
+  const changed = edited.join('\n') !== rowsOf(cur).join('\n');
+  $('changed').textContent = changed ? 'Modifié, pas encore enregistré.' : '';
+  return { sign: [...new Set(signs.values())][0] || null, problems, changed };
+}
+async function play() {
+  const { sign } = check(); if (!sign) return;
+  await av.play(sign, +$('spd').value);
+}
+
+/* ---------- ouvrir un signe ---------- */
+function open(s) {
+  cur = s; edited = rowsOf(s).slice(); drawList();
+  const src = s.source; const [k, l] = state(s); const d = s.decision;
+  $('main').innerHTML = `
+    <h2>${esc(s.mot)} <span class="b ${k}" style="font-size:13px;border-radius:8px;padding:2px 8px">${l}</span></h2>
+    <div class="meta">${src ? `Source : ${src.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener">${esc(src.source)}</a>` : esc(src.source)}${src.sens ? ` — ${esc(src.sens)}` : ''}${src.lot ? ` — rapport du lot ${esc(src.lot)}` : ''}` : 'Source inconnue'}</div>
+    ${d ? `<div class="dec">Décision : ${esc(l)} par ${esc(d.by)} le ${new Date(d.at).toLocaleString('fr-FR')}${d.comment ? ` — « ${esc(d.comment)} »` : ''}</div>` : ''}
+    <div class="panes">
+      <section class="pane"><h3>Vidéo de référence</h3>
+        <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : `<p>${src?.source === 'Description de la famille' ? 'Geste fait d\'après la description de la famille : pas de vidéo.' : 'Pas de vidéo pour ce signe.'}</p>`}</div>
+        <div class="row">Vitesse <button data-vr="0.5">0,5</button><button data-vr="0.75">0,75</button><button data-vr="1" class="on">1</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Ouvrir la page source</a>` : ''}</div>
+      </section>
+      <section class="pane"><h3>Avatar</h3>
+        <div id="stage"></div>
+        <div class="row"><button id="replay">▶ Rejouer</button>
+          <label>Vitesse <input id="spd" type="range" min="0.3" max="1.4" step="0.1" value="0.8"></label>
+          <label>Vue <input id="view" type="range" min="-75" max="75" step="5" value="0"></label>
+          <label>Zoom <input id="zoom" type="range" min="1" max="3.5" step="0.25" value="1"></label></div>
+      </section>
+    </div>
+    <section class="sec"><h3>Ce que j'ai compris de la vidéo</h3><div class="expl" id="expl"></div></section>
+    <section class="sec"><h3>Le geste, étape par étape</h3>
+      <div class="tablewrap"><table><thead><tr><th>Étape</th><th>Main</th><th>Forme</th><th>Lieu</th><th>Paume vers</th><th>Doigts vers</th><th>Mouvement</th><th>×</th><th>Durée</th><th>Visage</th><th>Note</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
+      <div class="row"><button id="add">+ Ajouter une ligne</button><button id="try">▶ Essayer la modification</button><button id="reset">Annuler mes changements</button><span id="changed" style="color:#8a4a00"></span></div>
+      <details style="margin-top:8px"><summary>Texte CSV (pour copier-coller)</summary><textarea id="raw" spellcheck="false"></textarea></details>
+      <div id="pbs"></div>
+      <div class="act">
+        <button class="pri" id="ok">✓ Valider</button>
+        <button class="warn" id="later">À revoir</button>
+        <button class="del" id="remove">Retirer ce signe</button>
+        ${d ? '<button id="orig">Revenir au geste d\'origine</button>' : ''}
+        <input id="comment" placeholder="Commentaire (facultatif)" value="${esc(d?.comment ?? '')}">
+      </div>
+      <div class="msg" id="msg"></div>
+    </section>`;
+  if (av) av.dispose();
+  av = new Avatar($('stage'));
+  $('view').oninput = () => av.setView(+$('view').value);
+  $('zoom').oninput = () => av.setZoom(+$('zoom').value);
+  $('replay').onclick = play; $('try').onclick = play;
+  $('main').querySelectorAll('[data-vr]').forEach((b) => b.onclick = () => { const v = $('vref'); if (v) v.playbackRate = +b.dataset.vr; $('main').querySelectorAll('[data-vr]').forEach((x) => x.classList.toggle('on', x === b)); });
+  $('tbody').oninput = fromTable; $('tbody').onchange = fromTable;
+  $('tbody').onclick = (e) => { const b = e.target.closest('[data-del]'); if (b && edited.length > 1) { edited.splice(+b.dataset.del, 1); drawEditor(); } };
+  $('add').onclick = () => { const last = edited[edited.length - 1].split(';'); last[1] = String((+last[1] || edited.length) + 1); last[11] = ''; edited.push(last.join(';')); drawEditor(); };
+  $('reset').onclick = () => { edited = rowsOf(cur).slice(); drawEditor(); play(); };
+  $('raw').oninput = () => { edited = $('raw').value.split(/\r?\n/).filter((l) => l.trim()); drawEditorKeepRaw(); };
+  $('ok').onclick = () => decide('valide');
+  $('later').onclick = () => decide('a-revoir');
+  $('remove').onclick = () => { if (confirm(`Retirer le signe « ${cur.mot} » ? L'avatar ne le signera plus (vous pourrez revenir en arrière).`)) decide('retire'); };
+  if ($('orig')) $('orig').onclick = revert;
+  drawEditor(); play();
+}
+function drawEditorKeepRaw() { const r = $('raw').value; drawEditor(); $('raw').value = r; }
+
+/* ---------- enregistrer ---------- */
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
+  return j;
+}
+async function decide(status) {
+  const { problems, changed } = check();
+  if (status !== 'retire' && problems.length) { msg('Corrigez d\'abord les lignes signalées.', true); return; }
+  const bad = edited.find((r) => r.split(';')[0] !== cur.mot);
+  if (bad) { msg(`Chaque ligne doit commencer par « ${cur.mot} ».`, true); return; }
+  try {
+    const body = { mot: cur.mot, status, ...(changed && status !== 'retire' ? { rows: edited } : {}), ...($('comment').value.trim() ? { comment: $('comment').value.trim() } : {}) };
+    const r = await api('PUT', `/api/signs/${DATA.lg}/revue`, body);
+    cur.decision = r.decision;
+    msg(status === 'valide' ? 'Validé.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
+    const list = DATA.signs.filter(match); const i = list.indexOf(cur);
+    drawList();
+    // au suivant, pour enchaîner la validation
+    const next = list[i + 1] && list[i + 1] !== cur ? list[i + 1] : DATA.signs.filter(match)[0];
+    if (next && next !== cur) setTimeout(() => open(next), 500); else open(cur);
+  } catch (e) { msg(e.message, true); }
+}
+async function revert() {
+  if (!confirm('Revenir au geste d\'origine et effacer la décision ?')) return;
+  try { await api('DELETE', `/api/signs/${DATA.lg}/revue?mot=${encodeURIComponent(cur.mot)}`); cur.decision = null; open(cur); msg('Revenu au geste d\'origine.', false); }
+  catch (e) { msg(e.message, true); }
+}
+const msg = (t, err) => { const m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (err ? 'err' : 'ok'); } };
+
+/* ---------- chargement ---------- */
+async function load() {
+  $('main').innerHTML = '<p class="empty">Chargement…</p>';
+  try { DATA = await api('GET', `/api/signs/${$('lg').value}/revue`); }
+  catch (e) {
+    $('main').innerHTML = `<div class="login"><p><b>${esc(e.message)}</b></p><p>Cette page est réservée aux adultes éditeurs. Connectez-vous d'abord dans l'application, puis revenez ici.</p><p><a href="/">Ouvrir l'application</a></p></div>`;
+    $('list').innerHTML = ''; return;
+  }
+  cur = null; drawFilters(); drawList();
+  const first = DATA.signs.find(match); if (first) open(first); else $('main').innerHTML = '<p class="empty">Aucun signe.</p>';
+}
+$('lg').onchange = load;
+document.body.insertAdjacentHTML('beforeend', `
+  <datalist id="dl-lieu">${VOCAB.lieux.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+  <datalist id="dl-dir">${VOCAB.directions.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+  <datalist id="dl-mv">${VOCAB.mouvements.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
+  <datalist id="dl-vis">${VOCAB.visages.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`);
+load();
+</script>
+</body>
+</html>

@@ -69,7 +69,7 @@ self.addEventListener('fetch', (e) => {
     }
     if (p.startsWith('/media/')) return e.respondWith(cacheFirst(req, MEDIA));
     if (p === '/api/tts') return e.respondWith(cacheFirst(req, VOICE));
-    if (p === '/api/me' || p === '/api/tts/status' || /^\/api\/profiles\/\d+\/(board|settings)$/.test(p)) {
+    if (p === '/api/me' || p === '/api/tts/status' || /^\/api\/signs\/[a-z]{2}$/.test(p) || /^\/api\/profiles\/\d+\/(board|settings)$/.test(p)) {
       return e.respondWith(networkFirst(req, API, 5000).then((r) => r || offline()));
     }
     if (p.startsWith('/api/')) return;

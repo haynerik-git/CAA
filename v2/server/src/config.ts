@@ -36,6 +36,8 @@ export const config = {
   production: process.env.NODE_ENV === 'production',
   imagesDirs,
   webDir: abs(process.env.WEB_DIR ?? '../prototype'),
+  /** Corrections et validations des signes de l'avatar (page « Validation des signes »), hors git */
+  signsDir: abs(process.env.SIGNS_DIR ?? './data/signes'),
   /** Où enregistrer les images des nouveaux mots (servies par /media/, comme les images Symfony) */
   uploadDir: abs(process.env.UPLOAD_DIR ?? '../../assets/images'),
   /** Banque de pictogrammes ARASAAC (modifiable pour les tests) */

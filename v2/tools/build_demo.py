@@ -110,7 +110,7 @@ def main() -> None:
     js = lambda x: json.dumps(x, ensure_ascii=False).replace('</', '<\\/')
     avatar = (f'<script>window.AVATAR_CSV={js(av_csv)};'
               f'window.AVATAR_URL=URL.createObjectURL(new Blob([{js(av_js)}],{{type:"text/javascript"}}));</script>')
-    link = ' <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste.'
+    link = ' <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.'
     if page.count(link) != 1:
         sys.exit("index.html a changé : lien de l'atelier introuvable")
     page = page.replace(link, '', 1)

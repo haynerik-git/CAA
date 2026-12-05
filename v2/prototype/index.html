@@ -425,7 +425,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
-    <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste.</p>
+    <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
     <input type="file" id="vf" accept="video/*" capture="user" hidden>
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
@@ -756,7 +756,8 @@ const AVS={p:null,m:null,signs:null,lg:null,byLg:{},av:null};
 function avatarLib(){const lg=set.lg;
   if(!AVS.p)AVS.p=import(window.AVATAR_URL||'/avatar/avatar.js').then(m=>(AVS.m=m)).catch(e=>{AVS.p=null;throw e});
   if(!AVS.byLg[lg])AVS.byLg[lg]=AVS.p.then(async m=>{
-      const t=window.AVATAR_CSV?(window.AVATAR_CSV[lg]||''):await fetch(`/avatar/signes-${lg}.csv`).then(r=>r.ok?r.text():'');
+      /* les signes du serveur, corrections de la page « Validation des signes » comprises ; sinon le fichier du projet */
+      const t=window.AVATAR_CSV?(window.AVATAR_CSV[lg]||''):await fetch(`/api/signs/${lg}`).then(r=>r.ok?r.text():Promise.reject()).catch(()=>fetch(`/avatar/signes-${lg}.csv`).then(r=>r.ok?r.text():''));
       return m.parseSigns(t).signs}).catch(e=>{delete AVS.byLg[lg];throw e});
   return AVS.byLg[lg].then(signs=>{if(set.lg===lg){AVS.signs=signs;AVS.lg=lg}return AVS})}
 /* sans 3D (WebGL) sur l'appareil : pas d'avatar, le picto est montré comme avant */
@@ -1154,8 +1155,8 @@ let PERSIST=null;async function keepStorage(){try{if(navigator.storage&&navigato
 /* avatar et fichiers des signes (toutes les langues de la base) dans la copie locale */
 let AVOFF=null;
 async function avatarOffline(){if(window.AVATAR_URL)return;
-  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...lgs.map(l=>`/avatar/signes-${l}.csv`)];
-  if(navigator.onLine)await Promise.all(files.map(u=>fetch(u).catch(()=>null)));
+  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...lgs.map(l=>`/avatar/signes-${l}.csv`)],api=lgs.map(l=>`/api/signs/${l}`);
+  if(navigator.onLine)await Promise.all([...files,...api].map(u=>fetch(u).catch(()=>null)));
   const ok=await Promise.all(files.map(cached));await avatarLib().catch(()=>{});
   AVOFF={ok:ok[0]&&ok[1],n:AVS.signs&&AVS.lg===set.lg?new Set(AVS.signs.values()).size:0};drawOff()}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}

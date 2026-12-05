@@ -86,6 +86,26 @@ hélicoptère;1;gauche;index;neutre centre;dedans;haut;;;;;L'index tendu : le m�
 hélicoptère;1;droite;plate;bout autre main;bas;avant;tourner;4;1.8;joues gonflées;Les pales
 ```
 
+## Valider et corriger les signes
+
+La page **`/avatar/validation.html`** est réservée aux adultes éditeurs ou propriétaires d'un
+profil, connectés. On y ouvre aussi depuis les réglages, rubrique « Langue des signes ». Pour
+chaque signe, elle montre :
+- la vidéo de référence, avec un ralenti, et le lien vers sa page ;
+- l'avatar qui joue le geste, de face ou de côté, avec un zoom ;
+- « Ce que j'ai compris de la vidéo » : le geste décrit étape par étape, et la note qui explique le
+  choix ;
+- un tableau pour modifier chaque étape (forme, lieu, paume, doigts, mouvement…), avec « Essayer ».
+
+Boutons : **Valider** (avec la modification s'il y en a une), **À revoir**, **Retirer ce signe**,
+**Revenir au geste d'origine**. Les filtres retrouvent les signes à vérifier, non revus, validés…
+
+Les décisions sont gardées sur le serveur, dans `v2/server/data/signes/<langue>.json`, hors git : un
+`git pull` ne les efface pas. L'application lit les signes par `/api/signs/<langue>`, corrections
+appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corrigées dans
+`v2/prototype/avatar/signes-<langue>.csv`. L'index des vidéos de référence est dans
+`v2/prototype/avatar/sources-<langue>.json`.
+
 ## D'où viennent les gestes
 
 Chaque mot est fait à partir d'une vidéo de référence, regardée image par image :

@@ -222,7 +222,7 @@ barre d'adresse. Après un changement de `assetlinks.json` : désinstaller puis 
 Quand on appuie sur « Dire » (option « Montrer les signes »), un avatar 3D signe chaque mot
 décrit dans le fichier de la langue choisie (`v2/prototype/avatar/signes-fr.csv` pour la LSF,
 `signes-ca.csv` pour la LSC…), une ligne par étape du geste. L'atelier
-`/avatar/atelier.html` sert à essayer et régler un geste. Le format est décrit dans
+`/avatar/atelier.html` sert à essayer et régler un geste. La page `/avatar/validation.html` sert à valider ou corriger chaque signe en le comparant à sa vidéo de référence ; les décisions sont gardées dans `v2/server/data/signes/` (hors git). Le format est décrit dans
 [`v2/avatar/LISEZMOI.md`](avatar/LISEZMOI.md).
 
 ### Mode modification
