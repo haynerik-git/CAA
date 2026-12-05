@@ -473,3 +473,26 @@ porros / poireaux;1;droite;pince;autre main haut;bas;bas;;;0.6;;Main droite en p
 porros / poireaux;2;droite;cinq;autre main haut;avant;haut;haut;;0.9;;Elle monte en s'ouvrant : les feuilles. À vérifier
 mel / miel;1;droite;pince;menton avant;soi;haut;;;0.5;;Mira què dic : main en pince près du menton
 mel / miel;2;droite;index;epaule avant haut;avant;haut;hocher;2;1.2;;Puis index levé près de l'épaule, il se plie deux fois. À vérifier
+moniato / patate douce;1;droite;pince;nez avant;soi;haut;;;0.5;;Mira què dic : main en pince au bout du nez. À vérifier
+moniato / patate douce;2;droite;griffe;epaule avant;dedans;haut;;;0.8;;Puis la main en griffe arrondie devant l'épaule, comme tenant le tubercule. À vérifier
+dutxar / se doucher;1;droite;cinq;tete haut dehors;bas;gauche;agiter doigts;3;1.2;;Mira què dic : main ouverte au-dessus de la tête, doigts qui bougent : l'eau de la douche
+jaqueta / veste;1;deux;poing;poitrine haut dehors avant;dedans;haut;bas;1;0.7;;Mira què dic : deux poings tiennent les revers de la veste
+jaqueta / veste;2;deux;plate;ventre dehors avant;haut;dedans;;;0.7;;Puis deux mains à plat à la hauteur des hanches : la longueur de la veste. À vérifier
+bata / peignoir / blouse;1;deux;poing;poitrine haut dehors;dedans;haut;;;0.4;;Mira què dic : deux poings tiennent le col
+bata / peignoir / blouse;2;deux;poing;ventre haut centre avant;soi;dedans;dehors;1;0.8;;À la taille, les poings serrent la ceinture puis s'écartent
+pijama / pyjama;1;deux;cinq;poitrine;soi;dedans;bas;1;0.7;;Mira què dic : deux mains ouvertes descendent sur la poitrine : le vêtement
+pijama / pyjama;2;droite;plate;tempe;soi;haut;;;1;tete penchee + yeux fermes;Puis la main contre la tempe, tête penchée : dormir
+jersei / pull-over;1;droite;pince;cou;soi;haut;;;0.5;;Mira què dic : la main pince le col au cou
+jersei / pull-over;2;droite;poing;poitrine;soi;haut;tapoter;2;0.9;;Puis le poing touche la poitrine. À vérifier
+gorra / bonnet;1;droite;plate;front haut;bas;gauche;;;1.2;;Mira què dic : main droite à plat sur le front : la visière
+gorra / bonnet;1;gauche;cinq;oreille dehors;soi;haut;;;1.2;;La gauche tient l'arrière du bonnet. À vérifier
+bufanda / écharpe;1;droite;plate;cou droite avant;bas;gauche;gauche;1;0.8;;Mira què dic : main à plat qui passe devant le cou : l'écharpe qu'on enroule
+bufanda / écharpe;2;gauche;plate;ventre haut avant;haut;droite;;;0.6;;La main gauche à plat plus bas : le bout qui pend. À vérifier
+tovallola / serviette de bain;1;droite;plate;devant visage proche droite;soi;haut;cercle;2;1.3;;Mira què dic : deux mains à plat devant le visage qui frottent en tournant, comme pour s'essuyer
+tovallola / serviette de bain;1;gauche;plate;devant visage proche gauche;soi;haut;cercle;2;1.3;;
+restaurant / restaurant;1;droite;u;poitrine haut avant;soi;dedans;haut;2;1.3;;Mira què dic : deux mains en U horizontales devant le haut de la poitrine, qui montent et descendent en alternance. À vérifier
+restaurant / restaurant;1;gauche;u;poitrine haut avant;soi;dedans;bas;2;1.3;;
+maquillar / maquillage;1;droite;bec;joue avant;soi;haut;cercle;2;1.3;;Mira què dic : deux mains pliées près des joues qui frottent en tournant, comme pour se maquiller
+maquillar / maquillage;1;gauche;bec;joue avant;soi;haut;cercle;2;1.3;;
+carretó / brouette;1;deux;poing;neutre avant dehors;dedans;avant;;;0.4;;Mira què dic : deux poings tiennent les bras de la brouette
+carretó / brouette;2;deux;poing;neutre loin dehors;dedans;avant;;;0.8;;Ils poussent vers l'avant

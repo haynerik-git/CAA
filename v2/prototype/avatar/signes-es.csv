@@ -475,3 +475,37 @@ albaricoque / abricot;1;deux;o;neutre centre;avant bas;dedans;secouer;2;1.2;;Spr
 miel;1;gauche;bec;neutre gauche haut;bas;bas;;;0.5;;Spread the Sign : main gauche pliée, doigts vers le bas
 miel;1;droite;index;neutre centre;gauche;gauche;;;0.5;;L'index droit la montre
 miel;2;droite;pince;neutre centre haut;dedans;haut;agiter doigts;2;1.2;;Puis la main droite en pince monte, les doigts se frottent : c'est collant. À vérifier
+pasta / pâtes;1;droite;y;bouche droite;soi;haut;;;0.5;;Spread the Sign : main en Y, pouce au coin de la bouche. À vérifier
+pasta / pâtes;2;droite;y;epaule avant;dedans;haut;;;0.6;;La main s'éloigne de la bouche vers le côté. À vérifier
+chaqueta / veste;1;deux;a;epaule haut avant;dedans;haut;;;0.4;;Spread the Sign : deux poings, pouces levés, tiennent les revers près des épaules
+chaqueta / veste;2;deux;a;poitrine avant dehors;dedans;haut;;;0.7;;Ils descendent devant la poitrine
+pañal / couche;1;deux;plate;ventre dehors;dedans;bas;;;0.5;;Spread the Sign : deux mains à plat sur les hanches, doigts vers le bas
+pañal / couche;2;droite;plate;ventre centre avant;soi;bas;;;0.8;;La main droite passe devant le ventre : la couche. À vérifier
+bata / peignoir / blouse;1;deux;pince;poitrine haut;soi;haut;;;0.4;;Spread the Sign : deux pinces tiennent le col
+bata / peignoir / blouse;2;deux;poing;ventre haut centre avant;soi;dedans;;;0.6;;Les poings se rejoignent à la taille : on noue la ceinture
+bata / peignoir / blouse;3;deux;plate;ventre dehors;soi;dedans;;;0.6;;Puis les mains vont sur les hanches
+bermudas / bermuda;1;deux;pince;ventre dehors;soi;bas;bas;1;0.9;;Spread the Sign : les deux mains pincent le short aux hanches. À vérifier
+pijama / pyjama;1;droite;plate;joue;dedans;haut;;;0.8;tete penchee + yeux fermes;Spread the Sign : main à plat contre la joue, tête penchée : dormir
+pijama / pyjama;2;deux;plate;poitrine;soi;dedans;bas;1;0.8;;Puis deux mains à plat descendent sur la poitrine : le vêtement
+jersey / pull-over;1;deux;plate;poitrine haut;soi;dedans;;;0.4;;Spread the Sign : deux mains à plat en haut de la poitrine
+jersey / pull-over;2;deux;c;ventre dehors avant;haut;dedans;;;0.7;;Elles descendent à la taille, arrondies : le bas du pull
+gorro / bonnet;1;deux;poing;tete dehors;bas;haut;;;0.4;;Spread the Sign : deux poings sur le haut de la tête tiennent le bonnet
+gorro / bonnet;2;deux;poing;tempe;soi;haut;;;0.7;;Ils le tirent jusqu'aux tempes
+bufanda / écharpe;1;droite;plate;cou droite;soi;gauche;;;0.4;;Spread the Sign : main à plat devant le cou
+bufanda / écharpe;2;droite;plate;epaule gauche haut;bas;gauche;;;0.6;;Elle passe par-dessus l'épaule gauche : on jette l'écharpe
+toalla / serviette de bain;1;droite;plate;joue dehors;soi;haut;cercle;2;1.3;;Spread the Sign : deux mains à plat contre les joues qui frottent en tournant, comme pour s'essuyer
+toalla / serviette de bain;1;gauche;plate;joue dehors;soi;haut;cercle;2;1.3;;
+triciclo / tricycle;1;deux;poing;neutre haut dehors;bas;avant;cercle;2;1.3;;Spread the Sign : deux poings qui pédalent. À vérifier
+pájaro / oiseaux;1;droite;pince;bouche avant;bas;avant;fermer;2;0.9;;Spread the Sign : main en pince devant la bouche, le bec qui s'ouvre et se ferme
+pájaro / oiseaux;2;deux;plate;epaule dehors dehors;bas;dehors;hocher;3;1.2;;Puis les deux mains à plat de chaque côté battent comme des ailes
+restaurante / restaurant;1;deux;u;epaule haut avant;avant;haut;hocher;2;1.2;;Spread the Sign : deux mains en U levées près des épaules, les doigts se plient deux fois. À vérifier
+barbacoa / barbecue;1;gauche;plate;neutre bas avant;haut;droite;;;0.4;;Spread the Sign : main gauche à plat paume vers le haut, la grille
+barbacoa / barbecue;1;droite;plate;autre main haut;bas;avant;;;0.4;;La main droite au-dessus, paume vers le bas
+barbacoa / barbecue;2;gauche;plate;neutre bas avant;haut;droite;;;1;;
+barbacoa / barbecue;2;droite;plate;autre main haut;bas;avant;secouer;2;1;;Elle se retourne deux fois, comme pour retourner la viande
+disfraz / déguisement;1;droite;cinq;devant visage proche;soi;haut;;;0.5;;Spread the Sign : main ouverte devant le visage, le masque
+disfraz / déguisement;2;deux;cinq;poitrine avant dehors;soi;bas;bas;1;0.8;;Puis les deux mains descendent devant le corps, le costume. À vérifier
+carretilla / brouette;1;deux;poing;neutre bas avant dehors;dedans;avant;;;0.4;;Spread the Sign : deux poings tiennent les bras de la brouette
+carretilla / brouette;2;deux;poing;neutre avant dehors;dedans;avant;avant;1;0.8;joues gonflées;Ils soulèvent et poussent vers l'avant
+maceta / pot de fleur;1;deux;c;neutre avant dehors;dedans;haut;;;0.4;;Spread the Sign : deux mains en C face à face, le pot
+maceta / pot de fleur;2;deux;c;neutre haut avant dehors dehors;dedans;haut;;;0.7;;Elles montent en s'écartant, la forme du pot

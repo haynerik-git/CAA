@@ -530,3 +530,50 @@ miel;1;gauche;plate;neutre centre;haut;droite;;;0.3;;Elix : main gauche à plat,
 miel;1;droite;plate;autre main;bas;gauche;dehors;;0.9;;La main droite glisse sur la paume gauche
 miel;2;deux;c;neutre centre;haut;avant;haut;2;1;;Les deux mains creusées, paumes en haut, montent et descendent : collant. À vérifier
 frites;1;deux;cinq;neutre centre haut;soi;dedans haut;tapoter;2;1;;Elix : les doigts écartés des deux mains se croisent devant la poitrine : les frites. À vérifier
+patate douce;1;gauche;poing;neutre centre;bas;avant;;;0.4;;Elix : deux poings l'un contre l'autre devant la poitrine (patate). À vérifier
+patate douce;1;droite;poing;dos autre main;bas;avant;avant;2;1;;Le poing droit frotte sur le gauche, comme on épluche
+patate douce;2;droite;griffe;tempe haut dehors avant;avant;haut;fermer;2;1.1;;Puis la main en griffe levée à côté de la tête, qui se referme deux fois (douce). À vérifier
+veste;1;deux;poing;poitrine haut dehors avant;dedans;haut;;;0.4;;Elix : deux poings tiennent les revers de la veste en haut de la poitrine
+veste;2;deux;poing;ventre haut dehors avant;dedans;haut;;;0.7;;Ils descendent jusqu'à la taille
+peignoir;1;deux;poing;epaule haut avant;dedans;haut;;;0.4;;Elix : deux poings levés près des épaules tiennent le col
+peignoir;2;deux;poing;poitrine avant centre;soi;dedans;;;0.6;;Ils se croisent devant la poitrine : on ferme le peignoir
+peignoir;3;deux;poing;ventre haut avant centre;soi;dedans;dehors;1;0.8;;À la taille, ils tirent sur la ceinture vers les côtés
+blouse;1;deux;poing;poitrine haut dehors avant;dedans;haut;;;0.4;;Elix : deux poings tiennent le col du vêtement
+blouse;2;droite;poing;poitrine gauche proche;soi;haut;tapoter;2;1;;Puis le poing droit touche deux fois le haut de la poitrine, côté gauche. À vérifier
+blouson;1;deux;poing;poitrine haut dehors avant;dedans;haut;;;0.4;;Elix : deux poings tiennent le blouson en haut de la poitrine
+blouson;2;deux;poing;ventre haut centre avant;soi;dedans;;;0.7;;Ils descendent et se rejoignent à la taille : le blouson resserré
+bermuda;1;deux;plate;ventre haut dehors avant;bas;dedans;;;0.4;;Elix : deux mains à plat à la taille, paumes vers le bas
+bermuda;2;deux;plate;ventre dehors avant;bas;dedans;;;0.7;;Elles descendent un peu : la longueur jusqu'aux genoux
+pyjama;1;deux;cinq;poitrine haut;soi;dedans;bas;1;0.7;;Elix : deux mains ouvertes sur le haut de la poitrine qui descendent : le vêtement
+pyjama;2;droite;cinq;joue dehors avant;soi;haut;fermer;;1;yeux fermes;Puis la main ouverte à côté du visage se referme : dormir. À vérifier
+pull / pull-over;1;deux;cinq;poitrine haut;soi;dedans haut;;;0.4;;Elix : deux mains ouvertes en haut de la poitrine, paumes vers soi
+pull / pull-over;2;deux;cinq;ventre dehors;soi;dedans;;;0.7;;Elles descendent jusqu'à la taille : le pull qu'on enfile
+tong;1;gauche;cinq;neutre centre haut avant;bas;avant;;;1.4;;Elix : main gauche ouverte, paume vers le bas : le pied
+tong;1;droite;index;dos autre main haut;dedans;bas;bas;1;1.4;;L'index droit descend entre les doigts de la main gauche : la bride entre les orteils. À vérifier
+bonnet;1;deux;poing;tete dehors;bas;haut;;;0.4;;Elix : deux poings sur le haut de la tête tiennent le bonnet
+bonnet;2;deux;poing;oreille haut;soi;haut;;;0.7;;Ils le tirent jusqu'aux oreilles
+tricycle;1;deux;poing;neutre haut dehors;bas;avant;cercle;2;1.2;;Elix : deux poings qui pédalent. À vérifier
+tricycle;2;gauche;griffe;neutre avant gauche;avant;haut;;;0.9;;Puis la main gauche reste ouverte
+tricycle;2;droite;trois;neutre haut avant;avant;haut;;;0.9;;La main droite montre trois doigts : les trois roues. À vérifier
+conte;1;deux;index;tempe avant bas;avant;haut;tapoter;3;1.6;;Elix : deux index aux tempes qui bougent en alternance, l'imagination
+plus;1;gauche;pince;neutre avant;dedans;avant;;;0.35;;Elix, sens « en supplément » : main gauche en pince devant la poitrine
+plus;1;droite;pince;dos autre main haut;dedans;avant;;;0.35;;La main droite en pince au-dessus
+plus;2;gauche;pince;neutre avant;dedans;avant;;;1.1;;
+plus;2;droite;pince;dos autre main;dedans;avant;tapoter;2;1.1;;Elle vient se poser deux fois sur la main gauche. À vérifier
+oiseaux;1;droite;plate;neutre haut gauche;soi;haut dehors;hocher;3;1.4;;Elix : deux mains à plat croisées aux poignets, paumes vers soi, qui battent comme des ailes
+oiseaux;1;gauche;plate;neutre haut droite;soi;haut dehors;hocher;3;1.4;;
+restaurant;1;gauche;plate;poitrine avant;droite;haut;;;0.4;;Elix : main gauche dressée devant la poitrine, la main droite à plat contre sa paume
+restaurant;1;droite;plate;autre main;gauche;haut;;;0.4;;
+restaurant;2;droite;plate;ventre haut avant droite;bas;avant;;;0.7;;La main droite descend et s'écarte vers la droite. À vérifier
+barbecue;1;deux;bec;neutre avant dehors;bas;avant;;;0.4;;Elix : deux mains devant soi, doigts pliés, paumes vers le bas
+barbecue;2;deux;bec;neutre avant dehors;haut;avant;;;0.5;;Elles se retournent paumes vers le haut, comme pour retourner la viande sur la grille
+barbecue;3;deux;bec;neutre avant dehors;bas;avant;;;0.5;;Et encore une fois. À vérifier
+déguisement;1;deux;griffe;epaule avant dehors;dedans;haut;;;0.5;;Elix : deux mains en griffe à hauteur des épaules, paumes face à face
+déguisement;2;deux;griffe;ventre haut avant dehors;dedans;haut;;;0.8;;Elles descendent le long du corps, le costume. À vérifier
+maquillage;1;deux;bec;joue bas;soi;haut;tapoter;3;1.4;;Elix : deux mains, bouts des doigts qui tapotent les joues comme pour mettre du maquillage
+planter;1;gauche;plate;neutre avant;bas;droite;;;0.4;;Elix : main gauche à plat, la terre
+planter;1;droite;index;neutre haut avant;avant;haut;;;0.4;;L'index droit levé au-dessus
+planter;2;gauche;plate;neutre avant;bas;droite;;;0.7;;
+planter;2;droite;index;bout autre main;avant;haut;bas;1;0.7;;Il descend se planter au bout des doigts gauches, la plante qui pousse. À vérifier
+brouette;1;deux;index;neutre bas avant dehors;bas;dedans;;;0.4;;Elix : deux index tendus vers le milieu, paumes vers le bas, les bras de la brouette
+brouette;2;deux;index;neutre avant dehors;bas;dedans;avant;1;0.8;;Ils montent un peu et poussent vers l'avant
