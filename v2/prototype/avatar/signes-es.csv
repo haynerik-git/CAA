@@ -445,3 +445,33 @@ dorado / doré;1;droite;bec;menton;soi;haut;;;0.5;;Spread the Sign : doigts réu
 dorado / doré;2;deux;l;neutre haut;avant;haut;secouer;3;1.3;;Puis deux mains en L, les poignets tournent : ça brille
 malva / mauve;1;droite;bec;menton;soi;haut;;;0.5;;Spread the Sign : doigts réunis devant le menton (couleur). À vérifier
 malva / mauve;2;deux;cinq;neutre haut;avant;haut;cercle;2;1.3;;Puis deux mains ouvertes, paumes en avant, tournent devant le corps
+mermelada / confiture;1;gauche;plate;neutre centre;haut;droite;;;1.2;;Spread the Sign : main gauche à plat, paume vers le haut
+mermelada / confiture;1;droite;plate;autre main;bas;avant;soi;2;1.2;;La main droite frotte la paume gauche : étaler
+mermelada / confiture;2;droite;index;menton;bas;dedans;droite;;1;;Puis l'index passe devant le menton (sucré). À vérifier
+polo / glace;1;droite;a;bouche avant;dedans;haut;soi;2;1.4;;Spread the Sign : le poing tient l'esquimau devant la bouche et vient vers elle (lécher)
+chocolate / chocolat;1;droite;index;joue bas;soi;haut;secouer;2;1.2;;Spread the Sign : l'index sur la joue près de la bouche, le poignet tourne
+mango / mangue;1;deux;c;neutre haut centre;avant;haut;dehors;;1.3;;Spread the Sign : les mains en C se touchent devant la poitrine puis s'écartent (la forme du fruit). À vérifier
+aguacate / avocat;1;deux;c;neutre centre;dedans;haut;dehors;;1.4;;Spread the Sign : les deux mains creusées l'une contre l'autre s'écartent (les deux moitiés). À vérifier
+zumo de naranja / jus d'orange;1;deux;griffe;neutre haut dehors;dedans;avant;;;0.8;;Spread the Sign : deux mains en griffe tiennent l'orange
+zumo de naranja / jus d'orange;2;gauche;cinq;neutre centre;soi;bas;;;1.4;;Main gauche ouverte en dessous
+zumo de naranja / jus d'orange;2;droite;griffe;neutre centre haut;bas;avant;tourner;2;1.4;;La main droite en griffe au-dessus tourne : presser l'orange. À vérifier
+leche / lait;1;deux;pouce;neutre haut dehors;dedans;avant;bas;3;1.3;;Spread the Sign : les deux poings, pouces levés, montent et descendent (traire)
+agua / eau;1;droite;plate;bouche;dedans;haut;tapoter;2;1;;Spread the Sign : la main à plat, doigts en haut, touche le côté de la bouche. À vérifier
+coco / noix de coco;1;droite;c;epaule haut avant;dedans;haut;secouer;3;1.3;;Spread the Sign : la main en C à hauteur du visage secoue la noix de coco. À vérifier
+melón / melon jaune;1;gauche;plate;neutre centre haut;bas;droite;;;0.6;;Spread the Sign : les deux mains à plat, paumes en bas, l'une au-dessus de l'autre
+melón / melon jaune;1;droite;plate;neutre centre haut haut;bas;gauche;;;0.6;;
+melón / melon jaune;2;gauche;plate;neutre centre haut haut;bas;droite;;;0.6;;Elles changent de place : les tranches. À vérifier
+melón / melon jaune;2;droite;plate;neutre centre haut;bas;gauche;;;0.6;;
+sandía / pastèque;1;deux;bec;joue bas;soi;haut;tapoter;2;1.4;;Spread the Sign : les deux mains pliées de chaque côté de la bouche, comme si on mangeait une tranche. À vérifier
+fresa / fraise;1;gauche;poing;neutre centre;bas;droite;;;1.3;;Spread the Sign : avant-bras gauche horizontal, poing fermé
+fresa / fraise;1;droite;pince;poignet autre main;bas;bas;tapoter;2;1.3;;La main droite en pince touche le poignet gauche. À vérifier
+uvas / raisin;1;gauche;plate;neutre centre;bas;droite;;;1.2;;Spread the Sign : main gauche devant la poitrine
+uvas / raisin;1;droite;pince;bout autre main;bas;bas;bas;2;1.2;;La main droite en pince détache des grains au bout de la main gauche. À vérifier
+pez / poissons;1;droite;plate;neutre centre haut;gauche;avant;avant+balancer;2;1.2;;Spread the Sign : main à plat sur la tranche, qui avance en ondulant : le poisson qui nage
+kiwi;1;gauche;poing;neutre centre;bas;droite;;;0.6;;Spread the Sign : poing gauche devant la poitrine : le fruit
+kiwi;1;droite;v;dos autre main;soi;gauche;;;0.6;;La main droite en V au-dessus : on coupe
+kiwi;2;droite;griffe;dos autre main;bas;avant;tourner;2;1.2;;Puis elle tourne en griffe sur le poing, comme pour peler. À vérifier
+albaricoque / abricot;1;deux;o;neutre centre;avant bas;dedans;secouer;2;1.2;;Spread the Sign : les deux mains en O côte à côte : deux petits fruits ronds. À vérifier
+miel;1;gauche;bec;neutre gauche haut;bas;bas;;;0.5;;Spread the Sign : main gauche pliée, doigts vers le bas
+miel;1;droite;index;neutre centre;gauche;gauche;;;0.5;;L'index droit la montre
+miel;2;droite;pince;neutre centre haut;dedans;haut;agiter doigts;2;1.2;;Puis la main droite en pince monte, les doigts se frottent : c'est collant. À vérifier

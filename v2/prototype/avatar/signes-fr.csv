@@ -501,3 +501,32 @@ argenté;1;gauche;pouce;neutre centre;dedans;avant;;;0.3;;Elix : deux mains pouc
 argenté;1;droite;pouce;dos autre main haut;dedans;avant;tapoter;3;1.3;;La main droite frappe plusieurs fois sur la gauche. À vérifier
 beige;1;droite;plate;menton dessous;bas;gauche;;;0.4;;Elix : main plate sous le menton. À vérifier
 beige;2;droite;pouce;epaule avant;dedans;haut;secouer;2;0.9;;Puis pouce levé devant l'épaule, le poignet tourne
+confiture;1;gauche;plate;neutre centre;haut;droite;;;1.4;;Elix : main gauche à plat, paume vers le haut
+confiture;1;droite;plate;autre main;bas;avant;soi;2;1.4;;La main droite à plat frotte la paume gauche, comme pour étaler la confiture
+chocolat chaud;1;deux;pince;neutre centre haut;bas;avant;dehors + secouer;;1.2;;Elix : les deux mains en pince se touchent puis s'écartent en tournant (casser la tablette). À vérifier
+chocolat chaud;2;droite;cinq;menton avant loin dehors;soi;haut;avant;;1;;Chaud : la main ouverte part de devant la bouche. À vérifier
+mangue;1;droite;plate;bouche;soi;dedans;bas;;1.3;;Elix : la main à plat sur la bouche descend vers le menton
+avocat;1;gauche;c;neutre centre;haut;avant;;;1.4;;Elix : main gauche creusée, paume vers le haut (le demi-avocat)
+avocat;1;droite;c;autre main haut;bas;avant;secouer;2;1.4;;La main droite creusée au-dessus tourne, comme pour retirer le noyau. À vérifier
+café;1;gauche;poing;neutre centre;dedans;avant;;;1.5;;Elix : poing gauche devant la poitrine
+café;1;droite;poing;autre main haut;bas;avant;cercle;3;1.5;;Le poing droit au-dessus tourne : le moulin à café
+lait;1;deux;crochet;neutre haut dehors;dedans;avant;bas;3;1.4;;Elix : les deux mains devant la poitrine tirent vers le bas, comme pour traire. À vérifier
+eau;1;droite;index;neutre haut droite;avant;haut;devient crochet;2;1.4;;Elix : index levé près de l'épaule, il se plie et se redresse. À vérifier
+figue;1;gauche;plate;neutre centre;haut;droite;;;1.3;;Elix : main gauche à plat, paume vers le haut
+figue;1;droite;pince;autre main haut;bas;bas;haut;;1.3;;Les doigts pincés posés sur la paume montent, comme pour prendre une figue
+papaye;1;deux;c;neutre haut dehors;dedans;haut;bas;;0.9;;Elix : les deux mains arrondies dessinent la forme allongée du fruit. À vérifier
+papaye;2;gauche;c;neutre centre;haut;avant;;;0.3;;Elix : la main gauche arrondie, paume vers le haut, tient le demi-fruit
+papaye;2;droite;plate;autre main haut;gauche;avant;soi;2;1.2;;La main droite de chant creuse le fruit vers soi. À vérifier
+pastèque;1;deux;c;neutre centre;soi;dedans;;;0.4;;Elix : les deux mains arrondies se touchent devant la poitrine
+pastèque;2;deux;c;neutre haut dehors;soi;dedans;dehors;;1;;Elix : elles s'écartent largement : une grosse tranche de pastèque. À vérifier
+fraise;1;droite;griffe;nez avant;soi;haut;;;0.5;;Elix (vidéo du sens « couleur de la fraise », même geste) : main en griffe devant le nez
+fraise;2;droite;griffe;joue avant;soi;haut;secouer;2;1;;Elle descend sur la joue en tournant le poignet. À vérifier
+framboises;1;droite;griffe;menton avant;soi;haut;tapoter;2;1.2;;Elix : doigts pliés posés au menton, petits mouvements. À vérifier
+poire;1;droite;plate;joue dehors;dedans;haut;;;0.5;;Elix (sens « objet en forme de poire ») : main plate contre la joue
+poire;2;droite;bec;joue avant loin;avant;haut;hocher;2;1;;La main en bec s'avance devant la joue, petit mouvement du poignet. À vérifier
+poireaux;1;droite;cinq;ventre centre haut;soi;bas gauche;agiter doigts;2;1.3;;Elix : avant-bras droit horizontal, doigts écartés vers le bas : les racines
+poireaux;1;gauche;plate;epaule dedans haut;bas;droite;;;1.3;;Main gauche posée près de l'épaule droite : le haut du poireau. À vérifier
+miel;1;gauche;plate;neutre centre;haut;droite;;;0.3;;Elix : main gauche à plat, paume vers le haut
+miel;1;droite;plate;autre main;bas;gauche;dehors;;0.9;;La main droite glisse sur la paume gauche
+miel;2;deux;c;neutre centre;haut;avant;haut;2;1;;Les deux mains creusées, paumes en haut, montent et descendent : collant. À vérifier
+frites;1;deux;cinq;neutre centre haut;soi;dedans haut;tapoter;2;1;;Elix : les doigts écartés des deux mains se croisent devant la poitrine : les frites. À vérifier

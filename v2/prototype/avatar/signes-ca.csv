@@ -444,3 +444,32 @@ veterinària / vétérinaire;1;droite;griffe;tempe dehors;avant;haut;;;0.5;;Mira
 veterinària / vétérinaire;2;gauche;plate;neutre bas;bas;bas;;;0.4;;La main gauche pend comme une patte
 veterinària / vétérinaire;2;droite;griffe;neutre haut;avant;haut;agiter doigts;2;1;;La main droite, en griffe, au-dessus
 beix / beige;1;droite;plate;joue dehors loin;avant;haut;bas;;0.9;;Mira què dic : main plate levée à côté de la joue, elle descend un peu
+melmelada / confiture;1;gauche;plate;neutre centre;haut;droite;;;1.2;;Mira què dic : main gauche à plat, paume vers le haut
+melmelada / confiture;1;droite;plate;autre main;bas;avant;soi;2;1.2;;La main droite frotte la paume gauche : étaler
+melmelada / confiture;2;droite;index;menton;soi;haut;tapoter;2;1;;Puis l'index touche le menton (sucré). À vérifier
+xarop / sirop de chocolat;1;gauche;plate;neutre centre bas;bas;droite;;;1.4;;Mira què dic (sirop) : main gauche à plat devant le ventre
+xarop / sirop de chocolat;1;droite;bec;menton;soi;haut;secouer;3;1.4;;Les doigts pliés devant le menton, le poignet tourne. À vérifier
+xocolata desfeta / chocolat chaud;1;gauche;poing;neutre centre haut;bas;droite;;;1.5;;Mira què dic : poing gauche, paume vers le bas
+xocolata desfeta / chocolat chaud;1;droite;griffe;dos autre main;bas;avant;secouer;3;1.5;;La main droite en griffe sur le dos de la main gauche tourne. À vérifier
+gelat / glace;1;droite;a;bouche avant;dedans;haut;soi;2;1.3;;Mira què dic : le poing tient un cornet devant la bouche et vient vers elle (lécher)
+xocolata / chocolat;1;droite;index;menton;soi;haut;;;0.8;;Mira què dic : l'index touche le menton
+xocolata / chocolat;2;deux;pince;neutre centre haut;bas;avant;dehors + secouer;;1.3;;Puis les deux mains en pince se touchent et s'écartent (casser la tablette)
+te / thé;1;gauche;plate;neutre centre;haut;droite;;;1.5;;Mira què dic : main gauche à plat, paume vers le haut (la tasse)
+te / thé;1;droite;pince;autre main haut;bas;bas;haut;3;1.5;;Les doigts pincés montent et descendent au-dessus : le sachet de thé
+aigua / eau;1;droite;cinq;menton avant;dedans;haut;vers bouche + fermer;;1.2;;Mira què dic : la main ouverte près du menton se referme en pince vers la bouche. À vérifier
+coco / noix de coco;1;deux;c;neutre haut;dedans;avant;;;0.8;;Mira què dic : les deux mains en C forment une boule
+coco / noix de coco;2;droite;c;oreille dehors;dedans;haut;secouer;3;1.2;;Puis la main en C près de l'oreille secoue la noix de coco
+meló / melon jaune;1;droite;plate;menton dessous;bas;gauche;dehors;;1.1;;Mira què dic : main plate sous le menton, paume en bas, qui glisse vers l'extérieur. À vérifier
+síndria / pastèque;1;droite;c;menton avant;soi;dedans;droite;;0.8;;Mira què dic : main arrondie devant le menton : la tranche
+síndria / pastèque;2;droite;poing;menton droite;soi;haut;;;0.8;;Poing près du menton : on mord la tranche. À vérifier
+maduixa / fraise;1;gauche;poing;neutre centre;bas;droite;;;1.4;;Mira què dic : poing gauche devant la poitrine
+maduixa / fraise;1;droite;pince;dos autre main;bas;bas;haut;2;1.4;;La main droite en pince cueille au-dessus. À vérifier
+kiwi;1;droite;index;epaule avant haut;avant;haut;hocher;2;1.2;;Mira què dic : index levé près de l'épaule, il se plie deux fois. À vérifier
+gerd / framboises;1;gauche;poing;neutre centre;haut;avant;;;0.8;;Mira què dic : main gauche devant la poitrine
+gerd / framboises;1;droite;pince;autre main haut;bas;bas;haut;;0.8;;La main droite cueille un petit fruit
+gerd / framboises;2;droite;pince;bouche avant;soi;haut;;;0.8;;Elle le porte à la bouche
+porros / poireaux;1;gauche;poing;neutre centre;dedans;avant;;;0.6;;Mira què dic : poing gauche tient la tige
+porros / poireaux;1;droite;pince;autre main haut;bas;bas;;;0.6;;Main droite en pince au-dessus du poing
+porros / poireaux;2;droite;cinq;autre main haut;avant;haut;haut;;0.9;;Elle monte en s'ouvrant : les feuilles. À vérifier
+mel / miel;1;droite;pince;menton avant;soi;haut;;;0.5;;Mira què dic : main en pince près du menton
+mel / miel;2;droite;index;epaule avant haut;avant;haut;hocher;2;1.2;;Puis index levé près de l'épaule, il se plie deux fois. À vérifier
