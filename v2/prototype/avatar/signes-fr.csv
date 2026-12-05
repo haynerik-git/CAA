@@ -768,3 +768,31 @@ kiwi;1;gauche;poing;neutre centre;bas;droite;;;0.4;;Spread the Sign : « kiwi »
 kiwi;1;droite;index;dos autre main;bas;dedans;dedans;2;1.0;;L'index droit glisse sur le dos du poing, en aller-retour. À vérifier
 abricot;1;deux;griffe;neutre centre;dedans;avant;;;0.5;;Spread the Sign : « abricot », les deux mains en griffe se touchent par le bout des doigts : le fruit rond
 abricot;2;deux;griffe;neutre dehors haut;haut;avant;;;0.8;;Les mains tournent et s'écartent : on ouvre le fruit en deux. À vérifier
+1 / un;1;droite;pouce;epaule avant;dedans;bas;;;1.2;;Spread the Sign : poing, pouce levé, devant l'épaule
+2 / deux;1;droite;l;epaule avant;avant;haut;;;1.2;;Spread the Sign : pouce et index tendus (le pouce compte), paume vers l'avant
+3 / trois;1;droite;troisp;epaule avant;avant;haut;;;1.2;;Spread the Sign : pouce, index et majeur tendus, paume vers l'avant
+4 / quatre;1;droite;quatre;epaule avant;avant;haut;;;1.2;;Spread the Sign : quatre doigts écartés, pouce replié, paume vers l'avant
+5 / cinq;1;droite;cinq;epaule avant;avant;haut;;;1.2;;Spread the Sign : main ouverte, cinq doigts écartés, paume vers l'avant
+6 / six;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et poing droit pouce levé (un)
+6 / six;1;droite;pouce;neutre haut droite droite;dedans;bas;;;1.4;;
+7 / sept;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite pouce + index (deux)
+7 / sept;1;droite;l;neutre haut droite droite;avant;haut;;;1.4;;
+8 / huit;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite pouce + index + majeur (trois)
+8 / huit;1;droite;troisp;neutre haut droite droite;avant;haut;;;1.4;;
+9 / neuf;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite quatre doigts, pouce replié (quatre)
+9 / neuf;1;droite;quatre;neutre haut droite droite;avant;haut;;;1.4;;
+10 / dix;1;deux;f;neutre haut dehors;avant;haut;;;1.4;;Spread the Sign : deux mains levées côte à côte, pouce et index en anneau, trois autres doigts tendus. À vérifier
+11 / onze;1;droite;pouce;neutre haut;bas;dehors;;;0.4;;Spread the Sign : poing pouce tendu, d'abord à plat devant soi
+11 / onze;2;droite;pouce;epaule haut avant;dedans;bas;;;1;;puis la main pivote et monte à côté du menton, pouce levé. À vérifier
+12 / douze;1;droite;l;neutre haut;bas;dedans;;;0.4;;Spread the Sign : pouce et index tendus, d'abord à plat devant soi
+12 / douze;2;droite;l;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, index levé. À vérifier
+13 / treize;1;droite;troisp;neutre haut;bas;dedans;;;0.4;;Spread the Sign : pouce, index et majeur tendus, d'abord à plat devant soi
+13 / treize;2;droite;troisp;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, doigts levés. À vérifier
+14 / quatorze;1;droite;quatre;neutre haut;bas;dedans;;;0.4;;Spread the Sign : quatre doigts écartés (pouce replié), d'abord à plat devant soi
+14 / quatorze;2;droite;quatre;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, doigts levés. À vérifier
+15 / quinze;1;droite;cinq;neutre haut;bas;dedans;;;0.4;;Spread the Sign : main ouverte doigts écartés, d'abord à plat devant soi
+15 / quinze;2;droite;cinq;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, doigts levés. À vérifier
+16 / seize;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;0.8;;Spread the Sign : la forme de six (main gauche ouverte, poing droit pouce levé)
+16 / seize;1;droite;pouce;neutre haut droite droite;dedans;bas;;;0.8;;
+16 / seize;2;gauche;cinq;neutre haut gauche gauche;avant;haut;hocher;2;1.2;;puis les deux mains basculent deux fois vers l'avant et le bas. À vérifier
+16 / seize;2;droite;pouce;neutre haut droite droite;dedans;bas;hocher;2;1.2;;

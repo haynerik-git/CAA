@@ -566,3 +566,31 @@ veure la televisió / regarder la télévision;1;droite;v;epaule haut avant;avan
 arbre de Nadal / sapin de Noël;1;gauche;plate;neutre;bas;droite;;;1.3;;Mira què dic (signe « arbre » seul) : bras gauche à l'horizontale, main à plat : le sol
 arbre de Nadal / sapin de Noël;1;droite;cinq;neutre haut droite;avant;haut;secouer;3;1.3;;L'avant-bras droit debout, coude sur la main gauche, la main ouverte tourne : les branches. À vérifier
 bar de tapes / bar à tapas;1;droite;f;menton droite;avant;haut;dehors;2;1;;Mira què dic (signe « bar » seul) : main en F (pouce et index en rond) au coin du menton, s'écarte. À vérifier
+1 / un;1;droite;index;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : index levé.
+2 / dos;1;droite;v;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : index et majeur levés en V.
+3 / tres;1;droite;w;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : index, majeur et annulaire levés (pouce et auriculaire repliés). À vérifier
+4 / quatre;1;droite;quatre;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : quatre doigts levés et écartés, pouce replié.
+5 / cinc;1;droite;cinq;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : main ouverte, cinq doigts écartés.
+6 / sis;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
+6 / sis;1;droite;pouce;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)
+7 / set;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
+7 / set;1;droite;l;epaule avant;avant;haut;;;1.1;;la main droite fait 2 : pouce et index levés
+8 / vuit;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
+8 / vuit;1;droite;troisp;epaule avant;avant;haut;;;1.1;;la main droite fait 3 : pouce, index et majeur levés
+9 / nou;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
+9 / nou;1;droite;quatre;epaule avant;avant;haut;;;1.1;;la main droite fait 4 : quatre doigts levés, pouce replié
+10 / deu;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
+10 / deu;1;droite;cinq;epaule avant;avant;haut;;;1.1;;la main droite fait 5 : main ouverte
+11 / onze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche
+11 / onze;2;droite;index;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 1 (index levé), dos de la main vers l'avant.
+12 / dotze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche
+12 / dotze;2;droite;v;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 2 (index et majeur levés en V), dos de la main vers l'avant.
+13 / tretze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche
+13 / tretze;2;droite;w;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 3 (index, majeur et annulaire levés (pouce et auriculaire repliés)), dos de la main vers l'avant. À vérifier
+14 / catorze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche
+14 / catorze;2;droite;quatre;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 4 (quatre doigts levés et écartés, pouce replié), dos de la main vers l'avant.
+15 / quinze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche
+15 / quinze;2;droite;cinq;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 5 (main ouverte, cinq doigts écartés), dos de la main vers l'avant.
+16 / setze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche, puis on fait 6 à deux mains
+16 / setze;2;gauche;cinq;neutre haut;avant;haut;;;1.1;;la main gauche ouverte fait 5
+16 / setze;2;droite;pouce;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)

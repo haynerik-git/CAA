@@ -579,3 +579,31 @@ bar de tapas / bar à tapas;2;droite;c;menton bas avant;soi;gauche;bas;;0.6;;Ell
 periquito / perruche;1;droite;crochet;bouche avant;avant;haut;hocher;3;1.3;;Spread the Sign : « periquito », index plié en crochet devant la bouche, qui se plie plusieurs fois : le bec
 huevos / œufs;1;deux;bec;neutre centre haut;bas;avant;;;0.5;;Spread the Sign : « huevo », les deux mains se touchent, doigts pliés : on tient l'œuf
 huevos / œufs;2;deux;pince;neutre dehors haut;bas;bas;bas;;0.8;;Les mains s'écartent vers le bas : on casse l'œuf
+1 / uno;1;droite;index;epaule avant;avant;haut;;;1.2;;Spread the Sign : index levé devant l'épaule, paume vers l'avant
+2 / dos;1;droite;v;epaule avant;avant;haut;;;1.2;;Spread the Sign : index et majeur levés en V, paume vers l'avant
+3 / tres;1;droite;w;epaule avant;avant;haut;;;1.2;;Spread the Sign : index, majeur et annulaire levés (le pouce tient l'auriculaire), paume vers l'avant
+4 / cuatro;1;droite;quatre;epaule avant;avant;haut;;;1.2;;Spread the Sign : quatre doigts écartés, pouce replié, paume vers l'avant
+5 / cinco;1;droite;cinq;epaule avant;avant;haut;;;1.2;;Spread the Sign : main ouverte, cinq doigts écartés, paume vers l'avant
+6 / seis;1;droite;index;neutre haut droite;avant;haut;;;1.5;;Spread the Sign : deux mains devant la poitrine, la droite fait 1 (index), la gauche 5 (main ouverte), paumes vers l'avant, sans mouvement
+6 / seis;1;gauche;cinq;neutre haut gauche;avant;haut;;;1.5;;
+7 / siete;1;droite;v;neutre haut droite;avant;haut;;;1.5;;Spread the Sign : deux mains devant la poitrine, la droite fait 2 (V), la gauche 5 (main ouverte), paumes vers l'avant, sans mouvement
+7 / siete;1;gauche;cinq;neutre haut gauche;avant;haut;;;1.5;;
+8 / ocho;1;droite;w;neutre haut droite;avant;haut;;;1.5;;Spread the Sign : deux mains devant la poitrine, la droite fait 3 (index, majeur, annulaire), la gauche 5 (main ouverte), paumes vers l'avant, sans mouvement
+8 / ocho;1;gauche;cinq;neutre haut gauche;avant;haut;;;1.5;;
+9 / nueve;1;droite;quatre;neutre haut droite;avant;haut;;;1.5;;Spread the Sign : deux mains devant la poitrine, la droite fait 4 (pouce replié), la gauche 5 (main ouverte), paumes vers l'avant, sans mouvement
+9 / nueve;1;gauche;cinq;neutre haut gauche;avant;haut;;;1.5;;
+10 / diez;1;deux;cinq;neutre haut dehors;avant;haut;;;1.5;;Spread the Sign : les deux mains ouvertes, doigts écartés, devant la poitrine, paumes vers l'avant
+11 / once;1;droite;index;neutre haut centre;soi;haut;;;0.4;;Spread the Sign : l'index levé part devant la poitrine, paume vers soi
+11 / once;2;droite;index;epaule avant;avant;haut;;;0.9;;puis pivote vers le côté, paume vers l'avant (1 avec un tour du poignet)
+12 / doce;1;droite;o;epaule avant;avant;haut;;;0.4;;Spread the Sign : main fermée, doigts réunis contre le pouce, devant l'épaule
+12 / doce;2;droite;v;epaule avant;avant;haut;;;0.9;;qui s'ouvre d'un coup en V (2), paume vers l'avant
+13 / trece;1;droite;o;epaule avant;avant;haut;;;0.4;;Spread the Sign : main fermée devant l'épaule
+13 / trece;2;droite;w;epaule avant;avant;haut;;;0.9;;qui s'ouvre d'un coup en 3 (index, majeur, annulaire), paume vers l'avant
+14 / catorce;1;droite;o;epaule avant;avant;haut;;;0.4;;Spread the Sign : main fermée devant l'épaule
+14 / catorce;2;droite;quatre;epaule avant;avant;haut;;;0.9;;qui s'ouvre d'un coup en 4 (pouce replié), paume vers l'avant
+15 / quince;1;droite;o;epaule avant;avant;haut;;;0.4;;Spread the Sign : main fermée devant l'épaule
+15 / quince;2;droite;cinq;epaule avant;avant;haut;;;0.9;;qui s'ouvre d'un coup en 5, paume vers l'avant
+16 / dieciséis;1;droite;plate;neutre centre;avant;haut;;;0.4;;Spread the Sign : les deux mains se rejoignent devant la poitrine. À vérifier
+16 / dieciséis;1;gauche;plate;neutre centre;avant;haut;;;0.4;;
+16 / dieciséis;2;droite;index;neutre haut droite;avant;haut;;;1.2;;puis s'écartent : la droite fait 1 (index), la gauche 5 (main ouverte), paumes vers l'avant (comme 6, avec ce mouvement d'ouverture)
+16 / dieciséis;2;gauche;cinq;neutre haut gauche;avant;haut;;;1.2;;

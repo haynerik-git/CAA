@@ -1,8 +1,8 @@
 # Signes à vérifier
 
-Signes marqués « À vérifier » dans les fichiers, par langue. Le rapport du lot donne la vidéo de référence et les lignes à corriger dans l'atelier.
+Signes marqués « À vérifier » dans les fichiers, par langue. Le rapport du lot donne la vidéo de référence et les lignes à corriger ; la page `/avatar/validation.html` permet de les comparer à la vidéo et de les valider.
 
-## LSF (français) : 158 signes
+## LSF (français) : 206 signes
 
 - école
 - train
@@ -162,8 +162,56 @@ Signes marqués « À vérifier » dans les fichiers, par langue. Le rapport du 
 - anglais ([lot-30](lot-30.md))
 - mettre ([lot-30](lot-30.md))
 - toujours ([lot-30](lot-30.md))
+- faucon ([lot-31](lot-31.md))
+- serpent ([lot-31](lot-31.md))
+- lézard ([lot-31](lot-31.md))
+- poulpe ([lot-31](lot-31.md))
+- méduse ([lot-31](lot-31.md))
+- expliquer ([lot-31](lot-31.md))
+- sortie ([lot-31](lot-31.md))
+- cuisiner ([lot-32](lot-32.md))
+- ordinateur ([lot-32](lot-32.md))
+- sac à dessin
+- feutres ([lot-32](lot-32.md))
+- couches ([lot-32](lot-32.md))
+- violet ([lot-32](lot-32.md))
+- marron ([lot-32](lot-32.md))
+- rose ([lot-32](lot-32.md))
+- manquer ([lot-34](lot-34.md))
+- circuit voiture ([lot-34](lot-34.md))
+- anguille ([lot-33](lot-33.md))
+- anguille de feu ([lot-33](lot-33.md))
+- voiture de police ([lot-33](lot-33.md))
+- jet ski ([lot-33](lot-33.md))
+- avion de tourisme ([lot-33](lot-33.md))
+- camion de pompiers ([lot-33](lot-33.md))
+- camion de chantier ([lot-33](lot-33.md))
+- bus scolaire ([lot-33](lot-33.md))
+- skate électrique
+- regarder la télévision ([lot-33](lot-33.md))
+- sapin de Noël ([lot-35](lot-35.md))
+- décoration de Noël ([lot-35](lot-35.md))
+- Crèche de Noël ([lot-35](lot-35.md))
+- piscine ([lot-35](lot-35.md))
+- bar à tapas ([lot-35](lot-35.md))
+- soupe de légumes ([lot-35](lot-35.md))
+- fruit ([lot-35](lot-35.md))
+- bétonnière ([lot-35](lot-35.md))
+- doré ([lot-37](lot-37.md))
+- perruche ([lot-37](lot-37.md))
+- planche de surf ([lot-37](lot-37.md))
+- oeufs / œufs ([lot-37](lot-37.md))
+- kiwi ([lot-25](lot-25.md))
+- abricot ([lot-37](lot-37.md))
+- 10 / dix ([nombres](nombres.md))
+- 11 / onze ([nombres](nombres.md))
+- 12 / douze ([nombres](nombres.md))
+- 13 / treize ([nombres](nombres.md))
+- 14 / quatorze ([nombres](nombres.md))
+- 15 / quinze ([nombres](nombres.md))
+- 16 / seize ([nombres](nombres.md))
 
-## LSC (catalan) : 132 signes
+## LSC (catalan) : 141 signes
 
 - gos / chien ([lot-01](lot-01.md))
 - Medusa / Méduse ([lot-05](lot-05.md))
@@ -297,8 +345,17 @@ Signes marqués « À vérifier » dans les fichiers, par langue. Le rapport du 
 - ficar / mettre ([lot-30](lot-30.md))
 - esmorzar / déjeuner ([lot-30](lot-30.md))
 - sempre / toujours ([lot-30](lot-30.md))
+- explicar / expliquer ([lot-06](lot-06.md))
+- rentar-se les dents / se brosser les dents ([lot-32](lot-32.md))
+- posar el mitjó / mettre la chaussette ([lot-34](lot-34.md))
+- dur a l'escola / aller à l'école ([lot-34](lot-34.md))
+- anguila / anguille ([lot-33](lot-33.md))
+- arbre de Nadal / sapin de Noël ([lot-35](lot-35.md))
+- bar de tapes / bar à tapas ([lot-35](lot-35.md))
+- 3 / tres ([nombres](nombres.md))
+- 13 / tretze ([nombres](nombres.md))
 
-## LSE (espagnol) : 149 signes
+## LSE (espagnol) : 156 signes
 
 - monopatín / skateboard
 - querer / vouloir ([lot-01](lot-01.md))
@@ -449,4 +506,11 @@ Signes marqués « À vérifier » dans les fichiers, par langue. Le rapport du 
 - poner / mettre ([lot-30](lot-30.md))
 - aula / classe ([lot-30](lot-30.md))
 - siempre / toujours ([lot-30](lot-30.md))
+- rotuladores / feutres ([lot-32](lot-32.md))
+- parque de atracciones / parc d'attractions ([lot-34](lot-34.md))
+- apagar la vela / souffler la bougie ([lot-34](lot-34.md))
+- ver la televisión / regarder la télévision ([lot-33](lot-33.md))
+- adorno de Navidad / décoration de Noël ([lot-35](lot-35.md))
+- bar de tapas / bar à tapas ([lot-35](lot-35.md))
+- 16 / dieciséis ([nombres](nombres.md))
 
