@@ -164,6 +164,16 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .tile.sent img{flex:none;width:40%;height:100%;max-height:calc(var(--cell)*.9);border-radius:10px;object-fit:cover}
 .tile.sent b{text-align:left;font-size:clamp(14px,calc(var(--cell)*.11),22px)}
 .tile.void{visibility:hidden}
+/* grande case (2 × 2…) : plus grand texte, image qui prend la place */
+.tile.span{aspect-ratio:auto;height:auto!important;min-height:0}
+.tile.span b{font-size:clamp(18px,calc(var(--cell)*.2),40px)}
+.feuille .tile.span b{font-size:clamp(14px,calc(var(--ch,120px)*.12*var(--sp,1)),44px)}
+.tile.span .big{font-size:calc(var(--cell)*.2*var(--sp,1))}
+.szs{display:flex;flex-wrap:wrap;gap:8px}
+.szs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;padding:8px;border-radius:12px;border:2px solid #b7d8ef;background:#fff;font-weight:700;color:#17181c}
+.szs button[aria-pressed=true]{border-color:#17181c;outline:3px solid #17181c}
+.szs button:disabled{opacity:.35}
+.szs i{display:grid;gap:2px}.szs i u{display:block;width:10px;height:10px;border-radius:2px;background:#c9ccd3}.szs i u.on{background:#17181c}
 .cat.back{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .loading{padding:40px;font-size:20px;color:var(--mute)}
 /* pagination nb_col × nb_row */
@@ -177,6 +187,7 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .feuille .tile img{min-height:0}
 .feuille .tile b{font-size:clamp(11px,calc(var(--ch,120px)*.12),26px)}
 .feuille .tile .big{font-size:clamp(13px,calc(var(--ch,120px)*.16),34px)}
+.feuille .tile.span .big{font-size:clamp(13px,calc(var(--ch,120px)*.16*var(--sp,1)),64px)}
 .feuille .tile.sent{grid-column:auto;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .feuille .tile.sent img{width:100%;flex:1;max-height:none;object-fit:contain}
 .feuille .tile.sent b{text-align:center;font-size:clamp(11px,calc(var(--ch,120px)*.09),20px)}
@@ -601,6 +612,20 @@ function drawCats(){if(EDIT)drawEbar();if(set.ecr==='home'&&!EDIT){const t=cur==
 let sIdx=0,nSheets=1;
 /* case libre : un « + » en mode modification */
 const voidHTML=i=>EDIT?`<button class="tile add" data-i="${i}" aria-label="Ajouter dans cette case">+</button>`:'<span class="tile void"></span>';
+/* grandes cases : même règle que le serveur (board.ts, spanLayout). Une case w × h part de sa place
+   (coin en haut à gauche) dans la feuille cols × rows ; les cases recouvertes doivent être vides. */
+function spanLayout(p){const cs=p.cells,cols=p.cols,rows=p.rows,per=cols*rows,cov=new Set,eff=new Map;
+  for(let i=0;i<cs.length;i++){if(cov.has(i))continue;const c=cs[i],sz=c&&c.sz;if(!sz)continue;const [w,h]=sz,pos=i%per,r=Math.floor(pos/cols),x=pos%cols;
+    if(x+w>cols||r+h>rows)continue;const l=[];for(let dy=0;dy<h;dy++)for(let dx=0;dx<w;dx++)if(dx||dy)l.push(i+dy*cols+dx);
+    if(l.some(j=>cov.has(j)||(cs[j]&&cs[j].k!=='e')))continue;eff.set(i,sz);l.forEach(j=>cov.add(j))}
+  return {eff,cov}}
+let SPAN=null;
+/* place une grande case : position exacte dans une feuille, sinon « span » dans la grille qui coule */
+function spanStyle(h,i,fixed,p){const sz=SPAN&&SPAN.eff.get(i);if(!sz)return h;const [w,hh]=sz;
+  let st=`--sp:${Math.min(w,hh)};`;if(fixed){const pos=i%(p.cols*p.rows);st+=`grid-column:${pos%p.cols+1}/span ${w};grid-row:${Math.floor(pos/p.cols)+1}/span ${hh};`}else st+=`grid-column:span ${w};grid-row:span ${hh};`;
+  h=h.replace('class="tile','class="tile span');return h.includes('style="')?h.replace('style="',`style="${st}`):h.replace('class="tile',`style="${st}" class="tile`)}
+function cellsHTML(p,a,b,fixed){let h='';for(let j=a;j<b;j++){if(SPAN.cov.has(j))continue;
+  if(j>=p.cells.length){if(fixed)h+=voidHTML(j);continue}const c=p.cells[j];if(!c&&!fixed)continue;h+=spanStyle(cellHTML(c,j),j,fixed,p)}return h}
 function cellHTML(c,i){
   if(EDIT&&c&&(c.k==='e'||c.k==='x'))return c.k==='e'?voidHTML(i):`<button class="tile add" data-i="${i}" disabled title="Case d'un autre type : modifiable dans l'ancienne application">?</button>`;
   let h=cellHTML0(c,i);
@@ -625,7 +650,7 @@ function drawGrid(keep){const g=$('grid'),area=$('area');if(!keep)sIdx=0;
     `<button class="tile link" style="--c:#5b6474" data-go="hist"><span class="sym"><svg viewBox="0 0 24 24" width="60%" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Mes phrases</b></button>`;g.scrollTop=0;if(set.scan)buildScan();return}
   if(cur==='hist'){g.className='grid';g.innerHTML='<div class="sec">Mes dernières phrases</div>'+(hist.length?hist.map((p,i)=>`<button class="tile phrase" style="--c:var(--misc)" data-h="${i}">${esc(p)}</button>`).join(''):'<p class="note">Les phrases dites avec « Dire » apparaîtront ici.</p>');g.scrollTop=0}
   else if(set.lay!=='old'&&set.adir!=='h'){const p=PAGES[cur],inf=infOn(),toEnd=keep&&sIdx>=9999;sIdx=0;g.className='grid'+(inf?' vinf':'');
-    g.innerHTML=(inf?vpeekHTML(adj(-1),-1):'')+p.cells.map((c,i)=>c?cellHTML(c,i):'').join('')+(EDIT?voidHTML(p.cells.length):'')+(inf?vpeekHTML(adj(1),1):'');
+    SPAN=spanLayout(p);g.innerHTML=(inf?vpeekHTML(adj(-1),-1):'')+cellsHTML(p,0,p.cells.length,false)+(EDIT?voidHTML(p.cells.length):'')+(inf?vpeekHTML(adj(1),1):'');
     if(inf){const top=g.querySelector('.vpeek.up'),bot=g.querySelector('.vpeek.down');
       const need=g.clientHeight+top.offsetHeight+40-g.scrollHeight;if(need>0)bot.style.minHeight=(bot.offsetHeight+need)+'px';
       vLock=true;g.scrollTop=toEnd?Math.max(top.offsetHeight+2,g.scrollHeight-g.clientHeight-bot.offsetHeight-20):top.offsetHeight+2;setTimeout(()=>vLock=false,250)}
@@ -633,8 +658,9 @@ function drawGrid(keep){const g=$('grid'),area=$('area');if(!keep)sIdx=0;
   else{const p=PAGES[cur],auto=set.lay!=='old',per=auto?Infinity:p.cols*p.rows,inNav=infOn();nSheets=auto?1:Math.max(1,Math.ceil((p.cells.length+(EDIT?1:0))/per));if(sIdx>=nSheets)sIdx=nSheets-1;
     g.className='grid paged'+(set.pg==='swipe'&&!EDIT?'':' lock');g.style.setProperty('--cols',p.cols);g.style.setProperty('--rows',p.rows);
     let h='';off=inNav?1:0;if(inNav)h+=peekHTML(adj(-1),-1);
-    if(auto)h+=`<div class="feuille auto"><div class="agrid">${p.cells.map((c,i)=>c?cellHTML(c,i):'').join('')}${EDIT?voidHTML(p.cells.length):''}</div></div>`;
-    else for(let k=0;k<nSheets;k++){let cells='';for(let j=k*per;j<(k+1)*per;j++)cells+=j<p.cells.length?cellHTML(p.cells[j],j):voidHTML(j);h+=`<div class="feuille" aria-label="Feuille ${k+1} sur ${nSheets}">${cells}</div>`}
+    SPAN=spanLayout(p);
+    if(auto)h+=`<div class="feuille auto"><div class="agrid">${cellsHTML(p,0,p.cells.length,false)}${EDIT?voidHTML(p.cells.length):''}</div></div>`;
+    else for(let k=0;k<nSheets;k++)h+=`<div class="feuille" aria-label="Feuille ${k+1} sur ${nSheets}">${cellsHTML(p,k*per,(k+1)*per,true)}</div>`;
     if(inNav)h+=peekHTML(adj(1),1);
     g.innerHTML=h;const sh=g.children[off];if(sh)g.style.setProperty('--ch',auto?(SIZES[set.size]*1.08)+'px':((sh.clientHeight-30)/p.rows)+'px');
     if((set.pg!=='swipe'||EDIT)&&(nSheets>1||inNav))area.className='area tabs';
@@ -953,7 +979,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('edlg').classList
 function pushUndo(u){UNDO.push(u);if(UNDO.length>30)UNDO.shift();drawEbar()}
 /* opérations qui remettent la case i dans son état actuel */
 function restoreOps(i){const c=PAGES[cur].cells[i],k=c&&['w','s','p'].includes(c.k)?c.k:'e',ops=[['PUT',`/cells/${i}`,k==='e'?{k:'e'}:{k,ref:k==='p'?c.to:c.id}]];
-  if(c&&c.h)ops.push(['PATCH',`/cells/${i}`,{hidden:true}]);return ops}
+  if(c&&c.h)ops.push(['PATCH',`/cells/${i}`,{hidden:true}]);if(c&&c.sz)ops.push(['PATCH',`/cells/${i}`,{size:c.sz}]);return ops}
 const cellName=i=>{const c=PAGES[cur].cells[i];return !c||c.k==='e'||c.k==='x'?'case vide':L(c.k==='p'?PAGES[c.to]:c)};
 async function undo(){const u=UNDO.pop();if(!u)return;drawEbar();
   try{if(u.page){for(const [m,path,b] of u.ops)await api(m,path,b);await reloadEdit(u.page);drawCats();drawGrid(true);return}
@@ -973,16 +999,27 @@ function openCell(i){const c=PAGES[cur].cells[i];
     ${c.k==='w'?'<button class="pri" data-a="word">Modifier ce mot : nom, image, couleur, signe</button>':''}
     ${c.k==='s'?'<button class="pri" data-a="sent">Modifier cette phrase : texte, image</button>':''}
     ${c.k==='p'?'<button class="pri" data-a="open">Ouvrir cette page</button>':''}
+    ${sizeHTML(c,i)}
     <button class="sec2" data-a="move">Déplacer vers une autre case…</button>
     <button class="sec2" data-a="repl">Remplacer par autre chose</button>
     <button class="sec2" data-a="hide">${c.h?'Afficher à nouveau':'Masquer (la case garde sa place)'}</button>
     <button class="sec2" data-a="del">Retirer de la page</button>
     <div class="gerr" role="alert"></div><button class="sec2" data-a="x">Annuler</button>`);
   $('ebox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(a==='sz'){const sz=b.dataset.sz.split('x').map(Number),old=c.sz||[1,1];if(sz[0]===old[0]&&sz[1]===old[1])return;
+      cellOp('PATCH',`/cells/${i}`,{size:sz},{label:`taille de « ${name} »`,ops:[['PATCH',`/cells/${i}`,{size:old}]]});return}
     if(a==='x')closeDlg();else if(a==='word')itemForm('w',c.id,i);else if(a==='sent')itemForm('s',c.id,i);else if(a==='open'){closeDlg();go(c.to,true)}
     else if(a==='repl')showAdd(i);else if(a==='move'){MOVE={pageId:cur,from:i,label:name};closeDlg();drawEbar();drawGrid(true)}
     else if(a==='hide')cellOp('PATCH',`/cells/${i}`,{hidden:!c.h},{label:`${c.h?'afficher':'masquer'} « ${name} »`,ops:[['PATCH',`/cells/${i}`,{hidden:!!c.h}]]});
     else if(a==='del')cellOp('PUT',`/cells/${i}`,{k:'e'},{label:`retirer « ${name} »`,ops:restoreOps(i)})}}
+
+/* taille d'une case : choix qui tiennent dans la feuille à cet endroit (le serveur vérifie que les cases recouvertes sont vides) */
+const SIZES_CELL=[[1,1],[2,1],[1,2],[2,2],[3,2],[3,3]];
+function sizeHTML(c,i){const p=PAGES[cur];if(!p||!p.cols||c.k==='x')return '';const per=p.cols*p.rows,pos=i%per,r=Math.floor(pos/p.cols),x=pos%p.cols,cur0=c.sz||[1,1];
+  const bt=SIZES_CELL.map(([w,h])=>{const fit=x+w<=p.cols&&r+h<=p.rows,on=w===cur0[0]&&h===cur0[1];
+    const pic=`<i style="grid-template-columns:repeat(3,10px)">${Array.from({length:9},(_,k)=>`<u class="${k%3<w&&Math.floor(k/3)<h?'on':''}"></u>`).join('')}</i>`;
+    return `<button data-a="sz" data-sz="${w}x${h}" aria-pressed="${on}"${fit||on?'':' disabled title="Pas assez de place à cet endroit"'}>${pic}${w} × ${h}</button>`}).join('');
+  return `<div><p style="font-weight:700;margin:8px 0 6px">Taille de la case</p><div class="szs">${bt}</div><p class="muted">Une grande case prend la place des cases vides à sa droite et en dessous.</p></div>`}
 
 /* choisir ce qui va dans une case : mot ou phrase (existant ou nouveau), lien vers une page */
 function showAdd(i,tab){tab=tab||'w';

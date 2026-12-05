@@ -29,6 +29,38 @@ function grammarRole(fr: string, typeId: number | null): 'pron' | 'verb' | 'adj'
   return 'noun';
 }
 
+/** page_order.size_cell : « 2x2 » → [2, 2] ; vide ou 1 × 1 → null. */
+export function parseSize(v: string | null | undefined): [number, number] | null {
+  const m = /^\s*(\d)\s*[x×*]\s*(\d)\s*$/i.exec(v ?? '');
+  if (!m) return null;
+  const w = Number(m[1]), h = Number(m[2]);
+  return w >= 1 && h >= 1 && w * h > 1 ? [w, h] : null;
+}
+
+/**
+ * Grandes cases d'une page. Une case de taille w × h, à la position i, occupe à partir de sa
+ * place (coin en haut à gauche) w colonnes et h lignes de la même feuille (nb_col × nb_row).
+ * Les cases qu'elle recouvre doivent être vides ; sinon, ou si elle dépasse le bord de la
+ * feuille, elle reste en 1 × 1. Même règle dans l'application (index.html, spanLayout).
+ *   size(i) : taille demandée ; filled(i) : la case i a un contenu.
+ */
+export function spanLayout(n: number, cols: number, rows: number, size: (i: number) => [number, number] | null, filled: (i: number) => boolean) {
+  const per = cols * rows, cov = new Set<number>(), eff = new Map<number, [number, number]>();
+  for (let i = 0; i < n; i++) {
+    if (cov.has(i)) continue;
+    const sz = size(i);
+    if (!sz) continue;
+    const [w, h] = sz, pos = i % per, r = Math.floor(pos / cols), c = pos % cols;
+    if (c + w > cols || r + h > rows) continue;
+    const list: number[] = [];
+    for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) if (dx || dy) list.push(i + dy * cols + dx);
+    if (list.some((j) => cov.has(j) || (j < n && filled(j)))) continue;
+    eff.set(i, sz);
+    for (const j of list) cov.add(j);
+  }
+  return { eff, cov };
+}
+
 export const mediaUrl = (filename: string | null) => (filename ? `/media/${encodeURIComponent(filename)}` : null);
 
 type Labels = Record<string, string>;
@@ -41,6 +73,8 @@ export interface BoardCell {
   t?: number | null;
   /** case masquée (mode édition seulement) */
   h?: 1;
+  /** grande case : [colonnes, lignes] qu'elle occupe (absent = 1 × 1) */
+  sz?: [number, number];
   [lang: string]: unknown;
 }
 export interface BoardPage {
@@ -67,11 +101,11 @@ export async function buildBoard(profileId: number, opts: { edit?: boolean } = {
   const pageIds = pages.map((p) => p.id);
 
   const cells = await query<{
-    page_id: number; type: string; hidden: number | null; page_picto_id: number | null;
+    page_id: number; type: string; hidden: number | null; page_picto_id: number | null; size_cell: string | null;
     word_id: number | null; w_name: string | null; w_file: string | null; w_type: number | null;
     sentence_id: number | null; s_name: string | null; s_file: string | null;
   }>(
-    `SELECT o.page_id, o.type, o.hidden, o.page_picto_id,
+    `SELECT o.page_id, o.type, o.hidden, o.page_picto_id, o.size_cell,
             w.id AS word_id, w.name AS w_name, w.filename AS w_file, w.type_id AS w_type,
             s.id AS sentence_id, s.name AS s_name, s.filename AS s_file
        FROM page_order o
@@ -125,6 +159,8 @@ export async function buildBoard(profileId: number, opts: { edit?: boolean } = {
     } else if (c.type === 'sentence' && c.sentence_id) {
       cell = { k: 's', id: c.sentence_id, ...withFallback(sentTr.get(c.sentence_id), c.s_name ?? ''), img: mediaUrl(c.s_file) };
     }
+    const sz = parseSize(c.size_cell);
+    if (cell && sz) cell.sz = sz;
     if (!edit) { list.push(c.hidden === 1 ? null : cell); continue; }
     if (!cell) cell = { k: c.type === 'empty' || c.type === 'word' || c.type === 'sentence' || c.type === 'page' ? 'e' : 'x' };
     if (c.hidden === 1 && cell.k !== 'e') cell.h = 1;

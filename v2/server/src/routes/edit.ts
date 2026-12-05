@@ -5,7 +5,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { PoolConnection } from 'mysql2/promise';
 import { z } from 'zod';
 import { HttpError, requireEditor } from '../auth.js';
-import { buildBoard, CMAP, mediaUrl } from '../board.js';
+import { buildBoard, CMAP, mediaUrl, parseSize, spanLayout } from '../board.js';
 import { config } from '../config.js';
 import { execute, pool, query } from '../db.js';
 
@@ -27,7 +27,7 @@ const params = (req: FastifyRequest) => z.object({ id: int, pageId: int.optional
 const MAX_CELLS = 200;
 const LANG_NAMES = /^[a-z]{2}$/;
 
-interface Row { id: number; type: string; hidden: number | null }
+interface Row { id: number; type: string; hidden: number | null; size_cell?: string | null }
 
 export async function editRoutes(app: FastifyInstance): Promise<void> {
   /** Tableau en vue « édition » : cases masquées et vides comprises. */
@@ -68,26 +68,54 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
         await ownPage(id, body.ref); type = 'page'; cols.page_picto_id = body.ref;
       }
     }
+    const grid = await pageGrid(pageId!);
     await withPage(pageId!, async (rows, db) => {
       await padTo(db, pageId!, rows, index!);
+      const before = layout(rows, grid);
+      if (type !== 'empty' && before.cov.has(index!)) throw new HttpError(409, 'Cette case est recouverte par une grande case : réduisez-la ou déplacez-la d\'abord');
+      rows[index!].type = type;
+      // une case vidée redevient 1 × 1 ; remplacer le contenu d'une grande case garde sa taille
+      if (type === 'empty') rows[index!].size_cell = null;
+      keepSpans(before, layout(rows, grid), index!);
       await db.execute(
-        'UPDATE page_order SET type = ?, word_id = ?, sentence_id = ?, page_picto_id = ?, user_categories_id = NULL, youtube_id = NULL, action_id = NULL, hidden = 0 WHERE id = ?',
-        [type, cols.word_id, cols.sentence_id, cols.page_picto_id, rows[index!].id],
+        'UPDATE page_order SET type = ?, word_id = ?, sentence_id = ?, page_picto_id = ?, user_categories_id = NULL, youtube_id = NULL, action_id = NULL, hidden = 0, size_cell = ? WHERE id = ?',
+        [type, cols.word_id, cols.sentence_id, cols.page_picto_id, rows[index!].size_cell ?? null, rows[index!].id],
       );
     });
     return pageOf(id, pageId!);
   });
 
-  /** Masque / affiche une case (elle garde sa place). */
+  /**
+   * Masque / affiche une case (elle garde sa place), ou change sa taille : size [colonnes, lignes],
+   * [1, 1] pour une case normale. Une grande case doit tenir dans la feuille et ne recouvrir que des cases vides.
+   */
   app.patch('/api/profiles/:id/pages/:pageId/cells/:index', async (req) => {
     const { id, pageId, index } = params(req);
     await requireEditor(req, id);
-    const { hidden } = z.object({ hidden: z.boolean() }).parse(req.body);
+    const dim = z.number().int().min(1).max(6);
+    const b = z.object({ hidden: z.boolean().optional(), size: z.tuple([dim, dim]).optional() })
+      .refine((x) => x.hidden !== undefined || x.size, 'Rien à changer').parse(req.body);
     await ownPage(id, pageId!);
+    const grid = await pageGrid(pageId!);
     await withPage(pageId!, async (rows, db) => {
       const row = rows[index!];
       if (!row) throw new HttpError(404, 'Case introuvable');
-      await db.execute('UPDATE page_order SET hidden = ? WHERE id = ?', [hidden ? 1 : 0, row.id]);
+      if (b.hidden !== undefined) await db.execute('UPDATE page_order SET hidden = ? WHERE id = ?', [b.hidden ? 1 : 0, row.id]);
+      if (b.size) {
+        const [w, h] = b.size, big = w * h > 1;
+        if (big) {
+          if (row.type === 'empty') throw new HttpError(400, 'Mettez d\'abord quelque chose dans la case');
+          const per = grid.cols * grid.rows, pos = index! % per, r = Math.floor(pos / grid.cols), c = pos % grid.cols;
+          if (c + w > grid.cols || r + h > grid.rows) throw new HttpError(400, `Pas assez de place : une case ${w} × ${h} dépasse le bord de la page à cet endroit. Déplacez-la plus à gauche ou plus haut.`);
+          await padTo(db, pageId!, rows, index! + (h - 1) * grid.cols + w - 1);
+        }
+        const before = layout(rows, grid);
+        row.size_cell = big ? `${w}x${h}` : null;
+        const after = layout(rows, grid);
+        if (big && !after.eff.has(index!)) throw new HttpError(409, `Les cases que la grande case recouvrirait (${w} × ${h}) doivent être vides : déplacez ou retirez d'abord ce qui s'y trouve.`);
+        keepSpans(before, after, index!);
+        await db.execute('UPDATE page_order SET size_cell = ? WHERE id = ?', [row.size_cell, row.id]);
+      }
     });
     return pageOf(id, pageId!);
   });
@@ -100,9 +128,19 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
     if (Math.max(from, to) >= MAX_CELLS) throw new HttpError(400, 'Position trop grande');
     await ownPage(id, pageId!);
     if (from !== to) {
+      const grid = await pageGrid(pageId!);
       await withPage(pageId!, async (rows, db) => {
         await padTo(db, pageId!, rows, Math.max(from, to));
+        const before = layout(rows, grid);
+        // une grande case peut glisser sur ses propres cases recouvertes (ex. d'une case vers la droite)
+        const own = rows[from].size_cell, others = (rows[from].size_cell = null, layout(rows, grid));
+        rows[from].size_cell = own;
+        if (others.cov.has(to) || before.cov.has(from)) throw new HttpError(409, 'Cette case est recouverte par une grande case');
         [rows[from], rows[to]] = [rows[to], rows[from]];
+        const after = layout(rows, grid);
+        const moved = [from, to].find((i) => parseSize(rows[i].size_cell) && !after.eff.has(i));
+        if (moved !== undefined) throw new HttpError(409, 'Pas assez de place ici pour cette grande case : il faut des cases vides à droite et en dessous, sans dépasser le bord.');
+        keepSpans(before, after, -1, new Map([[from, to], [to, from]]));
         await renumber(db, rows);
       });
     }
@@ -367,12 +405,31 @@ async function pageOf(profileId: number, pageId: number) {
   return b.pages.find((p) => p.id === pageId);
 }
 
+/** Colonnes et lignes d'une feuille de la page (mêmes valeurs par défaut que le tableau). */
+async function pageGrid(pageId: number): Promise<{ cols: number; rows: number }> {
+  const r = await query<{ nb_col: number | null; nb_row: number | null }>('SELECT nb_col, nb_row FROM page WHERE id = ?', [pageId]);
+  return { cols: r[0]?.nb_col || 5, rows: r[0]?.nb_row || 4 };
+}
+const layout = (rows: Row[], g: { cols: number; rows: number }) =>
+  spanLayout(rows.length, g.cols, g.rows, (i) => parseSize(rows[i].size_cell), (i) => rows[i].type !== 'empty');
+/**
+ * Une modification ne doit pas réduire en silence une grande case existante (sauf celle qu'on
+ * modifie, `self`). `moved` : nouvelle place des cases échangées.
+ */
+function keepSpans(before: ReturnType<typeof layout>, after: ReturnType<typeof layout>, self: number, moved = new Map<number, number>()): void {
+  for (const [i, sz] of before.eff) {
+    if (i === self) continue;
+    const j = moved.get(i) ?? i, now = after.eff.get(j);
+    if (!now || now[0] !== sz[0] || now[1] !== sz[1]) throw new HttpError(409, 'Une grande case occupe cet endroit : réduisez-la ou déplacez-la d\'abord');
+  }
+}
+
 /** Exécute fn dans une transaction, sur les cases de la page dans l'ordre affiché (verrouillées). */
 async function withPage(pageId: number, fn: (rows: Row[], db: PoolConnection) => Promise<void>): Promise<void> {
   const db = await pool.getConnection();
   try {
     await db.beginTransaction();
-    const [res] = await db.query('SELECT id, type, hidden FROM page_order WHERE page_id = ? ORDER BY order_display, id FOR UPDATE', [pageId!]);
+    const [res] = await db.query('SELECT id, type, hidden, size_cell FROM page_order WHERE page_id = ? ORDER BY order_display, id FOR UPDATE', [pageId!]);
     await fn(res as Row[], db);
     await db.commit();
   } catch (e) {
@@ -387,7 +444,7 @@ async function withPage(pageId: number, fn: (rows: Row[], db: PoolConnection) =>
 async function padTo(db: PoolConnection, pageId: number, rows: Row[], index: number): Promise<void> {
   while (rows.length <= index) {
     const [r] = await db.execute("INSERT INTO page_order (page_id, type, target_id, order_display, hidden) VALUES (?, 'empty', 0, ?, 0)", [pageId, rows.length]);
-    rows.push({ id: (r as { insertId: number }).insertId, type: 'empty', hidden: 0 });
+    rows.push({ id: (r as { insertId: number }).insertId, type: 'empty', hidden: 0, size_cell: null });
   }
   await renumber(db, rows);
 }

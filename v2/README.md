@@ -232,6 +232,10 @@ Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou t
 - toucher une case : modifier le mot, le remplacer, le **masquer** (il garde sa place) ou le **retirer**
   (la case devient vide : les autres pictos ne bougent pas, l'enfant garde ses repères) ;
 - **glisser** une case sur une autre : elles échangent leur place ;
+- **taille de la case** (1 × 1, 2 × 1, 1 × 2, 2 × 2, 3 × 2, 3 × 3) : une grande case part de sa place
+  (coin en haut à gauche) et prend les cases **vides** à sa droite et en dessous, sans dépasser le bord
+  de la feuille (nb_col × nb_row). Gardé dans `page_order.size_cell` (« 2x2 »). Si la page change de
+  taille ou qu'une case recouverte se remplit, la grande case redevient 1 × 1 à l'affichage ;
 - toucher une case vide **+** : y mettre un mot existant (recherche), une phrase, un lien vers une page,
   ou **créer un nouveau mot** : nom, couleur (type de mot), traductions, et une image —
   pictogramme **ARASAAC**, **photo** prise avec la tablette ou image importée (réduite à 512 px) ;
@@ -254,7 +258,7 @@ aussi dans l'ancienne application. Les images sont enregistrées dans `assets/im
 | GET | `/api/profiles/:id/editor/meta` | langues et types de mots |
 | GET | `/api/profiles/:id/editor/words?q=` · `/sentences?q=` · `/arasaac?q=&lang=` | recherche |
 | GET / POST / PUT | `/api/profiles/:id/editor/words[/:wordId]` | lire, créer, modifier un mot |
-| PUT / PATCH | `/api/profiles/:id/pages/:pageId/cells/:index` | contenu / masquage d'une case |
+| PUT / PATCH | `/api/profiles/:id/pages/:pageId/cells/:index` | contenu / masquage (`hidden`) ou taille (`size: [col, lignes]`) d'une case |
 | POST | `/api/profiles/:id/pages/:pageId/move` `{from, to}` | échanger deux cases |
 | GET / POST / PUT | `/api/profiles/:id/editor/sentences[/:sentenceId]` | lire, créer, modifier une phrase |
 | POST / PUT / DELETE | `/api/profiles/:id/pages[/:pageId]` | créer, régler, supprimer une page |
