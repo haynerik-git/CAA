@@ -613,3 +613,57 @@ banane;2;gauche;index;neutre centre haut;soi;haut;;;1.4;;
 banane;2;droite;pince;autre main;avant;bas;bas;2;1.4;;Elle descend deux fois : on épluche la banane
 toujours;1;droite;index;epaule avant haut;avant;haut;cercle;2;1.2;;Elix : index levé à hauteur de l'épaule qui tourne en petits cercles. À vérifier
 cœur;1;droite;cinq;poitrine proche gauche;soi;gauche;;;1;;Elix : main ouverte posée sur le cœur, le majeur plié touche la poitrine
+girafe;1;gauche;plate;cou bas;soi;droite;;;0.4;;Spread the Sign : main gauche à plat à la base du cou
+girafe;1;droite;c;cou avant;soi;haut;;;0.4;;Main droite arrondie devant le cou
+girafe;2;droite;c;tete haut avant;soi;haut;haut;;0.9;;La main droite monte jusqu'au-dessus de la tête : le long cou
+renard;1;droite;c;nez avant;dedans;avant;;;0.4;;Spread the Sign : main ouverte autour du nez
+renard;2;droite;bec;nez loin;dedans;avant;avant + fermer;;0.7;;Elle part vers l'avant en se fermant en bec : le museau pointu
+faucon;1;droite;crochet;nez avant;dedans;haut;;;0.5;;Spread the Sign : index crochu devant le nez : le bec crochu. À vérifier
+faucon;2;droite;griffe;neutre haut avant;bas;avant;bas;;0.7;;La main en griffe, paume en bas, descend : les serres
+serpent;1;droite;v;menton avant;bas;avant;;;0.4;;Spread the Sign : main en V aux doigts pliés devant le menton : les crochets
+serpent;2;droite;v;neutre haut loin;bas;avant;avant + zigzag;2;1.2;;Elle avance en ondulant. À vérifier
+lézard;1;droite;v;poitrine gauche;soi;haut;;;0.4;;Spread the Sign : main en V devant la poitrine
+lézard;2;droite;v;tempe dehors avant;avant;haut;haut;;0.8;;Elle monte à côté de la tête, comme un lézard qui grimpe le mur. À vérifier
+poisson-chat;1;droite;plate;neutre haut avant;dedans;avant;avant + balancer;2;0.9;;Spread the Sign : « poisson », la main à plat avance en ondulant
+poisson-chat;2;deux;pince;bouche dehors;avant;dedans;;;0.4;;Puis « chat » : les deux mains pincent près de la bouche
+poisson-chat;3;deux;v;joue dehors;avant;haut dehors;dehors;;0.7;;Elles s'écartent vers les joues : les moustaches
+cafard;1;gauche;plate;neutre;bas;dedans;;;0.4;;Spread the Sign : main gauche à plat, paume en bas
+cafard;1;droite;griffe;dos autre main;bas;bas;agiter doigts + avant;2;1.2;sourcils froncés;Main droite en griffe sur le dos de la main gauche, les doigts trottinent : l'insecte qui court
+poulpe;1;droite;cinq;poitrine haut avant dehors;bas;bas;agiter doigts + haut;2;1.3;;Spread the Sign : deux mains ouvertes, doigts vers le bas qui remuent : les tentacules. À vérifier
+poulpe;1;gauche;cinq;poitrine haut avant dehors;bas;bas;agiter doigts + bas;2;1.3;;Les mains montent et descendent en alternance
+méduse;1;droite;v;poitrine haut avant dehors;bas;bas;agiter doigts + bas;2;1.2;;Spread the Sign : deux mains en V, doigts vers le bas : les filaments. À vérifier
+méduse;1;gauche;v;neutre haut avant dehors;bas;bas;agiter doigts + haut;2;1.2;;Elles flottent en alternance
+ballon;1;deux;cinq;neutre haut centre;avant;haut;;;0.4;;Spread the Sign : deux mains ouvertes jointes en haut
+ballon;2;deux;c;neutre dehors;dedans;haut;;;0.5;;Elles s'écartent et dessinent le tour de la boule
+ballon;3;deux;cinq;neutre bas centre;haut;avant;;;0.5;;Elles se rejoignent en bas, paumes vers le haut
+peindre;1;gauche;plate;neutre;droite;haut;;;0.4;;Spread the Sign : main gauche à plat, paume vers la droite : le mur
+peindre;1;droite;plate;autre main;gauche;haut;haut;3;1.4;;La main droite passe de haut en bas contre la paume gauche, comme un pinceau
+amer;1;droite;griffe;bouche;soi;gauche;agiter doigts;2;0.8;sourcils froncés;Spread the Sign : main en griffe devant la bouche, grimace
+amer;2;droite;griffe;poitrine;soi;gauche;bas;;0.5;sourcils froncés;Elle descend vers la poitrine
+expliquer;1;deux;v;poitrine haut avant;dedans;haut;cercle;2;1.2;;Spread the Sign : deux mains en V, doigts pliés, face à face, qui tournent en alternance. À vérifier
+sortie;1;gauche;plate;neutre;bas;dedans;;;0.4;;Spread the Sign : main gauche à plat devant le ventre
+sortie;1;droite;plate;neutre bas centre;soi;haut;;;0.4;;Main droite sous la main gauche
+sortie;2;droite;plate;epaule avant dehors haut;soi;haut;dehors + haut;;0.8;sourcils levés;Elle sort vers le côté et monte : sortir. À vérifier
+brosser les dents;1;droite;index;bouche bas avant;soi;dedans;dehors;3;1.4;;Spread the Sign : index tendu à l'horizontale devant la bouche, va et vient comme une brosse à dents
+cuisiner;1;deux;cinq;neutre haut avant;bas;avant bas;;;0.35;;Spread the Sign : deux mains doigts écartés, paumes vers le bas. À vérifier
+cuisiner;2;droite;cinq;neutre haut avant;bas;avant bas;haut;3;1.4;;Les mains montent et descendent en alternance
+cuisiner;2;gauche;cinq;neutre haut avant;bas;avant bas;bas;3;1.4;;
+ordinateur;1;deux;cinq;neutre avant;bas;avant;agiter doigts;3;1;;Spread the Sign : les doigts tapent sur un clavier. À vérifier
+ordinateur;2;deux;cinq;neutre haut dehors;avant dedans;haut;;;0.7;;Puis les deux mains s'ouvrent, doigts vers le haut, de part et d'autre de l'écran
+sac à dessin;1;droite;poing;neutre avant dehors;soi;avant bas;;;1;;Spread the Sign, signe « sac » : le poing tient la poignée d'un sac, le bras tendu. À vérifier (signe général du sac)
+feutres;1;gauche;plate;neutre centre;haut;avant dedans;;;0.4;;Spread the Sign : main gauche à plat, paume vers le haut. À vérifier
+feutres;1;droite;pince;autre main;bas;avant;zigzag;2;1.2;;La main droite tient le feutre et colorie sur la paume
+livre;1;deux;plate;neutre centre;dedans;haut;;;0.4;;Spread the Sign : les deux mains jointes, paume contre paume
+livre;2;deux;plate;neutre centre;soi haut;haut avant;;;0.6;;Elles s'ouvrent comme un livre
+couches;1;gauche;plate;ventre dehors;soi;bas;;;0.4;;Spread the Sign : main gauche sur la hanche. À vérifier
+couches;1;droite;cinq;ventre;soi;bas;;;1;;Main droite doigts écartés en bas du ventre : la couche
+noir;1;droite;index;front dedans;bas;dedans;dehors;;1;;Spread the Sign : index à l'horizontale sur le front, glisse vers l'extérieur
+rouge;1;droite;index;bouche;soi;haut;;;0.35;;Spread the Sign : index posé sur les lèvres
+rouge;2;droite;index;menton;soi;haut;bas;;0.6;;Il glisse vers le menton
+violet;1;droite;v;joue haut dehors;avant;haut;;;0.4;;Spread the Sign : main en V levée près du visage. À vérifier
+violet;2;droite;v;neutre haut;avant;haut;;;0.6;;Elle descend devant la poitrine
+marron;1;droite;a;menton;bas;dedans;cercle;2;1.2;;Spread the Sign : poing contre le menton, petit mouvement de frottement. À vérifier
+rose;1;droite;index;menton dehors;soi;dedans;;;0.4;;Spread the Sign : index sous le menton
+rose;2;droite;index;joue;soi;haut;;;0.6;;Il monte toucher la joue. À vérifier
+plage;1;deux;bec;neutre avant;haut;avant;agiter doigts;2;1;;Spread the Sign : le sable qui file entre les doigts, paumes vers le haut
+plage;2;deux;plate;neutre dehors;bas;avant;dehors;;0.9;;Puis les mains à plat s'écartent : l'étendue de la plage
