@@ -3,84 +3,207 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CAA Loui – Validation des signes</title>
+<title>CAA Loui – Signes de l'avatar</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
-body{font:15px/1.45 system-ui,sans-serif;background:#f4f6fb;color:#17181c;display:flex;flex-direction:column}
+body{font:16px/1.45 system-ui,sans-serif;background:#f4f6fb;color:#17181c;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
 header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:#2b4f9c;color:#fff}
-header h1{margin:0 8px 0 0;font-size:18px}
-header select,header input{font:inherit;border-radius:10px;border:0;padding:7px 10px}
+header h1{margin:0 6px 0 0;font-size:19px}
+header select,header input{font:inherit;border-radius:10px;border:0;padding:8px 10px}
 header input{flex:1;min-width:140px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{font:inherit;border:0;border-radius:999px;padding:6px 11px;background:#3d63b5;color:#fff;cursor:pointer}
+.chip{border:0;border-radius:999px;padding:7px 12px;background:#3d63b5;color:#fff}
 .chip.on{background:#ffe07a;color:#3b2f00;font-weight:700}
+#newsign{background:#fff;color:#2b4f9c;font-weight:700;border:0;border-radius:10px;padding:8px 12px}
 #count{font-size:13px;opacity:.9}
-.wrap{flex:1;display:grid;grid-template-columns:260px 1fr;min-height:0}
-@media(max-width:900px){.wrap{grid-template-columns:1fr}#list{max-height:30vh}}
+.wrap{flex:1;display:grid;grid-template-columns:240px 1fr;min-height:0}
+@media(max-width:900px){.wrap{grid-template-columns:1fr}#list{max-height:28vh}}
 #list{overflow:auto;border-right:1px solid #d7deeb;background:#fff}
-#list button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:8px 12px;border-bottom:1px solid #eef1f7;cursor:pointer}
+#list button{all:unset;box-sizing:border-box;display:flex;gap:8px;align-items:center;width:100%;padding:9px 12px;border-bottom:1px solid #eef1f7;cursor:pointer}
 #list button:hover{background:#eef3ff}#list button.cur{background:#ffe9a8}
-#list .b{margin-left:auto;font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.b{margin-left:auto;font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
 .b.valide{background:#d9f2df;color:#13612a}.b.a-revoir{background:#ffe1c2;color:#7a3a00}.b.retire{background:#eee;color:#666;text-decoration:line-through}
-.b.verif{background:#fff4cc;color:#6b5200}.b.ok{background:#eef1f7;color:#4a4f5a}.b.mod{background:#dfe8ff;color:#1f3f8a}
-main{overflow:auto;padding:14px 16px 40px}
+.b.verif{background:#fff4cc;color:#6b5200}.b.ok{background:#eef1f7;color:#4a4f5a}
+main{overflow:auto;padding:14px 16px 110px}
 .empty{color:#666;padding:30px;text-align:center}
-h2{margin:0 0 6px;font-size:22px}
-.meta{color:#4a4f5a;font-size:13px;margin-bottom:10px}
-.panes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:1100px){.panes{grid-template-columns:1fr}}
-.pane{background:#fff;border-radius:16px;padding:10px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.pane h3{margin:2px 4px 8px;font-size:15px}
-.vid{aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#bbb;text-align:center;padding:0}
-.vid video{width:100%;height:100%;object-fit:contain}
+h2{margin:0;font-size:24px}
+.meta{color:#4a4f5a;font-size:14px;margin:4px 0 12px}
+.layout{display:grid;grid-template-columns:minmax(300px,40%) 1fr;gap:14px;align-items:start}
+.side{position:sticky;top:0;display:flex;flex-direction:column;gap:10px}
+.side .vid{aspect-ratio:16/10}
+@media(max-width:1000px){.layout{grid-template-columns:1fr}.side{top:-1px;z-index:3;background:#f4f6fb;padding-bottom:6px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.side .card{padding:8px}.side .card h3{display:none}#stage,.side .vid{aspect-ratio:4/3;max-height:28vh;width:100%}.side .ctl{font-size:13px;gap:5px}.side .ctl button{min-height:34px;padding:4px 8px}.side .ctl label{display:none}}
+.card{background:#fff;border-radius:16px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h3{margin:0 0 8px;font-size:16px}
 #stage{aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:linear-gradient(#eaf1ff,#d6e4fb)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:13px}
-.row button,.act button{font:inherit;border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;min-height:36px}
-.row button.on{background:#ffe07a;border-color:#e0b93a}
-.sec{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.sec h3{margin:0 0 8px;font-size:15px}
-.expl p{margin:4px 0}.expl .why{color:#4a4f5a;font-style:italic}
-table{border-collapse:collapse;width:100%;font-size:13px}
-th{text-align:left;font-weight:600;color:#4a4f5a;padding:4px}
-td{padding:3px}
-td select{min-width:92px}td [data-c="4"],td [data-c="7"]{min-width:130px}td [data-c="11"]{min-width:200px}
-td input,td select{width:100%;font:inherit;font-size:13px;padding:5px 6px;border:1px solid #c9d3e6;border-radius:8px;background:#fff}
-td.n input{width:52px}
-.tablewrap{overflow-x:auto}
-textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,monospace;border:1px solid #c9d3e6;border-radius:10px;padding:8px}
-.pb{background:#fff4cc;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:13px}
-.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
-.act .pri{background:#1f8a42;border-color:#1f8a42;color:#fff;font-weight:700}
-.act .warn{background:#fff;border-color:#e28a2b;color:#8a4a00}
-.act .del{background:#fff;border-color:#c33;color:#a11}
-.act input{flex:1;min-width:180px;font:inherit;padding:7px 10px;border:1px solid #c9d3e6;border-radius:10px}
-.msg{margin-top:8px;font-size:13px;min-height:18px}
-.msg.err{color:#a11}.msg.ok{color:#13612a}
-.dec{font-size:13px;margin-top:6px;color:#4a4f5a}
+.vid{aspect-ratio:4/3;background:#111;border-radius:12px;overflow:hidden;display:grid;place-items:center;color:#bbb;text-align:center}
+.vid video{width:100%;height:100%;object-fit:contain}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+.ctl button,.seg button,.opt{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:7px 11px;min-height:40px}
+.ctl button.on,.seg button.on,.opt.on{background:#ffe07a;border-color:#e0b93a;font-weight:600}
+.describe textarea{width:100%;min-height:64px;font:inherit;border:1px solid #c9d3e6;border-radius:12px;padding:10px}
+.describe .hint{font-size:13px;color:#4a4f5a;margin:4px 0 8px}
+.understood{font-size:14px;margin-top:8px}.understood .no{color:#8a4a00}
+.step{background:#fff;border-radius:16px;padding:12px 14px;margin-top:12px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:6px solid #2b4f9c}
+.step header{all:unset;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.step header b{font-size:17px}
+.step .del{margin-left:auto;border:1px solid #e3b0b0;background:#fff;color:#a11;border-radius:10px;padding:6px 10px}
+.field{margin:10px 0 0}
+.field>label,.field>.lab{display:block;font-weight:600;font-size:14px;margin-bottom:5px;color:#2d3340}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{font-size:14px;min-height:38px;padding:6px 10px}
+.opt.small{font-size:13px;min-height:34px;padding:4px 9px}
+.forms{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px}
+.form{border:2px solid #e1e6f0;background:#fff;border-radius:12px;padding:3px;display:flex;flex-direction:column;align-items:center;font-size:12px;line-height:1.2;text-align:center;min-height:96px}
+.form img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#eaf1ff}
+.form.on{border-color:#e0b93a;background:#fff7d6;font-weight:700}
+.curform{display:flex;gap:10px;align-items:center}
+.curform img{width:64px;height:64px;border-radius:10px;background:#eaf1ff}
+.num{display:inline-flex;align-items:center;gap:6px}.num button{width:40px;height:40px;border:1px solid #c9d3e6;border-radius:10px;background:#fff;font-size:20px}
+.note input{width:100%;font:inherit;border:1px solid #c9d3e6;border-radius:10px;padding:8px 10px}
+details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;font-size:14px}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.addrow button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:10px 14px;color:#2b4f9c;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06);z-index:5}
+.bar .save{background:#1f8a42;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:17px}
+.bar .save:disabled{opacity:.5}
+.bar button{border:1px solid #c9d3e6;background:#fff;border-radius:12px;padding:10px 14px}
+.bar .warn{border-color:#e28a2b;color:#8a4a00}.bar .rm{border-color:#c33;color:#a11}
+.bar .state{font-size:14px;color:#8a4a00;margin-left:6px}
+.bar .msg{font-size:14px}.msg.ok{color:#13612a}.msg.err{color:#a11}
+.pbs{color:#8a4a00;font-size:14px}
 .login{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center}
+dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:92vw}
+dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;border-radius:10px;margin:8px 0}
 </style>
 </head>
 <body>
 <header>
-  <h1>Validation des signes</h1>
+  <h1>Signes de l'avatar</h1>
   <select id="lg" aria-label="Langue des signes"><option value="fr">LSF (français)</option><option value="ca">LSC (catalan)</option><option value="es">LSE (espagnol)</option></select>
-  <div class="chips" id="filters"></div>
+  <span id="filters"></span>
   <input id="q" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot">
+  <button id="newsign">+ Nouveau signe</button>
   <span id="count"></span>
 </header>
 <div class="wrap">
   <nav id="list" aria-label="Signes"></nav>
   <main id="main"><p class="empty">Chargement…</p></main>
 </div>
+<div class="bar" id="bar" hidden>
+  <button class="save" id="save">✓ Enregistrer et valider</button>
+  <button class="warn" id="later">À revoir plus tard</button>
+  <button id="undo">Annuler mes changements</button>
+  <button class="rm" id="remove">Retirer ce signe</button>
+  <button id="orig" hidden>Revenir au geste d'origine</button>
+  <span class="state" id="state"></span>
+  <span class="msg" id="msg"></span>
+</div>
+<dialog id="dlg"><form method="dialog">
+  <h3 style="margin-top:0">Nouveau signe</h3>
+  <label for="nmot">Le mot, tel qu'il est écrit sur le picto (dans cette langue). Plusieurs écritures : séparer par « / ».</label>
+  <input id="nmot" required placeholder="ex. goûter / merienda">
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" formnovalidate>Annuler</button><button value="ok" class="chip on" style="border-radius:10px">Créer</button></div>
+</form></dialog>
 <script type="module">
-import { Avatar, parseSigns, VOCAB } from './avatar.js';
+import { Avatar, parseSigns, VOCAB, norm } from './avatar.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const COLS = ['mot', 'etape', 'main', 'forme', 'lieu', 'paume', 'doigts', 'mouvement', 'repetitions', 'duree', 'visage', 'note'];
-let DATA = null, cur = null, filter = 'tous', av = null, edited = null;
 
-/* ---------- état d'un signe ---------- */
+/* ---------- mots du format, en français de tous les jours ---------- */
+const FORMES = [
+  ['plate', 'main à plat'], ['cinq', 'main ouverte, doigts écartés'], ['poing', 'poing'], ['index', 'index tendu'], ['v', 'deux doigts en V'],
+  ['u', 'deux doigts serrés'], ['troisp', 'pouce, index, majeur'], ['w', 'trois doigts écartés'], ['quatre', 'quatre doigts'], ['pouce', 'pouce levé'],
+  ['a', 'poing, pouce le long'], ['l', 'pouce et index en L'], ['y', 'pouce et petit doigt'], ['i', 'petit doigt levé'], ['corne', 'index et petit doigt'],
+  ['c', 'main en C'], ['o', 'main en O'], ['pince', 'pince (pouce + index)'], ['f', 'rond pouce-index, 3 doigts levés'], ['griffe', 'griffe'],
+  ['crochet', 'index en crochet'], ['bec', 'doigts pliés à angle droit'], ['b', 'main plate, pouce replié'], ['d', 'index levé, autres en rond'],
+  ['e', 'doigts repliés sur le pouce'], ['g', 'index et pouce parallèles'], ['k', 'index levé, majeur en avant'], ['r', 'doigts croisés'],
+  ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L, index crochu'], ['repos', 'main détendue'],
+];
+const FORME_TXT = Object.fromEntries(FORMES);
+const LIEUX = [
+  ['neutre', 'devant le corps'], ['poitrine', 'poitrine'], ['ventre', 'ventre'], ['epaule', 'épaule'], ['cou', 'cou'], ['menton', 'menton'],
+  ['bouche', 'bouche'], ['nez', 'nez'], ['joue', 'joue'], ['yeux', 'yeux'], ['tempe', 'tempe'], ['front', 'front'], ['tete', 'dessus de la tête'],
+  ['oreille', 'oreille'], ['devant visage', 'devant le visage'], ['cote', 'sur le côté'], ['repos', 'le long du corps'],
+  ['autre main', 'sur la paume de l\'autre main'], ['dos autre main', 'sur le dos de l\'autre main'], ['bout autre main', 'sur le bout des doigts de l\'autre main'], ['poignet autre main', 'au poignet de l\'autre main'],
+];
+const DECALS = [['haut', 'plus haut'], ['bas', 'plus bas'], ['avant', 'plus en avant'], ['loin', 'loin devant'], ['proche', 'contre le corps'],
+  ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur']];
+const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en haut'], ['bas', 'en bas'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite']];
+const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
+  ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'],
+  ['zigzag', 'descendre en zigzag'], ['haut', 'monter'], ['bas', 'descendre'], ['avant', 'aller vers l\'avant'], ['soi', 'venir vers lui'],
+  ['dedans', 'aller vers le milieu'], ['dehors', 'aller vers l\'extérieur'], ['gauche', 'aller vers sa gauche'], ['droite', 'aller vers sa droite'],
+  ['ouvrir', 's\'ouvrir'], ['fermer', 'se fermer'], ['tracer j', 'dessiner un J'], ['tracer z', 'dessiner un Z']];
+const VISAGES = [['sourire', 'sourire'], ['neutre', 'neutre'], ['sourcils leves', 'sourcils levés'], ['sourcils fronces', 'sourcils froncés'], ['joues gonflees', 'joues gonflées'],
+  ['bouche o', 'bouche en O'], ['bouche ouverte', 'bouche ouverte'], ['oui de la tete', 'oui de la tête'], ['non de la tete', 'non de la tête'], ['tete penchee', 'tête penchée'], ['yeux fermes', 'yeux fermés']];
+const MAINS = [['droite', 'Main droite'], ['gauche', 'Main gauche'], ['deux', 'Les deux mains (miroir)']];
+
+/* ---------- une ligne CSV <-> un objet éditable ---------- */
+const LIEU_KEYS = LIEUX.map(([k]) => k).sort((a, b) => b.length - a.length);
+function rowToObj(r) {
+  const c = r.split(';'); while (c.length < 12) c.push('');
+  const lieu = norm(c[4]); let base = ''; let rest = lieu.replace(/^(sur|a|au|contre) (la |le |l )?/, '');
+  for (const k of LIEU_KEYS) if (rest === k || rest.startsWith(k + ' ')) { base = k; rest = rest.slice(k.length).trim(); break; }
+  if (!base) { rest = lieu; }
+  const words = (s) => norm(s).split(/\s+/).filter(Boolean);
+  return { etape: c[1] || '1', main: norm(c[2]) || 'droite', forme: norm(c[3]), lieu: base, decal: words(rest), paume: words(c[5]), doigts: words(c[6]),
+    mouv: c[7].split('+').map((x) => norm(x)).filter(Boolean), rep: c[8], duree: c[9], visage: c[10].split('+').map((x) => norm(x)).filter(Boolean), note: c[11] };
+}
+function objToRow(mot, o) {
+  const lieu = [o.lieu, ...o.decal].filter(Boolean).join(' ');
+  return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), o.mouv.join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
+}
+
+/* ---------- « décrire en mots » : du français au geste ---------- */
+function describe(text, mot) {
+  const t = ' ' + norm(text).replace(/[.,;:!?()]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const parts = t.split(/ puis | ensuite | apres | et enfin | et puis /);
+  const ok = [], miss = [];
+  const has = (s, re) => re.test(s);
+  let prev = null;
+  const objs = parts.map((p, i) => {
+    const o = { etape: String(i + 1), main: 'droite', forme: '', lieu: '', decal: [], paume: [], doigts: [], mouv: [], rep: '', duree: '', visage: [], note: '' };
+    if (has(p, / (deux mains|les deux|2 mains)/)) o.main = 'deux'; else if (has(p, / main gauche/)) o.main = 'gauche';
+    const F = [[/ (a plat|plate|main plate)/, 'plate'], [/ (ouverte|doigts ecartes|cinq doigts)/, 'cinq'], [/ poing/, 'poing'], [/ pouce leve/, 'pouce'],
+      [/ (en v |deux doigts|index et majeur)/, 'v'], [/ (en c |forme de c)/, 'c'], [/ (en o |rond|bout des doigts reunis)/, 'o'], [/ (pince|pincee)/, 'pince'],
+      [/ griffe/, 'griffe'], [/ crochet/, 'crochet'], [/ (en y |pouce et petit doigt)/, 'y'], [/ (en l |pouce et index)/, 'l'], [/ index/, 'index'], [/ petit doigt/, 'i']];
+    for (const [re, f] of F) if (has(p, re)) { o.forme = f; ok.push(`forme : ${FORME_TXT[f]}`); break; }
+    const L = [[/ (sur|a|contre) la bouche| la bouche/, 'bouche'], [/ menton/, 'menton'], [/ nez/, 'nez'], [/ joue/, 'joue'], [/ (oeil|yeux)/, 'yeux'], [/ tempe/, 'tempe'],
+      [/ front/, 'front'], [/ (dessus de la tete|sur la tete|au dessus de la tete)/, 'tete'], [/ oreille/, 'oreille'], [/ cou /, 'cou'], [/ epaule/, 'epaule'],
+      [/ (poitrine|torse|coeur)/, 'poitrine'], [/ ventre/, 'ventre'], [/ (paume de l autre main|dans l autre main|sur l autre main)/, 'autre main'],
+      [/ (dos de l autre main)/, 'dos autre main'], [/ (bout de l index|bout des doigts de l autre)/, 'bout autre main'], [/ (devant le visage)/, 'devant visage'], [/ (sur le cote|a cote)/, 'cote'], [/ devant /, 'neutre']];
+    const vers = p.match(/ (vers|jusqu a) (la |le |l )?(bouche|menton|nez|joue|front|tete|oreille|epaule|poitrine|ventre)/);
+    const q = vers ? p.replace(vers[0], ' ') : p; // « vers la bouche » : c'est le but du mouvement, pas l'endroit de départ
+    for (const [re, l] of L) if (has(q, re)) { o.lieu = l; ok.push(`endroit : ${LIEUX.find((x) => x[0] === l)[1]}`); break; }
+    if (!o.lieu) o.lieu = i > 0 ? prev.lieu : 'neutre'; // rien de dit : la main part d'où elle était
+    const dir = (re) => { const m = p.match(re); if (!m) return []; const w = m[1];
+      return { bas: ['bas'], haut: ['haut'], avant: ['avant'], soi: ['soi'], lui: ['soi'], moi: ['soi'], corps: ['soi'], gauche: ['gauche'], droite: ['droite'], milieu: ['dedans'], exterieur: ['dehors'], ciel: ['haut'], sol: ['bas'] }[w] || []; };
+    o.paume = dir(/ paume (?:vers |tournee vers )?(?:le |la |l |soi|)?(bas|haut|avant|soi|lui|moi|corps|gauche|droite|milieu|exterieur|ciel|sol)/);
+    o.doigts = dir(/ doigts (?:vers |pointes vers |tournes vers )?(?:le |la |l )?(bas|haut|avant|soi|lui|moi|corps|gauche|droite|milieu|exterieur|ciel|sol)/);
+    if (o.paume.length) ok.push(`paume : ${o.paume.join(' ')}`); if (o.doigts.length) ok.push(`doigts : ${o.doigts.join(' ')}`);
+    const M = [[/ (tape|tapote|touche|frappe)/, 'tapoter'], [/ (tourne comme|helice|tournoie)/, 'tourner'], [/ (cercle|rond )/, 'cercle'], [/ (secoue|tourne le poignet)/, 'secouer'],
+      [/ (tremble|vibre)/, 'vibrer'], [/ (balance|pivote)/, 'balancer'], [/ (bascule|penche)/, 'basculer'], [/ (agite les doigts|pianote)/, 'agiter doigts'],
+      [/ (s ouvre|ouvrir)/, 'ouvrir'], [/ (se ferme|fermer)/, 'fermer'], [/ (monte|leve)/, 'haut'], [/ (descend|baisse)/, 'bas'], [/ (avance|vers l avant|vers l enfant)/, 'avant'],
+      [/ (vers soi|vers lui|vers le corps|recule)/, 'soi'], [/ (s ecarte|s ecartent)/, 'dehors'], [/ (se rapproche|se rejoignent)/, 'dedans']];
+    for (const [re, m] of M) if (has(p, re)) { o.mouv.push(m); ok.push(`mouvement : ${MOUVS.find((x) => x[0] === m)[1]}`); }
+    if (vers) { o.mouv.unshift(`vers ${vers[3]}`); ok.push(`va vers : ${vers[3]}`); }
+    const rep = p.match(/ (deux|trois|quatre|2|3|4) fois/) || (has(p, / plusieurs fois/) ? [0, '3'] : null);
+    if (rep) { o.rep = { deux: '2', trois: '3', quatre: '4' }[rep[1]] || rep[1]; ok.push(`${o.rep} fois`); }
+    const V = [[/ souri/, 'sourire'], [/ sourcils leves|etonne|surpris/, 'sourcils leves'], [/ sourcils fronces|fache/, 'sourcils fronces'], [/ joues gonflees|souffle/, 'joues gonflees'],
+      [/ bouche en o/, 'bouche o'], [/ bouche ouverte/, 'bouche ouverte'], [/ oui de la tete|hoche la tete/, 'oui de la tete'], [/ non de la tete/, 'non de la tete'], [/ yeux fermes/, 'yeux fermes']];
+    for (const [re, v] of V) if (has(p, re)) { o.visage.push(v); ok.push(`visage : ${v}`); }
+    if (!o.forme && i === 0) { o.forme = 'plate'; miss.push('forme de la main non comprise : « main à plat » par défaut'); }
+    if (i > 0 && o.main === 'droite' && prev.main !== 'droite' && !has(p, / main droite/)) o.main = prev.main; // « la main » = la même qu'avant
+    prev = o;
+    o.note = text.trim().slice(0, 200);
+    return o;
+  });
+  return { objs, ok, miss };
+}
+
+/* ---------- état ---------- */
+let DATA = null, cur = null, objs = [], filter = 'tous', av = null, THUMBS = {}, loop = true, playTimer = 0, seq = 0;
 const rowsOf = (s) => s.decision?.rows ?? s.base;
 const verif = (s) => rowsOf(s).some((r) => /v[ée]rifier/i.test(r));
 function state(s) {
@@ -88,162 +211,165 @@ function state(s) {
   if (d?.status === 'retire') return ['retire', 'retiré'];
   if (d?.status === 'valide') return ['valide', d.rows ? 'validé, modifié' : 'validé'];
   if (d?.status === 'a-revoir') return ['a-revoir', 'à revoir'];
+  if (!s.base.length) return ['ok', 'nouveau'];
   return verif(s) ? ['verif', 'à vérifier'] : ['ok', 'non revu'];
 }
-const FILTERS = [['tous', 'Tous'], ['verif', 'À vérifier'], ['nonrevu', 'Non revus'], ['valide', 'Validés'], ['a-revoir', 'À revoir'], ['retire', 'Retirés']];
+const FILTERS = [['tous', 'Tous'], ['verif', 'À vérifier'], ['valide', 'Validés'], ['a-revoir', 'À revoir'], ['retire', 'Retirés']];
 function match(s) {
   const st = state(s)[0];
-  if (filter === 'verif' && st !== 'verif') return false;
-  if (filter === 'nonrevu' && !(st === 'verif' || st === 'ok')) return false;
-  if (['valide', 'a-revoir', 'retire'].includes(filter) && st !== filter) return false;
-  const q = $('q').value.trim().toLowerCase();
-  return !q || s.mot.toLowerCase().includes(q);
+  if (filter !== 'tous' && st !== filter) return false;
+  const q = norm($('q').value);
+  return !q || norm(s.mot).includes(q);
 }
-
-/* ---------- liste ---------- */
-function drawFilters() {
-  $('filters').innerHTML = FILTERS.map(([k, l]) => `<button class="chip${k === filter ? ' on' : ''}" data-f="${k}">${l}</button>`).join('');
-}
-$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (!b) return; filter = b.dataset.f; drawFilters(); drawList(); };
+function drawFilters() { $('filters').innerHTML = FILTERS.map(([k, l]) => `<button class="chip${k === filter ? ' on' : ''}" data-f="${k}">${l}</button>`).join(' '); }
+$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; drawFilters(); drawList(); } };
 $('q').oninput = () => drawList();
 function drawList() {
-  const list = DATA.signs.filter(match);
-  const v = DATA.signs.filter((s) => s.decision?.status === 'valide').length;
-  $('count').textContent = `${v} validés sur ${DATA.signs.length} · ${list.length} affichés`;
+  const list = DATA.signs.filter(match); const v = DATA.signs.filter((s) => s.decision?.status === 'valide').length;
+  $('count').textContent = `${v} validés sur ${DATA.signs.length}`;
   $('list').innerHTML = list.map((s) => { const [k, l] = state(s); return `<button data-m="${esc(s.mot)}" class="${cur && s.mot === cur.mot ? 'cur' : ''}"><span>${esc(s.mot)}</span><span class="b ${k}">${l}</span></button>`; }).join('') || '<p class="empty">Aucun signe.</p>';
 }
-$('list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) open(DATA.signs.find((s) => s.mot === b.dataset.m)); };
+$('list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) guard(() => open(DATA.signs.find((s) => s.mot === b.dataset.m))); };
 
-/* ---------- explication du geste ---------- */
-const FORME_TXT = {
-  plate: 'main à plat, doigts serrés', cinq: 'main ouverte, doigts écartés', poing: 'poing fermé', a: 'poing, pouce le long des doigts', pouce: 'pouce levé',
-  index: 'index tendu', v: 'index et majeur en V', l: 'pouce et index en L', y: 'pouce et auriculaire tendus', c: 'main en C', o: 'doigts en rond avec le pouce',
-  pince: 'pouce et index qui pincent', griffe: 'doigts pliés en griffe', crochet: 'index en crochet', bec: 'doigts pliés à angle droit', corne: 'index et auriculaire levés',
-  b: 'main plate, pouce replié', d: 'index levé, les autres en rond', e: 'doigts repliés sur le pouce', f: 'pouce et index en rond, trois doigts tendus', g: 'index et pouce parallèles',
-  i: 'auriculaire levé', k: 'index levé, majeur en avant', r: 'index et majeur croisés', t: 'pouce entre index et majeur', u: 'index et majeur serrés', w: 'trois doigts écartés',
-  trois: 'trois doigts serrés', lcrochet: 'L avec l\'index crochu', repos: 'main détendue',
-};
-const MAIN_TXT = { droite: 'main droite', gauche: 'main gauche', deux: 'les deux mains, en miroir', d: 'main droite', g: 'main gauche', '2': 'les deux mains, en miroir' };
-function explain(rows) {
-  const steps = new Map();
-  rows.forEach((r) => { const c = r.split(';'); const k = c[1] || String(steps.size + 1); if (!steps.has(k)) steps.set(k, []); steps.get(k).push(c); });
-  let n = 0;
-  return [...steps.values()].map((cs) => {
-    n++;
-    const parts = cs.map((c) => {
-      const [, , main, forme, lieu, paume, doigts, mvt, rep, dur, vis] = c;
-      const f = forme ? `${FORME_TXT[forme.toLowerCase()] ?? forme} (« ${forme} »)` : 'même forme qu\'avant';
-      let t = `<b>${esc(MAIN_TXT[(main || 'droite').toLowerCase()] ?? main)}</b> : ${esc(f)}`;
-      if (lieu) t += `, à « ${esc(lieu)} »`;
-      if (paume) t += `, paume vers « ${esc(paume)} »`;
-      if (doigts) t += `, doigts vers « ${esc(doigts)} »`;
-      if (mvt) t += ` ; mouvement « ${esc(mvt)} »${rep ? ` ×${esc(rep)}` : ''}`;
-      if (dur) t += ` ; ${esc(dur)} s`;
-      if (vis) t += ` ; visage : ${esc(vis)}`;
-      return t;
-    });
-    const why = cs.map((c) => c[11]).filter(Boolean).join(' ');
-    return `<p><b>Étape ${n}.</b> ${parts.join(' — ')}</p>${why ? `<p class="why">Pourquoi : ${esc(why)}</p>` : ''}`;
-  }).join('');
+/* ---------- miniatures des formes de main, dessinées par l'avatar ---------- */
+function makeThumbs() {
+  av.stop(); av.alive = false; const z = av.zoom, vw = av.view;
+  av.setZoom(3.6); av.view = 0;
+  const cv = document.createElement('canvas'); cv.width = cv.height = 144; const ctx = cv.getContext('2d');
+  for (const [f] of FORMES) {
+    const { signs } = parseSigns(`mot;etape;main;forme;lieu;paume;doigts\nx;1;droite;${f};neutre centre haut avant;avant;haut`);
+    const s = signs.get('x'); const A = av.compile(s, 1); A.memo = {};
+    av.apply(av.evaluate(A, A.t * 0.8), 1); av.renderer.render(av.scene, av.camera);
+    const src = av.renderer.domElement; const w = src.width, h = src.height, side = Math.min(w, h) * 0.62;
+    ctx.fillStyle = '#eaf1ff'; ctx.fillRect(0, 0, 144, 144);
+    ctx.drawImage(src, (w - side) / 2, h * 0.12, side, side, 0, 0, 144, 144);
+    THUMBS[f] = cv.toDataURL('image/png');
+  }
+  av.setZoom(z); av.view = vw; av.alive = true; av.wake();
 }
 
-/* ---------- édition ---------- */
-const opts = (list, v) => [...new Set([v, ...list].filter((x) => x !== undefined))].map((x) => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
-function drawEditor() {
-  const rows = edited;
-  $('tbody').innerHTML = rows.map((r, i) => {
-    const c = r.split(';'); while (c.length < 12) c.push('');
-    return `<tr data-i="${i}">
-      <td class="n"><input data-c="1" value="${esc(c[1])}" inputmode="numeric" aria-label="Étape"></td>
-      <td><select data-c="2" aria-label="Main">${opts(['droite', 'gauche', 'deux'], c[2] || 'droite')}</select></td>
-      <td><select data-c="3" aria-label="Forme">${opts(['', ...VOCAB.formes], c[3])}</select></td>
-      <td><input data-c="4" value="${esc(c[4])}" list="dl-lieu" aria-label="Lieu"></td>
-      <td><input data-c="5" value="${esc(c[5])}" list="dl-dir" aria-label="Paume"></td>
-      <td><input data-c="6" value="${esc(c[6])}" list="dl-dir" aria-label="Doigts"></td>
-      <td><input data-c="7" value="${esc(c[7])}" list="dl-mv" aria-label="Mouvement"></td>
-      <td class="n"><input data-c="8" value="${esc(c[8])}" aria-label="Répétitions"></td>
-      <td class="n"><input data-c="9" value="${esc(c[9])}" aria-label="Durée"></td>
-      <td><input data-c="10" value="${esc(c[10])}" list="dl-vis" aria-label="Visage"></td>
-      <td><input data-c="11" value="${esc(c[11])}" aria-label="Note"></td>
-      <td><button data-del="${i}" title="Retirer cette ligne" aria-label="Retirer cette ligne">✕</button></td></tr>`;
-  }).join('');
-  $('raw').value = rows.join('\n');
-  check();
+/* ---------- l'éditeur ---------- */
+const opt = (key, val, label, on, cls = '') => `<button class="opt ${cls}${on ? ' on' : ''}" data-k="${key}" data-v="${esc(val)}">${esc(label)}</button>`;
+function stepHTML(o, i) {
+  const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : (o.forme ? o.forme : 'même forme qu\'avant');
+  const vers = o.mouv.find((m) => m.startsWith('vers ')); const dev = o.mouv.find((m) => m.startsWith('devient '));
+  return `<section class="step" data-i="${i}">
+    <header><b>Étape ${esc(o.etape)}</b>
+      <span class="seg">${MAINS.map(([k, l]) => `<button class="${o.main === k ? 'on' : ''}" data-k="main" data-v="${k}">${l}</button>`).join(' ')}</span>
+      <button class="del" data-act="del" title="Supprimer cette ligne">Supprimer</button></header>
+    <div class="field"><span class="lab">Forme de la main</span>
+      <div class="curform">${THUMBS[o.forme] ? `<img src="${THUMBS[o.forme]}" alt="">` : ''}<span>${esc(formeLabel)}</span>
+      <button class="opt small" data-act="forms">${o._forms ? 'Fermer' : 'Changer la forme'}</button></div>
+      ${o._forms ? `<div class="forms" style="margin-top:8px">${FORMES.map(([k, l]) => `<button class="form${o.forme === k ? ' on' : ''}" data-k="forme" data-v="${k}">${THUMBS[k] ? `<img src="${THUMBS[k]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>
+    <div class="field"><span class="lab">Où est la main ?</span><div class="opts">${LIEUX.map(([k, l]) => opt('lieu', k, l, o.lieu === k)).join('')}</div>
+      <div class="opts" style="margin-top:6px">${DECALS.map(([k, l]) => opt('decal', k, l, o.decal.includes(k), 'small')).join('')}</div></div>
+    <div class="field"><span class="lab">La paume regarde…</span><div class="opts">${DIRS.map(([k, l]) => opt('paume', k, l, o.paume.includes(k))).join('')}</div></div>
+    <div class="field"><span class="lab">Les doigts pointent…</span><div class="opts">${DIRS.map(([k, l]) => opt('doigts', k, l, o.doigts.includes(k))).join('')}</div></div>
+    <div class="field"><span class="lab">Mouvement</span><div class="opts">${opt('mouv', '', 'immobile', !o.mouv.length)}${MOUVS.map(([k, l]) => opt('mouv', k, l, o.mouv.includes(k))).join('')}</div>
+      <div class="opts" style="margin-top:6px;align-items:center">
+        <label>aller vers <select data-k="vers"><option value="">—</option>${LIEUX.filter(([k]) => !k.includes('autre')).map(([k, l]) => `<option value="${k}"${vers === 'vers ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <label>changer en <select data-k="devient"><option value="">—</option>${FORMES.map(([k, l]) => `<option value="${k}"${dev === 'devient ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+        <span class="num">fois <button data-act="rep-">−</button><b>${esc(o.rep || '1')}</b><button data-act="rep+">+</button></span>
+        <span class="num">durée <button data-act="dur-">−</button><b>${esc(o.duree ? o.duree + ' s' : 'auto')}</b><button data-act="dur+">+</button></span>
+      </div></div>
+    <div class="field"><span class="lab">Visage</span><div class="opts">${VISAGES.map(([k, l]) => opt('visage', k, l, o.visage.includes(k), 'small')).join('')}</div></div>
+    <div class="field note"><label>Note (pourquoi ce geste, remarque)</label><input data-k="note" value="${esc(o.note)}"></div>
+  </section>`;
 }
-function fromTable() {
-  edited = [...$('tbody').querySelectorAll('tr')].map((tr) => {
-    const c = [cur.mot]; tr.querySelectorAll('[data-c]').forEach((el) => { c[+el.dataset.c] = el.value.replace(/;/g, ',').trim(); });
-    return c.map((x) => x ?? '').join(';');
-  });
-  $('raw').value = edited.join('\n'); check();
+function drawSteps() {
+  $('steps').innerHTML = objs.map(stepHTML).join('') +
+    `<div class="addrow"><button data-act="addstep">+ Ajouter une étape</button><button data-act="addhand">+ Une autre main en même temps</button></div>`;
 }
-function check() {
-  const { signs, problems } = parseSigns(DATA.head + '\n' + edited.join('\n'));
-  $('pbs').innerHTML = problems.map((p) => `<div class="pb">${esc(p.message)}</div>`).join('');
-  $('expl').innerHTML = explain(edited);
-  const changed = edited.join('\n') !== rowsOf(cur).join('\n');
-  $('changed').textContent = changed ? 'Modifié, pas encore enregistré.' : '';
-  return { sign: [...new Set(signs.values())][0] || null, problems, changed };
+function onStepClick(e) {
+  const el = e.target.closest('[data-k],[data-act]'); if (!el || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
+  const sec = el.closest('.step'); const o = sec ? objs[+sec.dataset.i] : null; const k = el.dataset.k, v = el.dataset.v, act = el.dataset.act;
+  if (act === 'addstep') { const last = objs[objs.length - 1]; objs.push({ ...structuredClone(last), etape: String((+last.etape || objs.length) + 1), mouv: [], rep: '', duree: '', note: '', _forms: false }); }
+  else if (act === 'addhand') { const last = objs[objs.length - 1]; objs.push({ ...structuredClone(last), main: last.main === 'gauche' ? 'droite' : 'gauche', mouv: [], note: '', _forms: false }); }
+  else if (!o) return;
+  else if (act === 'del') { if (objs.length > 1) objs.splice(+sec.dataset.i, 1); }
+  else if (act === 'forms') o._forms = !o._forms;
+  else if (act === 'rep+' || act === 'rep-') o.rep = String(Math.max(1, Math.min(10, (+o.rep || 1) + (act === 'rep+' ? 1 : -1)))).replace(/^1$/, '');
+  else if (act === 'dur+' || act === 'dur-') { const d = Math.round(((+o.duree || 1) + (act === 'dur+' ? 0.2 : -0.2)) * 10) / 10; o.duree = d < 0.3 ? '' : String(Math.min(4, d)); }
+  else if (k === 'main') o.main = v;
+  else if (k === 'forme') { o.forme = v; o._forms = false; }
+  else if (k === 'lieu') o.lieu = v;
+  else if (k === 'decal') o.decal = o.decal.includes(v) ? o.decal.filter((x) => x !== v) : [...o.decal, v];
+  else if (k === 'paume' || k === 'doigts') o[k] = o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k].slice(-1), v];
+  else if (k === 'mouv') o.mouv = !v ? [] : o.mouv.includes(v) ? o.mouv.filter((x) => x !== v) : [...o.mouv, v];
+  else if (k === 'visage') o.visage = o.visage.includes(v) ? o.visage.filter((x) => x !== v) : [...o.visage, v];
+  changed();
+}
+function onStepInput(e) {
+  const el = e.target; const sec = el.closest('.step'); if (!sec) return; const o = objs[+sec.dataset.i];
+  if (el.dataset.k === 'note') { o.note = el.value; changed(false); return; }
+  if (el.dataset.k === 'vers') { o.mouv = o.mouv.filter((m) => !m.startsWith('vers ')); if (el.value) o.mouv.unshift('vers ' + el.value); }
+  if (el.dataset.k === 'devient') { o.mouv = o.mouv.filter((m) => !m.startsWith('devient ')); if (el.value) o.mouv.push('devient ' + el.value); }
+  changed();
+}
+const rowsNow = () => objs.map((o) => objToRow(cur.mot, o));
+/* comparé au geste d'origine relu de la même façon (accents, espaces) : seul un vrai changement compte */
+const ref = () => rowsOf(cur).map((r) => objToRow(cur.mot, rowToObj(r))).join('\n');
+const isDirty = () => !cur.base.length && !cur.decision ? true : rowsNow().join('\n') !== ref();
+/* chaque changement : on redessine et l'avatar rejoue tout de suite */
+function changed(redraw = true) {
+  if (redraw) { const y = $('main').scrollTop; drawSteps(); $('main').scrollTop = y; }
+  const { problems } = parseSigns(DATA.head + '\n' + rowsNow().join('\n'));
+  $('pbs').textContent = problems.length ? 'Pas compris : ' + problems.map((p) => p.message).join(' · ') : '';
+  $('state').textContent = isDirty() ? '● Modifications pas encore enregistrées' : '';
+  clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200);
 }
 async function play() {
-  const { sign } = check(); if (!sign) return;
-  await av.play(sign, +$('spd').value);
+  const { signs } = parseSigns(DATA.head + '\n' + rowsNow().join('\n'));
+  const s = [...new Set(signs.values())][0]; if (!s || !av) return;
+  clearTimeout(playTimer); const me = ++seq;
+  await av.play(s, +$('spd').value);
+  if (loop && me === seq && cur) playTimer = setTimeout(play, 700);
 }
 
 /* ---------- ouvrir un signe ---------- */
 function open(s) {
-  cur = s; edited = rowsOf(s).slice(); drawList();
-  const src = s.source; const [k, l] = state(s); const d = s.decision;
+  cur = s; objs = rowsOf(s).map(rowToObj); if (!objs.length) objs = [rowToObj(`${s.mot};1;droite;plate;neutre;avant;haut;;;;;`)];
+  drawList(); const src = s.source; const [k, l] = state(s); const d = s.decision;
   $('main').innerHTML = `
-    <h2>${esc(s.mot)} <span class="b ${k}" style="font-size:13px;border-radius:8px;padding:2px 8px">${l}</span></h2>
-    <div class="meta">${src ? `Source : ${src.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener">${esc(src.source)}</a>` : esc(src.source)}${src.sens ? ` — ${esc(src.sens)}` : ''}${src.lot ? ` — rapport du lot ${esc(src.lot)}` : ''}` : 'Source inconnue'}</div>
-    ${d ? `<div class="dec">Décision : ${esc(l)} par ${esc(d.by)} le ${new Date(d.at).toLocaleString('fr-FR')}${d.comment ? ` — « ${esc(d.comment)} »` : ''}</div>` : ''}
-    <div class="panes">
-      <section class="pane"><h3>Vidéo de référence</h3>
-        <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : `<p>${src?.source === 'Description de la famille' ? 'Geste fait d\'après la description de la famille : pas de vidéo.' : 'Pas de vidéo pour ce signe.'}</p>`}</div>
-        <div class="row">Vitesse <button data-vr="0.5">0,5</button><button data-vr="0.75">0,75</button><button data-vr="1" class="on">1</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Ouvrir la page source</a>` : ''}</div>
-      </section>
-      <section class="pane"><h3>Avatar</h3>
-        <div id="stage"></div>
-        <div class="row"><button id="replay">▶ Rejouer</button>
+    <h2>${esc(s.mot)} <span class="b ${k}" style="font-size:13px">${l}</span></h2>
+    <div class="meta">${src ? `Source : ${src.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener">${esc(src.source)}</a>` : esc(src.source)}${src.sens ? ` — ${esc(src.sens)}` : ''}` : 'Pas de vidéo de référence'}${d ? ` · Décision de ${esc(d.by)}, ${new Date(d.at).toLocaleDateString('fr-FR')}` : ''}</div>
+    <div class="layout"><aside class="side">
+      <section class="card"><h3>L'avatar</h3><div id="stage"></div>
+        <div class="ctl"><button id="loop" class="${loop ? 'on' : ''}">⟳ En boucle</button><button id="replay">▶ Rejouer</button>
           <label>Vitesse <input id="spd" type="range" min="0.3" max="1.4" step="0.1" value="0.8"></label>
-          <label>Vue <input id="view" type="range" min="-75" max="75" step="5" value="0"></label>
-          <label>Zoom <input id="zoom" type="range" min="1" max="3.5" step="0.25" value="1"></label></div>
-      </section>
-    </div>
-    <section class="sec"><h3>Ce que j'ai compris de la vidéo</h3><div class="expl" id="expl"></div></section>
-    <section class="sec"><h3>Le geste, étape par étape</h3>
-      <div class="tablewrap"><table><thead><tr><th>Étape</th><th>Main</th><th>Forme</th><th>Lieu</th><th>Paume vers</th><th>Doigts vers</th><th>Mouvement</th><th>×</th><th>Durée</th><th>Visage</th><th>Note</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
-      <div class="row"><button id="add">+ Ajouter une ligne</button><button id="try">▶ Essayer la modification</button><button id="reset">Annuler mes changements</button><span id="changed" style="color:#8a4a00"></span></div>
-      <details style="margin-top:8px"><summary>Texte CSV (pour copier-coller)</summary><textarea id="raw" spellcheck="false"></textarea></details>
-      <div id="pbs"></div>
-      <div class="act">
-        <button class="pri" id="ok">✓ Valider</button>
-        <button class="warn" id="later">À revoir</button>
-        <button class="del" id="remove">Retirer ce signe</button>
-        ${d ? '<button id="orig">Revenir au geste d\'origine</button>' : ''}
-        <input id="comment" placeholder="Commentaire (facultatif)" value="${esc(d?.comment ?? '')}">
-      </div>
-      <div class="msg" id="msg"></div>
-    </section>`;
+          <button id="side">Vue de côté</button><button id="zoomb">Zoom sur les mains</button></div></section>
+      <section class="card video"><h3>Vidéo de référence</h3>
+        <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : '<p>Pas de vidéo pour ce signe.</p>'}</div>
+        <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div></section>
+    </aside><div>
+    <section class="card describe"><h3>Proposer un geste en quelques mots</h3>
+      <div class="hint">Décrivez le geste comme à une personne : « main plate qui tape deux fois sur la poitrine », « deux poings devant le corps qui montent et descendent », « index sur la bouche puis la main s'ouvre vers l'avant ». L'avatar le montre aussitôt ; ajustez ensuite si besoin.</div>
+      <textarea id="desc" placeholder="Décrivez le geste…"></textarea>
+      <div class="ctl"><button id="mk">Créer le geste à partir de la description</button></div>
+      <div class="understood" id="und"></div></section>
+    <div class="pbs" id="pbs"></div>
+    <div id="steps"></div></div></div>`;
   if (av) av.dispose();
   av = new Avatar($('stage'));
-  $('view').oninput = () => av.setView(+$('view').value);
-  $('zoom').oninput = () => av.setZoom(+$('zoom').value);
-  $('replay').onclick = play; $('try').onclick = play;
+  if (!Object.keys(THUMBS).length) makeThumbs();
+  $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;
+  $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (loop) play(); };
+  $('replay').onclick = play;
+  $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
+  $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
+  $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };
   $('main').querySelectorAll('[data-vr]').forEach((b) => b.onclick = () => { const v = $('vref'); if (v) v.playbackRate = +b.dataset.vr; $('main').querySelectorAll('[data-vr]').forEach((x) => x.classList.toggle('on', x === b)); });
-  $('tbody').oninput = fromTable; $('tbody').onchange = fromTable;
-  $('tbody').onclick = (e) => { const b = e.target.closest('[data-del]'); if (b && edited.length > 1) { edited.splice(+b.dataset.del, 1); drawEditor(); } };
-  $('add').onclick = () => { const last = edited[edited.length - 1].split(';'); last[1] = String((+last[1] || edited.length) + 1); last[11] = ''; edited.push(last.join(';')); drawEditor(); };
-  $('reset').onclick = () => { edited = rowsOf(cur).slice(); drawEditor(); play(); };
-  $('raw').oninput = () => { edited = $('raw').value.split(/\r?\n/).filter((l) => l.trim()); drawEditorKeepRaw(); };
-  $('ok').onclick = () => decide('valide');
-  $('later').onclick = () => decide('a-revoir');
-  $('remove').onclick = () => { if (confirm(`Retirer le signe « ${cur.mot} » ? L'avatar ne le signera plus (vous pourrez revenir en arrière).`)) decide('retire'); };
-  if ($('orig')) $('orig').onclick = revert;
-  drawEditor(); play();
+  $('mk').onclick = () => {
+    const t = $('desc').value.trim(); if (!t) return;
+    const r = describe(t, cur.mot); objs = r.objs;
+    $('und').innerHTML = `<b>Compris :</b> ${r.ok.length ? r.ok.map(esc).join(' · ') : 'rien de précis'}${r.miss.length ? `<div class="no">${r.miss.map(esc).join('<br>')}</div>` : ''}<div>Vérifiez l'avatar, puis ajustez les étapes ci-dessous.</div>`;
+    changed();
+  };
+  $('bar').hidden = false; $('orig').hidden = !d; $('msg').textContent = '';
+  drawSteps(); changed(false);
 }
-function drawEditorKeepRaw() { const r = $('raw').value; drawEditor(); $('raw').value = r; }
+/* ne pas perdre des modifications en changeant de signe */
+function guard(fn) { if (cur && isDirty() && !confirm('Les modifications de ce signe ne sont pas enregistrées. Les abandonner ?')) return; fn(); }
 
 /* ---------- enregistrer ---------- */
 async function api(method, url, body) {
@@ -252,47 +378,46 @@ async function api(method, url, body) {
   if (!r.ok) throw new Error(j.error || `Erreur ${r.status}`);
   return j;
 }
+const msg = (t, err) => { $('msg').textContent = t; $('msg').className = 'msg ' + (err ? 'err' : 'ok'); };
 async function decide(status) {
-  const { problems, changed } = check();
-  if (status !== 'retire' && problems.length) { msg('Corrigez d\'abord les lignes signalées.', true); return; }
-  const bad = edited.find((r) => r.split(';')[0] !== cur.mot);
-  if (bad) { msg(`Chaque ligne doit commencer par « ${cur.mot} ».`, true); return; }
+  const rows = rowsNow();
+  const { problems } = parseSigns(DATA.head + '\n' + rows.join('\n'));
+  if (status !== 'retire' && problems.length) { msg('Certains choix ne sont pas compris : voir en haut des étapes.', true); return; }
+  const dirty = isDirty() || !cur.base.length;
   try {
-    const body = { mot: cur.mot, status, ...(changed && status !== 'retire' ? { rows: edited } : {}), ...($('comment').value.trim() ? { comment: $('comment').value.trim() } : {}) };
-    const r = await api('PUT', `/api/signs/${DATA.lg}/revue`, body);
-    cur.decision = r.decision;
-    msg(status === 'valide' ? 'Validé.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
-    const list = DATA.signs.filter(match); const i = list.indexOf(cur);
-    drawList();
-    // au suivant, pour enchaîner la validation
-    const next = list[i + 1] && list[i + 1] !== cur ? list[i + 1] : DATA.signs.filter(match)[0];
-    if (next && next !== cur) setTimeout(() => open(next), 500); else open(cur);
+    const r = await api('PUT', `/api/signs/${DATA.lg}/revue`, { mot: cur.mot, status, ...(dirty && status !== 'retire' ? { rows } : {}) });
+    cur.decision = r.decision; if (!DATA.signs.includes(cur)) DATA.signs.unshift(cur);
+    msg(status === 'valide' ? '✓ Enregistré et validé : l\'application l\'utilise déjà.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
+    open(cur); msg(status === 'valide' ? '✓ Enregistré et validé : l\'application l\'utilise déjà.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
   } catch (e) { msg(e.message, true); }
 }
-async function revert() {
+$('save').onclick = () => decide('valide');
+$('later').onclick = () => decide('a-revoir');
+$('remove').onclick = () => { if (confirm(`Retirer le signe « ${cur.mot} » ? L'avatar ne le fera plus (on peut revenir en arrière).`)) decide('retire'); };
+$('undo').onclick = () => { objs = rowsOf(cur).map(rowToObj); changed(); msg('Changements annulés.', false); };
+$('orig').onclick = async () => {
   if (!confirm('Revenir au geste d\'origine et effacer la décision ?')) return;
-  try { await api('DELETE', `/api/signs/${DATA.lg}/revue?mot=${encodeURIComponent(cur.mot)}`); cur.decision = null; open(cur); msg('Revenu au geste d\'origine.', false); }
+  try { await api('DELETE', `/api/signs/${DATA.lg}/revue?mot=${encodeURIComponent(cur.mot)}`); cur.decision = null; if (!cur.base.length) { DATA.signs = DATA.signs.filter((s) => s !== cur); cur = null; drawList(); $('main').innerHTML = '<p class="empty">Signe supprimé.</p>'; $('bar').hidden = true; return; } open(cur); msg('Revenu au geste d\'origine.', false); }
   catch (e) { msg(e.message, true); }
-}
-const msg = (t, err) => { const m = $('msg'); if (m) { m.textContent = t; m.className = 'msg ' + (err ? 'err' : 'ok'); } };
+};
+$('newsign').onclick = () => guard(() => { $('nmot').value = ''; $('dlg').showModal(); });
+$('dlg').addEventListener('close', () => {
+  if ($('dlg').returnValue !== 'ok') return; const mot = $('nmot').value.trim().replace(/;/g, ','); if (!mot) return;
+  const ex = DATA.signs.find((s) => norm(s.mot) === norm(mot)); if (ex) { open(ex); return; }
+  const s = { mot, base: [], decision: null, source: null }; DATA.signs.unshift(s); open(s);
+  msg('Nouveau signe : décrivez-le en mots ou réglez les étapes, puis « Enregistrer et valider ».', false);
+});
+addEventListener('beforeunload', (e) => { if (cur && isDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 /* ---------- chargement ---------- */
 async function load() {
-  $('main').innerHTML = '<p class="empty">Chargement…</p>';
+  $('main').innerHTML = '<p class="empty">Chargement…</p>'; $('bar').hidden = true;
   try { DATA = await api('GET', `/api/signs/${$('lg').value}/revue`); }
-  catch (e) {
-    $('main').innerHTML = `<div class="login"><p><b>${esc(e.message)}</b></p><p>Cette page est réservée aux adultes éditeurs. Connectez-vous d'abord dans l'application, puis revenez ici.</p><p><a href="/">Ouvrir l'application</a></p></div>`;
-    $('list').innerHTML = ''; return;
-  }
+  catch (e) { $('main').innerHTML = `<div class="login"><p><b>${esc(e.message)}</b></p><p>Cette page est réservée aux adultes éditeurs. Connectez-vous d'abord dans l'application, puis revenez ici.</p><p><a href="/">Ouvrir l'application</a></p></div>`; $('list').innerHTML = ''; return; }
   cur = null; drawFilters(); drawList();
   const first = DATA.signs.find(match); if (first) open(first); else $('main').innerHTML = '<p class="empty">Aucun signe.</p>';
 }
-$('lg').onchange = load;
-document.body.insertAdjacentHTML('beforeend', `
-  <datalist id="dl-lieu">${VOCAB.lieux.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
-  <datalist id="dl-dir">${VOCAB.directions.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
-  <datalist id="dl-mv">${VOCAB.mouvements.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>
-  <datalist id="dl-vis">${VOCAB.visages.map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`);
+$('lg').onchange = () => guard(load);
 load();
 </script>
 </body>
