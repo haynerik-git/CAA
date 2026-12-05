@@ -397,3 +397,51 @@ caja / boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se placen
 armario / armoire;1;deux;poing;neutre centre;bas;avant;;;0.4;;Spread the Sign : deux poings côte à côte : les poignées
 armario / armoire;2;deux;poing;epaule haut dehors;dedans;haut;;;0.6;;Ils s'écartent vers le haut : les portes s'ouvrent
 armario / armoire;3;deux;poing;neutre centre;bas;avant;;;0.5;;Ils se rejoignent : les portes se ferment. À vérifier
+lancha / canot;1;gauche;plate;neutre;haut;dedans;;;1.4;;Spread the Sign : main gauche à plat, paume vers le haut
+lancha / canot;1;droite;plate;autre main dessus;dedans;avant;avant;2;1.4;;La main droite sur la tranche avance sur la paume gauche. À vérifier
+crucero / bateau de croisière;1;deux;plate;neutre centre;dedans bas;avant dedans;;;0.4;;Spread the Sign : bouts des doigts joints, la proue du bateau
+crucero / bateau de croisière;2;deux;plate;neutre centre haut loin;dedans bas;avant dedans;balancer;2;1.2;;La proue avance en se balançant doucement
+tabla de surf / planche de surf;1;droite;y;epaule haut;avant;haut;;;0.6;;Spread the Sign : main en Y levée près de l'épaule. À vérifier
+tabla de surf / planche de surf;2;deux;index;neutre haut centre;bas;avant dedans;;;0.4;;Les deux index se touchent devant la poitrine
+tabla de surf / planche de surf;3;deux;index;neutre dehors;bas;bas;bas;;0.8;;Ils s'écartent puis descendent : le contour de la planche
+tobillo / cheville;1;droite;plate;neutre;bas;gauche;;;1.3;;Spread the Sign : avant-bras droit à l'horizontale, main à plat : le pied
+tobillo / cheville;1;gauche;pince;poignet autre main;dedans;avant;tapoter;2;1.3;;La main gauche tient le poignet droit : la cheville. À vérifier
+muslo / cuisse;1;gauche;plate;neutre;soi;bas;;;1.3;;Spread the Sign : main gauche doigts vers le bas : la jambe
+muslo / cuisse;1;droite;index;dos autre main haut;bas;gauche;tapoter;2;1.3;;L'index droit montre le haut : la cuisse. La suite de la vidéo (mains vers la bouche) n'est pas reprise. À vérifier
+muñeca / poignet;1;gauche;plate;neutre bas;bas;dedans;;;1.4;;Spread the Sign : main gauche à plat, paume vers le bas
+muñeca / poignet;1;droite;c;poignet autre main;bas;bas;secouer;2;1.4;;La main droite entoure le poignet gauche et tourne
+lengua / langue;1;droite;index;bouche avant droite;soi;dedans;tapoter;2;1;bouche ouverte;Spread the Sign : l'index montre la langue tirée
+zanahoria / carotte;1;droite;poing;bouche droite;bas;dedans;secouer;2;1.2;;Spread the Sign : poing à côté de la bouche qui tourne
+pan / pain;1;droite;l;epaule haut avant;avant;haut;;;0.4;;Spread the Sign : main en L levée à hauteur de l'épaule
+pan / pain;2;droite;lcrochet;epaule haut avant;avant;haut;;;0.4;;L'index se plie
+coliflor / chou-fleur;1;deux;griffe;neutre haut dehors;bas;avant;;;0.5;;Spread the Sign : deux mains en griffe, paumes vers le bas, au-dessus du chou-fleur
+coliflor / chou-fleur;2;deux;griffe;neutre dehors;haut;avant;;;0.7;;Elles descendent et se tournent paumes vers le haut : la boule. À vérifier
+manzana / pomme;1;droite;poing;joue dehors avant;avant;haut;secouer;2;1.3;;Spread the Sign : poing levé à côté de la joue qui tourne
+cama / lit;1;droite;plate;joue dehors;dedans;haut;;;0.6;tete penchee + yeux fermes;Spread the Sign : la joue posée sur la main (dormir)
+cama / lit;2;deux;l;neutre haut avant dehors;soi;haut;;;0.4;;Puis deux mains en L, index levés
+cama / lit;3;deux;l;neutre haut avant centre;soi;haut;;;0.7;;Les pouces se rejoignent : le cadre du lit
+escoba / balai;1;droite;poing;neutre haut droite;gauche;avant;;;0.4;;Spread the Sign : deux poings l'un au-dessus de l'autre tiennent le manche
+escoba / balai;1;gauche;poing;neutre bas droite;droite;avant;;;0.4;;
+escoba / balai;2;droite;poing;neutre haut;gauche;avant;gauche;2;1.2;;Ils balaient d'un côté à l'autre
+escoba / balai;2;gauche;poing;neutre bas;droite;avant;gauche;2;1.2;;
+fregona / balai-serpillière;1;droite;poing;neutre haut;gauche;avant;;;0.4;;Spread the Sign : deux poings l'un au-dessus de l'autre tiennent le manche
+fregona / balai-serpillière;1;gauche;poing;neutre bas;droite;avant;;;0.4;;
+fregona / balai-serpillière;2;droite;poing;neutre haut;gauche;avant;droite;3;1.6;;Ils passent la serpillière de droite à gauche
+fregona / balai-serpillière;2;gauche;poing;neutre bas;droite;avant;droite;3;1.6;;
+plastilina / pâte à modeler;1;deux;griffe;poitrine avant;dedans;haut;cercle;3;1.5;;Spread the Sign : les deux mains face à face roulent la pâte. À vérifier
+centro comercial / centre commercial;1;gauche;plate;neutre;haut;avant;;;0.3;;Spread the Sign : main gauche plate, paume en haut
+centro comercial / centre commercial;1;droite;bec;autre main;bas;bas;;;0.5;;Le bout des doigts droits posé au centre (centre). À vérifier
+centro comercial / centre commercial;2;deux;pince;neutre dehors;haut;avant;agiter doigts;3;1.3;;Puis deux mains, le pouce frotte les doigts (commerce)
+salón / salon;1;droite;index;tempe dehors loin;avant;haut;;;0.4;;Spread the Sign : index levé à côté de la tête. À vérifier
+salón / salon;2;droite;index;epaule avant;avant;haut;;;0.7;;Il descend devant l'épaule
+dormitorio / chambre;1;droite;plate;joue dehors;dedans;haut;;;0.6;tete penchee + yeux fermes;Spread the Sign : la joue posée sur la main (dormir)
+dormitorio / chambre;2;deux;plate;neutre haut dehors;dedans;haut;;;0.7;;Puis deux mains plates face à face : les murs de la pièce
+museo / musée;1;droite;u;menton;soi;haut;;;0.4;;Spread the Sign : index et majeur devant la bouche. À vérifier
+museo / musée;2;droite;index;neutre haut loin dehors;bas;avant;;;0.7;;Puis l'index part vers l'avant, sur le côté
+garaje / garage;1;gauche;plate;neutre haut;bas;dedans;;;0.4;;Spread the Sign : main gauche plate, le toit
+garaje / garage;1;droite;plate;neutre droite;bas;avant;;;0.4;;
+garaje / garage;2;droite;plate;neutre;bas;avant;gauche;;1;;La main droite, la voiture, glisse sous le toit
+dorado / doré;1;droite;bec;menton;soi;haut;;;0.5;;Spread the Sign : doigts réunis devant le menton (couleur). À vérifier
+dorado / doré;2;deux;l;neutre haut;avant;haut;secouer;3;1.3;;Puis deux mains en L, les poignets tournent : ça brille
+malva / mauve;1;droite;bec;menton;soi;haut;;;0.5;;Spread the Sign : doigts réunis devant le menton (couleur). À vérifier
+malva / mauve;2;deux;cinq;neutre haut;avant;haut;cercle;2;1.3;;Puis deux mains ouvertes, paumes en avant, tournent devant le corps

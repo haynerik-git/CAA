@@ -462,3 +462,42 @@ boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se placent face 
 armoire;1;deux;plate;tempe dehors dehors;dedans;haut;;;0.5;;Elix : deux mains levées au-dessus des épaules : un meuble haut
 armoire;2;deux;poing;poitrine haut avant centre;bas;dedans;;;0.4;;Deux poings près l'un de l'autre : les poignées
 armoire;3;deux;poing;epaule avant dehors;bas;dedans;;;0.6;;Ils s'écartent : les portes s'ouvrent. À vérifier
+planche à voile;1;deux;poing;neutre haut avant;avant;haut;;;0.4;;Elix : deux poings levés devant la poitrine, la main droite derrière la gauche, qui tiennent le wishbone
+planche à voile;2;deux;poing;neutre haut avant;avant;haut;balancer;2;1.3;;Les mains tiennent la voile et se balancent un peu. À vérifier
+cuisse;1;droite;plate;cote bas;dedans;bas;tapoter;2;1.2;;Elix : main à plat, doigts vers le bas, qui tape le haut de la cuisse
+poignet;1;gauche;plate;neutre bas;bas;dedans;;;1.3;;Elix : main gauche à plat, paume vers le bas
+poignet;1;droite;pince;poignet autre main;bas;bas;tapoter;2;1.3;;La main droite touche le poignet gauche deux fois. À vérifier
+langue;1;droite;index;bouche avant droite;soi;dedans;tapoter;2;0.9;bouche ouverte;Elix : l'index montre la langue, devant la bouche
+langue;2;droite;index;menton bas avant droite;soi;dedans;;;0.5;;Il descend sous le menton. À vérifier
+carotte;1;gauche;poing;neutre;dedans;avant;;;1.4;;Elix : la main gauche tient la carotte
+carotte;1;droite;index;bout autre main;bas;gauche;dehors;2;1.4;;L'index droit gratte vers l'extérieur, comme on épluche. À vérifier
+chou-fleur;1;deux;griffe;neutre haut dehors;dedans;haut;;;0.4;;Elix : deux mains en griffe, paumes face à face, la boule du chou-fleur
+chou-fleur;2;deux;cinq;epaule avant dehors;dedans avant;haut;;;0.6;;Elles s'écartent et s'ouvrent un peu. À vérifier
+pomme;1;droite;griffe;menton bas avant;soi;gauche;secouer;2;1.2;;Elix : main en griffe devant le menton qui tourne, comme si on croquait une pomme
+pomme de terre;1;gauche;c;neutre;haut;dedans;;;1.4;;Elix : main gauche creusée, paume vers le haut, tient la pomme de terre
+pomme de terre;1;droite;pince;autre main;bas;avant;soi;3;1.4;;La main droite en pince épluche vers soi. À vérifier
+pain;1;gauche;plate;neutre;bas;dedans;;;1.6;;Elix : avant-bras gauche à l'horizontale devant la poitrine, paume vers le bas : le pain
+pain;1;droite;c;dos autre main haut;dedans;avant;bas;2;1.6;;La main droite creusée, levée au-dessus, descend vers l'avant-bras gauche. À vérifier
+lit;1;deux;l;poitrine avant dehors;soi;haut;;;0.4;;Elix : deux mains index et majeur levés, pouces tendus vers le centre
+lit;2;deux;l;poitrine avant;soi;haut;;;0.8;;Les pouces se rejoignent devant la poitrine : le cadre du lit. À vérifier (forme exacte)
+balai;1;droite;poing;neutre haut droite;gauche;avant;;;0.4;;Elix : deux poings l'un au-dessus de l'autre tiennent le manche, sur le côté droit
+balai;1;gauche;poing;neutre bas droite;droite;avant;;;0.4;;
+balai;2;droite;poing;neutre haut gauche;gauche;avant;;;0.6;;Ils balaient vers le centre
+balai;2;gauche;poing;neutre bas gauche;droite;avant;;;0.6;;
+pâte à modeler;1;deux;griffe;poitrine avant;dedans;avant haut;cercle;3;1.5;;Elix : les deux mains face à face malaxent la pâte en tournant. À vérifier
+salle de bain;1;droite;poing;poitrine haut;soi;dedans;bas;2;1.4;;Elix : deux poings frottent la poitrine en alternance, comme pour se laver
+salle de bain;1;gauche;poing;poitrine bas;soi;dedans;haut;2;1.4;;
+chambre;1;droite;cinq;joue dehors loin;dedans;haut;;;0.4;;Elix : main ouverte, doigts écartés, à côté de la joue. À vérifier (mouvement)
+chambre;2;droite;cinq;joue dehors loin bas;dedans;haut;;;0.6;;Elle descend un peu
+musée;1;droite;pince;front;soi;haut;;;0.4;;Elix : doigts pincés devant le front. À vérifier
+musée;2;droite;pouce;menton bas avant;soi;haut;;;0.5;;Puis le pouce levé sous le menton
+musée;3;droite;pouce;poitrine haut avant;dedans;haut;;;0.5;;Qui descend vers la poitrine
+garage;1;droite;pouce;cou dehors;soi;haut;;;0.4;;Elix : poing, pouce levé, contre le côté du cou. À vérifier
+garage;2;droite;pouce;poitrine haut dehors;soi;haut;;;0.6;;Il descend un peu
+vétérinaire;1;droite;pince;cou;soi;haut;;;0.4;;Elix : doigts pincés sur le cou. À vérifier
+vétérinaire;2;droite;plate;tempe dehors;avant;haut;;;0.5;;Puis main plate levée à côté de la tête, paume en avant
+vétérinaire;3;droite;plate;tempe dehors;avant;haut;devient poing;;0.6;;Elle se ferme
+argenté;1;gauche;pouce;neutre centre;dedans;avant;;;0.3;;Elix : deux mains pouce levé, l'une sur l'autre
+argenté;1;droite;pouce;dos autre main haut;dedans;avant;tapoter;3;1.3;;La main droite frappe plusieurs fois sur la gauche. À vérifier
+beige;1;droite;plate;menton dessous;bas;gauche;;;0.4;;Elix : main plate sous le menton. À vérifier
+beige;2;droite;pouce;epaule avant;dedans;haut;secouer;2;0.9;;Puis pouce levé devant l'épaule, le poignet tourne

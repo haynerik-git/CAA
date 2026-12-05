@@ -411,3 +411,36 @@ caixa / boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se place
 armari / armoire;1;deux;plate;tempe dehors dehors;dedans;haut;;;0.5;;Mira què dic : deux mains levées au-dessus de la tête : un meuble haut
 armari / armoire;2;deux;poing;epaule avant dehors;bas;avant;;;0.4;;Deux poings écartés tiennent les poignées
 armari / armoire;3;deux;poing;neutre centre;bas;avant;;;0.6;;Ils se rejoignent : les portes se ferment. À vérifier
+turmell / cheville;1;droite;plate;neutre;bas;dehors;;;1.3;;Mira què dic : la main droite à plat, paume vers le bas : le pied
+turmell / cheville;1;gauche;pince;poignet autre main;dedans;avant;tapoter;2;1.3;;La main gauche tient le poignet droit : la cheville. À vérifier
+cuixa / cuisse;1;droite;plate;ventre bas droite;bas;avant;avant;2;1.2;;Mira què dic : assise, la main à plat frotte le dessus de la cuisse
+canell / poignet;1;gauche;plate;neutre bas;bas;dedans;;;1.4;;Mira què dic : main gauche à plat, paume vers le bas
+canell / poignet;1;droite;pince;poignet autre main;bas;bas;tapoter;3;1.4;;La main droite touche le poignet gauche plusieurs fois
+llengua / langue;1;droite;crochet;bouche avant droite;soi;dedans;tapoter;2;1;bouche ouverte;Mira què dic : l'index plié touche la langue
+pastanaga / carotte;1;droite;poing;menton avant;soi;dedans;soi;2;1.2;;Mira què dic : poing levé devant la bouche, comme si on croquait une carotte. À vérifier
+pèsols / petits pois;1;gauche;pince;neutre;dedans;avant;;;1.6;;Mira què dic : la main gauche tient la cosse
+pèsols / petits pois;1;droite;pouce;bout autre main;bas;avant;droite;3;1.6;;Le pouce droit pousse les petits pois le long de la cosse. À vérifier
+pa / pain;1;gauche;plate;neutre;haut;dedans;;;1.3;;Mira què dic : main gauche à plat, paume vers le haut
+pa / pain;1;droite;plate;autre main;dedans;avant;tapoter;2;1.3;;La tranche de la main droite coupe deux fois sur la paume gauche
+coliflor / chou-fleur;1;deux;griffe;neutre dehors;dedans;haut;;;0.6;;Mira què dic : deux mains en griffe face à face : le chou
+coliflor / chou-fleur;2;droite;bec;nez avant droite;soi;haut;ouvrir;1;0.8;;La main va sous le nez et s'ouvre : la fleur. À vérifier
+poma / pomme;1;droite;poing;joue;dedans;haut;secouer;2;1.3;;Mira què dic : poing contre la joue qui tourne
+llit / lit;1;deux;v;neutre haut avant;soi;haut;;;0.4;;Mira què dic : deux mains index et majeur levés devant le menton. À vérifier
+llit / lit;2;deux;v;neutre haut avant;soi;haut;;;0.8;;Les doigts se rapprochent jusqu'à se toucher
+escombra / balai;1;droite;poing;neutre haut droite;gauche;avant;;;0.4;;Mira què dic : deux poings l'un au-dessus de l'autre tiennent le manche
+escombra / balai;1;gauche;poing;neutre bas droite;droite;avant;;;0.4;;
+escombra / balai;2;droite;poing;neutre haut droite;gauche;avant;gauche;2;1.2;;Petits coups de balai
+escombra / balai;2;gauche;poing;neutre bas droite;droite;avant;gauche;2;1.2;;
+pal de fregar / balai-serpillière;1;droite;poing;neutre haut droite;gauche;avant;;;0.4;;Mira què dic : deux poings l'un au-dessus de l'autre tiennent le manche
+pal de fregar / balai-serpillière;1;gauche;poing;neutre bas droite;droite;avant;;;0.4;;
+pal de fregar / balai-serpillière;2;droite;poing;neutre haut droite;gauche;avant;avant;2;1.4;;Ils poussent la serpillière d'avant en arrière. À vérifier
+pal de fregar / balai-serpillière;2;gauche;poing;neutre bas droite;droite;avant;avant;2;1.4;;
+museu / musée;1;droite;u;nez;gauche;haut;;;0.4;;Mira què dic : index et majeur serrés contre le nez
+museu / musée;2;droite;u;epaule haut avant dehors;avant;haut;hocher;;0.7;;La main s'écarte sur le côté et se plie vers l'avant
+garatge / garage;1;gauche;plate;neutre haut;bas;dedans;;;0.4;;Mira què dic : main gauche plate, le toit
+garatge / garage;1;droite;plate;neutre droite;bas;avant;;;0.4;;
+garatge / garage;2;droite;plate;neutre;bas;avant;gauche;;1;;La main droite, la voiture, glisse sous le toit. À vérifier (forme de la main droite)
+veterinària / vétérinaire;1;droite;griffe;tempe dehors;avant;haut;;;0.5;;Mira què dic : main en griffe à côté de la tête. À vérifier
+veterinària / vétérinaire;2;gauche;plate;neutre bas;bas;bas;;;0.4;;La main gauche pend comme une patte
+veterinària / vétérinaire;2;droite;griffe;neutre haut;avant;haut;agiter doigts;2;1;;La main droite, en griffe, au-dessus
+beix / beige;1;droite;plate;joue dehors loin;avant;haut;bas;;0.9;;Mira què dic : main plate levée à côté de la joue, elle descend un peu
