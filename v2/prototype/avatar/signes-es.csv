@@ -377,3 +377,23 @@ enfermo / tomber malade;1;droite;u;poignet autre main;bas;dedans;tapoter;3;1.2;s
 quién / qui;1;droite;cinq;neutre haut avant;haut;avant;agiter doigts;3;1.1;sourcils froncés;Spread the Sign : main ouverte, paume vers le haut, les doigts bougent
 dentista / dentiste;1;droite;pince;bouche bas avant;soi;dedans;;;0.5;;Spread the Sign : pouce et index pincés devant la bouche : une dent
 dentista / dentiste;2;droite;pince;neutre haut avant;soi;dedans;avant + secouer;;0.9;;La pince part vers l'avant en tournant, comme pour arracher la dent. À vérifier
+bosque / forêt;1;droite;corne;epaule dehors dehors;avant;haut;haut;2;1.4;;Spread the Sign : deux mains levées devant les épaules qui montent et descendent en alternance : les arbres. Forme à vérifier
+bosque / forêt;1;gauche;corne;epaule dehors dehors;avant;haut;bas;2;1.4;;
+mesa / table;1;deux;plate;neutre centre;bas;avant;;;0.35;;Spread the Sign : deux mains à plat côte à côte, paumes vers le bas
+mesa / table;2;deux;plate;neutre dehors dehors;bas;avant;;;0.7;;Elles s'écartent largement : le plateau
+pizarra / tableau;1;deux;l;neutre haut avant;avant;haut;;;0.4;;Spread the Sign : deux mains en L face à face, comme un cadre. Un passage près de la bouche est omis. À vérifier
+pizarra / tableau;2;deux;l;epaule haut avant dehors;avant;haut;;;0.7;;Elles s'écartent : le grand cadre
+silla / chaise;1;deux;v;neutre dehors;bas;avant;hocher;2;1.2;;Spread the Sign : deux mains en V, doigts qui se plient deux fois : les pieds de la chaise. À vérifier
+cubiertos / couverts;1;gauche;u;neutre centre;bas;avant droite;;;0.4;;Spread the Sign : main gauche en U : la fourchette
+cubiertos / couverts;1;droite;u;dos autre main;bas;avant gauche;avant;3;1.3;;La main droite en U coupe dessus : le couteau. À vérifier
+mando a distancia / télécommande;1;droite;a;neutre avant;dedans;avant;hocher;2;1.2;;Spread the Sign : poing tendu devant soi, pouce dessus, qui appuie
+teléfono / téléphone;1;droite;y;joue;dedans;haut;;;1.2;;Spread the Sign : main en Y contre la joue. Forme à vérifier
+copa / verre;1;droite;griffe;neutre;haut;avant;;;0.4;;Spread the Sign : main droite en coupe, paume vers le haut
+copa / verre;2;droite;griffe;neutre;haut;avant;;;0.8;;
+copa / verre;2;gauche;pince;neutre bas;soi;haut;;;0.8;;La main gauche se place dessous : le pied du verre. À vérifier
+caja / boîte;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Spread the Sign : la main droite à plat sur la gauche : le couvercle
+caja / boîte;1;droite;plate;neutre centre haut;bas;gauche;;;0.4;;
+caja / boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se placent face à face : les côtés
+armario / armoire;1;deux;poing;neutre centre;bas;avant;;;0.4;;Spread the Sign : deux poings côte à côte : les poignées
+armario / armoire;2;deux;poing;epaule haut dehors;dedans;haut;;;0.6;;Ils s'écartent vers le haut : les portes s'ouvrent
+armario / armoire;3;deux;poing;neutre centre;bas;avant;;;0.5;;Ils se rejoignent : les portes se ferment. À vérifier

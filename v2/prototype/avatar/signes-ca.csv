@@ -390,3 +390,24 @@ malalt / tomber malade;1;droite;u;poignet autre main;bas;dedans;tapoter;3;1.2;;D
 qui;1;droite;index;menton bas;dedans;haut;tapoter;2;1;sourcils froncés;Mira què dic : index qui tapote le menton, sourcils froncés
 dentista / dentiste;1;droite;griffe;bouche bas avant;soi;haut;tapoter;2;1;;Mira què dic : doigts pliés devant la bouche : les dents
 dentista / dentiste;2;droite;pince;neutre haut avant;dedans;haut;bas;;0.6;;Puis la main se ferme et descend un peu (signe de personne). À vérifier
+bosc / forêt;1;droite;corne;epaule dehors dehors;avant;haut;haut;2;1.4;;Mira què dic : deux mains levées devant les épaules qui montent et descendent en alternance. Forme à vérifier
+bosc / forêt;1;gauche;corne;epaule dehors dehors;avant;haut;bas;2;1.4;;
+taula / table;1;deux;plate;neutre centre;bas;avant;;;0.35;;Mira què dic : deux mains à plat côte à côte, paumes vers le bas
+taula / table;2;droite;plate;neutre dehors dehors;bas;avant;;;0.6;;La main droite s'écarte sur le côté : le plateau
+taula / table;2;gauche;plate;neutre;dedans;haut;;;0.6;;La main gauche se redresse : le bord. À vérifier
+pissarra / tableau;1;deux;index;tempe haut dehors dehors;avant;haut;;;0.5;;Mira què dic : deux index levés au-dessus de la tête : le grand tableau
+pissarra / tableau;2;droite;pince;tempe haut dehors dehors;avant;haut;zigzag;2;1.4;;La main droite écrit en l'air comme avec une craie. À vérifier
+cadira / chaise;1;gauche;u;neutre centre;bas;avant droite;;;0.4;;Mira què dic : main gauche en U à l'horizontale : le siège
+cadira / chaise;1;droite;v;dos autre main haut;bas;avant;;;0.4;;
+cadira / chaise;2;gauche;u;neutre centre;bas;avant droite;;;0.8;;
+cadira / chaise;2;droite;v;dos autre main;bas;bas;;;0.8;;Les deux doigts de la main droite se plient et s'assoient dessus. À vérifier
+coberts / couverts;1;gauche;u;neutre centre;dedans;avant droite;;;0.4;;Mira què dic : deux mains en U l'une contre l'autre : couteau et fourchette. À vérifier
+coberts / couverts;1;droite;u;autre main dessus;bas;avant gauche;avant;3;1.3;;La main droite coupe sur la gauche
+telèfon / téléphone;1;droite;y;joue;dedans;haut;;;1.2;;Mira què dic : main en Y contre la joue, pouce à l'oreille
+copa / verre;1;droite;griffe;menton dehors avant;dedans;haut;basculer;;1.2;;Mira què dic : main en griffe près de la bouche, comme tenant un verre à pied. À vérifier
+caixa / boîte;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Mira què dic : la main droite à plat sur la gauche : le couvercle
+caixa / boîte;1;droite;plate;neutre centre haut;bas;gauche;;;0.4;;
+caixa / boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se placent face à face : les côtés
+armari / armoire;1;deux;plate;tempe dehors dehors;dedans;haut;;;0.5;;Mira què dic : deux mains levées au-dessus de la tête : un meuble haut
+armari / armoire;2;deux;poing;epaule avant dehors;bas;avant;;;0.4;;Deux poings écartés tiennent les poignées
+armari / armoire;3;deux;poing;neutre centre;bas;avant;;;0.6;;Ils se rejoignent : les portes se ferment. À vérifier

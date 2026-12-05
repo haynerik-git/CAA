@@ -436,3 +436,29 @@ kinésithérapie;1;gauche;pouce;neutre centre;dedans;haut;;;;;Elix : pouce gauch
 kinésithérapie;1;droite;plate;dos autre main;bas;dedans;cercle;3;1.4;;La main droite masse le dos de la main gauche
 qui;1;droite;index;epaule haut avant;avant;haut;balancer;2;1;sourcils froncés;Elix : index levé à hauteur d'épaule, petit balancement, sourcils froncés
 dentiste;1;droite;crochet;joue bas dehors;soi;dedans;tapoter;2;1.1;;Elix : index crochu au coin de la bouche, comme pour écarter la joue. À vérifier
+cuisine;1;gauche;plate;neutre centre;haut;avant droite;;;0.35;;Elix : main gauche à plat, paume vers le haut
+cuisine;1;droite;plate;autre main dessus;dedans;avant gauche;;;0.35;;La main droite sur la tranche, comme un couteau. À vérifier
+cuisine;2;gauche;plate;neutre centre;haut;avant droite;;;1.3;;
+cuisine;2;droite;plate;autre main dessus;dedans;avant gauche;balancer;3;1.3;;Elle glisse d'avant en arrière, comme pour couper
+rester;1;deux;poing;poitrine avant dehors;bas;avant;;;0.4;;Elix : deux poings côte à côte devant la poitrine
+rester;2;deux;poing;ventre haut avant dehors;bas;avant;;;0.6;;Ils descendent d'un coup et s'arrêtent. À vérifier
+forêt;1;deux;cinq;epaule haut dehors;avant;haut;secouer;3;1.5;;Elix : deux mains ouvertes levées à côté de la tête, les poignets tournent : les arbres
+table;1;deux;plate;neutre centre;bas;avant;;;0.35;;Elix : deux mains à plat côte à côte, paumes vers le bas
+table;2;deux;plate;neutre dehors dehors;bas;avant;;;0.6;;Elles s'écartent : le plateau
+table;3;deux;plate;ventre haut dehors dehors;dedans;bas;;;0.6;;Elles descendent : les pieds
+tableau;1;deux;l;poitrine haut avant;avant;haut;;;0.35;;Elix (peinture) : deux mains en L devant la poitrine
+tableau;2;deux;l;epaule haut avant dehors;avant;haut;;;0.7;;Elles montent et s'écartent : le cadre
+couverts;1;deux;u;neutre centre;bas;dedans;;;0.4;;Elix : deux mains en U, doigts vers le milieu : couteau et fourchette
+couverts;2;droite;u;neutre dehors dehors;bas;dedans;;;0.7;;La main droite s'écarte sur le côté, comme pour poser le couvert. À vérifier
+télé;1;deux;griffe;neutre avant dehors;soi;dedans;agiter doigts;3;1.4;;Elix : deux mains en griffe, doigts face à face, qui bougent : l'écran. À vérifier
+télécommande;1;droite;a;neutre avant;dedans;avant;hocher;2;1.2;;Elix : poing tendu devant soi, pouce dessus, qui appuie
+téléphone;1;droite;y;joue;dedans;haut;;;1.2;;Elix : main en Y contre la joue, pouce à l'oreille, auriculaire vers la bouche
+assiettes;1;deux;c;neutre centre;haut;dedans;;;0.35;;Elix : deux mains courbes, paumes vers le haut, côte à côte
+assiettes;2;deux;c;neutre dehors;haut;avant;;;0.5;;Elles s'écartent en arrondi
+assiettes;3;deux;c;ventre haut avant centre;haut;dedans;;;0.6;;Elles se rejoignent : le rond de l'assiette
+boîte;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Elix : la main droite à plat posée au-dessus de la gauche : le couvercle
+boîte;1;droite;plate;neutre centre haut;bas;gauche;;;0.4;;
+boîte;2;deux;plate;neutre dehors;dedans;avant;;;0.7;;Les mains se placent face à face : les côtés
+armoire;1;deux;plate;tempe dehors dehors;dedans;haut;;;0.5;;Elix : deux mains levées au-dessus des épaules : un meuble haut
+armoire;2;deux;poing;poitrine haut avant centre;bas;dedans;;;0.4;;Deux poings près l'un de l'autre : les poignées
+armoire;3;deux;poing;epaule avant dehors;bas;dedans;;;0.6;;Ils s'écartent : les portes s'ouvrent. À vérifier
