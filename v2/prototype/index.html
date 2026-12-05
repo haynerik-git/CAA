@@ -169,11 +169,10 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .tile.span b{font-size:clamp(18px,calc(var(--cell)*.2),40px)}
 .feuille .tile.span b{font-size:clamp(14px,calc(var(--ch,120px)*.12*var(--sp,1)),44px)}
 .tile.span .big{font-size:calc(var(--cell)*.2*var(--sp,1))}
-.szs{display:flex;flex-wrap:wrap;gap:8px}
-.szs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;padding:8px;border-radius:12px;border:2px solid #b7d8ef;background:#fff;font-weight:700;color:#17181c}
-.szs button[aria-pressed=true]{border-color:#17181c;outline:3px solid #17181c}
-.szs button:disabled{opacity:.35}
-.szs i{display:grid;gap:2px}.szs i u{display:block;width:10px;height:10px;border-radius:2px;background:#c9ccd3}.szs i u.on{background:#17181c}
+.szq{display:grid;gap:4px}
+.szq button{width:44px;height:44px;border-radius:8px;border:2px solid #b7d8ef;background:#fff}
+.szq button.on{background:#17181c;border-color:#17181c}
+.szq button[aria-pressed=true]{outline:3px solid var(--say);outline-offset:1px}
 .cat.back{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .loading{padding:40px;font-size:20px;color:var(--mute)}
 /* pagination nb_col × nb_row */
@@ -1005,6 +1004,8 @@ function openCell(i){const c=PAGES[cur].cells[i];
     <button class="sec2" data-a="hide">${c.h?'Afficher à nouveau':'Masquer (la case garde sa place)'}</button>
     <button class="sec2" data-a="del">Retirer de la page</button>
     <div class="gerr" role="alert"></div><button class="sec2" data-a="x">Annuler</button>`);
+  const q=$('ebox').querySelector('.szq');if(q)q.onpointerover=e=>{const b=e.target.closest('[data-sz]');if(!b)return;const [w,h]=b.dataset.sz.split('x').map(Number);
+    q.querySelectorAll('[data-sz]').forEach(o=>{const [a,d]=o.dataset.sz.split('x').map(Number);o.classList.toggle('on',a<=w&&d<=h)});$('szl').textContent=`${w} × ${h}`};
   $('ebox').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(a==='sz'){const sz=b.dataset.sz.split('x').map(Number),old=c.sz||[1,1];if(sz[0]===old[0]&&sz[1]===old[1])return;
       cellOp('PATCH',`/cells/${i}`,{size:sz},{label:`taille de « ${name} »`,ops:[['PATCH',`/cells/${i}`,{size:old}]]});return}
@@ -1013,13 +1014,15 @@ function openCell(i){const c=PAGES[cur].cells[i];
     else if(a==='hide')cellOp('PATCH',`/cells/${i}`,{hidden:!c.h},{label:`${c.h?'afficher':'masquer'} « ${name} »`,ops:[['PATCH',`/cells/${i}`,{hidden:!!c.h}]]});
     else if(a==='del')cellOp('PUT',`/cells/${i}`,{k:'e'},{label:`retirer « ${name} »`,ops:restoreOps(i)})}}
 
-/* taille d'une case : choix qui tiennent dans la feuille à cet endroit (le serveur vérifie que les cases recouvertes sont vides) */
-const SIZES_CELL=[[1,1],[2,1],[1,2],[2,2],[3,2],[3,3]];
-function sizeHTML(c,i){const p=PAGES[cur];if(!p||!p.cols||c.k==='x')return '';const per=p.cols*p.rows,pos=i%per,r=Math.floor(pos/p.cols),x=pos%p.cols,cur0=c.sz||[1,1];
-  const bt=SIZES_CELL.map(([w,h])=>{const fit=x+w<=p.cols&&r+h<=p.rows,on=w===cur0[0]&&h===cur0[1];
-    const pic=`<i style="grid-template-columns:repeat(3,10px)">${Array.from({length:9},(_,k)=>`<u class="${k%3<w&&Math.floor(k/3)<h?'on':''}"></u>`).join('')}</i>`;
-    return `<button data-a="sz" data-sz="${w}x${h}" aria-pressed="${on}"${fit||on?'':' disabled title="Pas assez de place à cet endroit"'}>${pic}${w} × ${h}</button>`}).join('');
-  return `<div><p style="font-weight:700;margin:8px 0 6px">Taille de la case</p><div class="szs">${bt}</div><p class="muted">Une grande case prend la place des cases vides à sa droite et en dessous.</p></div>`}
+/* taille d'une case, propre à cette place dans cette page (page_order.size_cell) : quadrillage de la place
+   disponible à droite et en dessous ; toucher un carré = coin en bas à droite de la case. Le serveur vérifie
+   que les cases recouvertes sont vides. */
+function sizeHTML(c,i){const p=PAGES[cur];if(!p||!p.cols||c.k==='x')return '';const per=p.cols*p.rows,pos=i%per,r=Math.floor(pos/p.cols),x=pos%p.cols,
+    W=Math.min(6,p.cols-x),H=Math.min(6,p.rows-r),[cw,ch]=c.sz||[1,1];let q='';
+  for(let h=1;h<=H;h++)for(let w=1;w<=W;w++)q+=`<button data-a="sz" data-sz="${w}x${h}" class="${w<=cw&&h<=ch?'on':''}" aria-pressed="${w===cw&&h===ch}" aria-label="${w} × ${h}"></button>`;
+  return `<div><p style="font-weight:700;margin:8px 0 6px">Taille de la case sur cette page : <span id="szl">${cw} × ${ch}</span></p>
+    <div class="szq" style="grid-template-columns:repeat(${W},44px)">${q}</div>
+    <p class="muted">Touchez le carré du coin en bas à droite. La case prend la place des cases vides à sa droite et en dessous ; ailleurs, le même mot garde sa propre taille.</p></div>`}
 
 /* choisir ce qui va dans une case : mot ou phrase (existant ou nouveau), lien vers une page */
 function showAdd(i,tab){tab=tab||'w';

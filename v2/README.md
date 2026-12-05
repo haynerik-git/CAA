@@ -232,7 +232,8 @@ Dans le mode aidant, **✎ Modifier les pages** (adulte `editor` / `owner`, ou t
 - toucher une case : modifier le mot, le remplacer, le **masquer** (il garde sa place) ou le **retirer**
   (la case devient vide : les autres pictos ne bougent pas, l'enfant garde ses repères) ;
 - **glisser** une case sur une autre : elles échangent leur place ;
-- **taille de la case** (1 × 1, 2 × 1, 1 × 2, 2 × 2, 3 × 2, 3 × 3) : une grande case part de sa place
+- **taille de la case**, propre à cette place dans cette page (le même mot peut être 1 × 1 sur une page
+  et 4 × 4 sur une autre) : quadrillage de la place disponible, jusqu'à 6 × 6. Une grande case part de sa place
   (coin en haut à gauche) et prend les cases **vides** à sa droite et en dessous, sans dépasser le bord
   de la feuille (nb_col × nb_row). Gardé dans `page_order.size_cell` (« 2x2 »). Si la page change de
   taille ou qu'une case recouverte se remplit, la grande case redevient 1 × 1 à l'affichage ;
