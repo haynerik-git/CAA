@@ -112,13 +112,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 
 /* ---------- mots du format, en français de tous les jours ---------- */
 const FORMES = [
-  ['plate', 'main à plat'], ['cinq', 'main ouverte, doigts écartés'], ['poing', 'poing'], ['index', 'index tendu'], ['v', 'deux doigts en V'],
-  ['u', 'deux doigts serrés'], ['troisp', 'pouce, index, majeur'], ['w', 'trois doigts écartés'], ['quatre', 'quatre doigts'], ['pouce', 'pouce levé'],
-  ['a', 'poing, pouce le long'], ['l', 'pouce et index en L'], ['y', 'pouce et petit doigt'], ['i', 'petit doigt levé'], ['corne', 'index et petit doigt'],
-  ['c', 'main en C'], ['o', 'main en O'], ['pince', 'pince (pouce + index)'], ['f', 'rond pouce-index, 3 doigts levés'], ['griffe', 'griffe'],
-  ['crochet', 'index en crochet'], ['bec', 'doigts pliés à angle droit'], ['b', 'main plate, pouce replié'], ['d', 'index levé, autres en rond'],
-  ['e', 'doigts repliés sur le pouce'], ['g', 'index et pouce parallèles'], ['k', 'index levé, majeur en avant'], ['r', 'doigts croisés'],
-  ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L, index crochu'], ['repos', 'main détendue'],
+  ['plate', 'main à plat'], ['cinq', 'main ouverte doigts écartés'], ['poing', 'poing'], ['index', 'index tendu'], ['v', 'deux doigts en V'],
+  ['u', 'deux doigts serrés'], ['troisp', 'pouce index et majeur'], ['w', 'trois doigts écartés'], ['quatre', 'quatre doigts'], ['pouce', 'pouce levé'],
+  ['a', 'poing avec le pouce le long'], ['l', 'pouce et index en L'], ['y', 'pouce et petit doigt'], ['i', 'petit doigt levé'], ['corne', 'index et petit doigt'],
+  ['c', 'main en C'], ['o', 'main en O'], ['pince', 'pince pouce-index'], ['f', 'rond pouce-index et 3 doigts levés'], ['griffe', 'griffe'],
+  ['crochet', 'index en crochet'], ['bec', 'main en bec (pliée à angle droit)'], ['b', 'main plate et pouce replié'], ['d', 'index levé et autres en rond'],
+  ['e', 'repliés sur le pouce'], ['g', 'index et pouce parallèles'], ['k', 'index levé et majeur en avant'], ['r', 'index et majeur croisés'],
+  ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L avec l\'index crochu'], ['repos', 'main détendue'],
 ];
 const FORME_TXT = Object.fromEntries(FORMES);
 const LIEUX = [
@@ -128,7 +128,7 @@ const LIEUX = [
   ['autre main', 'sur la paume de l\'autre main'], ['dos autre main', 'sur le dos de l\'autre main'], ['bout autre main', 'sur le bout des doigts de l\'autre main'], ['poignet autre main', 'au poignet de l\'autre main'],
 ];
 const DECALS = [['haut', 'plus haut'], ['bas', 'plus bas'], ['avant', 'plus en avant'], ['loin', 'loin devant'], ['proche', 'contre le corps'],
-  ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur']];
+  ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['dessus', 'au-dessus'], ['dessous', 'en dessous'], ['pres', 'tout près'], ['contact', 'en contact']];
 const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en haut'], ['bas', 'en bas'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite']];
 const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
   ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'],
@@ -155,6 +155,74 @@ function objToRow(mot, o) {
   return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), o.mouv.join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
 }
 
+/* ---------- le geste en texte : une ligne par main et par étape, relue exactement ---------- */
+const MAIN_TXT = { droite: 'main droite', gauche: 'main gauche', deux: 'les deux mains' };
+const lab = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
+function lineOf(o) {
+  let t = `Étape ${o.etape}, ${MAIN_TXT[o.main] || o.main} : ${o.forme ? lab(FORMES, o.forme) : 'même forme'}`;
+  t += `, ${lab(LIEUX, o.lieu || 'neutre')}${o.decal.length ? ' ' + o.decal.map((d) => lab(DECALS, d)).join(' ') : ''}`;
+  if (o.paume.length) t += `, paume ${o.paume.map((d) => lab(DIRS, d)).join(' et ')}`;
+  if (o.doigts.length) t += `, doigts ${o.doigts.map((d) => lab(DIRS, d)).join(' et ')}`;
+  const vtxt = (x) => { const r = rowToObj(`x;1;droite;;${x}`); return [lab(LIEUX, r.lieu), ...r.decal.map((d) => lab(DECALS, d))].join(' '); };
+  const mv = o.mouv.map((m) => m.startsWith('vers ') ? `aller vers ${vtxt(m.slice(5))}` : m.startsWith('devient ') ? `changer en ${lab(FORMES, m.slice(8))}` : lab(MOUVS, m));
+  t += ` ; ${mv.length ? mv.join(', ') : 'immobile'}${o.rep ? ` ${o.rep} fois` : ''}`;
+  if (o.duree) t += ` ; durée ${o.duree} s`;
+  if (o.visage.length) t += ` ; visage ${o.visage.map((v) => lab(VISAGES, v)).join(', ')}`;
+  return t + '.';
+}
+const textOf = (list) => list.map(lineOf).join('\n');
+/* trouve dans `str` les libellés connus (le plus long d'abord) ; renvoie les clés et le reste */
+function take(str, list) {
+  const keys = []; let rest = ' ' + str.replace(/,/g, ' , ') + ' ';
+  const L = [...list].sort((a, b) => b[1].length - a[1].length);
+  for (const [k, l] of L) { const n = ' ' + norm(l) + ' '; let i; while ((i = rest.indexOf(n)) >= 0) { keys.push([i, k]); rest = rest.slice(0, i) + ' '.repeat(n.length - 1) + rest.slice(i + n.length - 1); } }
+  return { keys: keys.sort((a, b) => a[0] - b[0]).map((x) => x[1]), rest: rest.replace(/\s*,\s*/g, ' ').replace(/\s+/g, ' ').trim() };
+}
+const STOP = /\b(et|puis|la|le|les|l|de|du|des|a|au|vers|sur|en|qui|elle|il|avec)\b/g;
+/* une ligne écrite comme ci-dessus ; null si elle ne ressemble pas à ce format */
+function parseLine(line, i, prev) {
+  let n = norm(line).replace(/[.]$/, '').replace(/[’']/g, ' ');
+  const m = n.match(/^etape (\d+)\s*,?\s*/); if (!m && !/^(main droite|main gauche|les deux mains)\b/.test(n)) return null;
+  const o = { etape: m ? m[1] : String(i + 1), main: 'droite', forme: '', lieu: '', decal: [], paume: [], doigts: [], mouv: [], rep: '', duree: '', visage: [], note: '' };
+  if (m) n = n.slice(m[0].length);
+  const mm = n.match(/^(main droite|main gauche|les deux mains)\s*:?\s*/); if (mm) { o.main = { 'main droite': 'droite', 'main gauche': 'gauche', 'les deux mains': 'deux' }[mm[1]]; n = n.slice(mm[0].length); }
+  const bad = [];
+  const [conf, ...rest] = n.split(';').map((x) => x.trim());
+  for (let piece of conf.split(',').map((x) => x.trim()).filter(Boolean)) {
+    if (piece.startsWith('paume ') || piece.startsWith('doigts ')) { const k = piece.startsWith('paume') ? 'paume' : 'doigts'; const r = take(piece.slice(k.length), DIRS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); o[k] = r.keys; if (r.rest.replace(STOP, '').trim()) bad.push(`« ${r.rest} »`); continue; }
+    if (piece === 'meme forme') continue;
+    const f = FORMES.find(([k, l]) => norm(l).replace(/[’']/g, ' ') === piece || k === piece); if (f && !o.forme) { o.forme = f[0]; continue; }
+    const r = take(piece, LIEUX.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')]));
+    if (r.keys.length) { o.lieu = r.keys[0]; const d = take(r.rest, DECALS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); o.decal = d.keys; if (d.rest.replace(STOP, '').trim()) bad.push(`« ${d.rest} »`); continue; }
+    const d = take(piece, DECALS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); if (d.keys.length && !d.rest.replace(STOP, '').trim()) { o.decal.push(...d.keys); continue; }
+    bad.push(`« ${piece} »`);
+  }
+  for (const piece of rest) {
+    if (!piece) continue;
+    if (piece.startsWith('duree')) { const x = piece.match(/(\d+(?:[.,]\d+)?)/); if (x) o.duree = x[1].replace(',', '.'); continue; }
+    if (piece.startsWith('visage')) { const r = take(piece.slice(6), VISAGES.map(([a, b]) => [a, norm(b)])); o.visage = r.keys; if (r.rest.replace(STOP, '').replace(/,/g, '').trim()) bad.push(`« ${r.rest} »`); continue; }
+    let q = piece; const f = q.match(/(\d+) fois/); if (f) { o.rep = f[1]; q = q.replace(f[0], ' '); }
+    q = q.replace(/aller vers ([^,]+)/g, (all, x) => { const r = take(x.trim(), LIEUX.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); if (r.keys[0]) { const d = take(r.rest, DECALS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); o.mouv.push(['vers ' + r.keys[0], ...d.keys].join(' ')); return ' '; } return all; });
+    q = q.replace(/changer en ([^,]+)/g, (all, x) => { const ff = FORMES.find(([k, l]) => norm(l).replace(/[’']/g, ' ') === x.trim()); if (ff) { o.mouv.push('devient ' + ff[0]); return ' '; } return all; });
+    if (/\bimmobile\b/.test(q)) q = q.replace('immobile', ' ');
+    const r = take(q, MOUVS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); o.mouv.push(...r.keys);
+    if (r.rest.replace(STOP, '').replace(/,/g, '').trim()) bad.push(`« ${r.rest} »`);
+  }
+  if (!o.lieu) o.lieu = prev ? prev.lieu : 'neutre';
+  return { o, bad };
+}
+/* tout le texte : lignes au format, ou description libre (comprise au mieux) */
+function parseText(text, oldObjs) {
+  const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean); const out = []; const errs = []; let prev = null;
+  for (const [i, l] of lines.entries()) {
+    const r = parseLine(l, i, prev);
+    if (r) { r.o.note = oldObjs[out.length]?.note || ''; out.push(r.o); prev = r.o; r.bad.forEach((b) => errs.push(`ligne ${i + 1} : ${b} pas compris`)); }
+    else { const d = describe(l); d.objs.forEach((o) => { o.etape = String(out.length ? (+out[out.length - 1].etape + 1) : 1); out.push(o); prev = o; }); d.miss.forEach((m) => errs.push(`ligne ${i + 1} : ${m}`)); }
+  }
+  return { objs: out, errs };
+}
+
+window.__signes = { textOf, parseText, rowToObj, objToRow }; // pour les tests automatiques
 /* ---------- « décrire en mots » : du français au geste ---------- */
 function describe(text, mot) {
   const t = ' ' + norm(text).replace(/[.,;:!?()]/g, ' ').replace(/\s+/g, ' ') + ' ';
@@ -254,7 +322,7 @@ function stepHTML(o, i) {
   const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : (o.forme ? o.forme : 'même forme qu\'avant');
   const vers = o.mouv.find((m) => m.startsWith('vers ')); const dev = o.mouv.find((m) => m.startsWith('devient '));
   return `<section class="step" data-i="${i}">
-    <header><b>Étape ${esc(o.etape)}</b>
+    <header><b>Étape ${esc(o.etape)} · ${esc(MAIN_TXT[o.main] || o.main)}</b>
       <span class="seg">${MAINS.map(([k, l]) => `<button class="${o.main === k ? 'on' : ''}" data-k="main" data-v="${k}">${l}</button>`).join(' ')}</span>
       <button class="del" data-act="del" title="Supprimer cette ligne">Supprimer</button></header>
     <div class="field"><span class="lab">Forme de la main</span>
@@ -295,7 +363,7 @@ function onStepClick(e) {
   else if (k === 'lieu') o.lieu = v;
   else if (k === 'decal') o.decal = o.decal.includes(v) ? o.decal.filter((x) => x !== v) : [...o.decal, v];
   else if (k === 'paume' || k === 'doigts') o[k] = o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k].slice(-1), v];
-  else if (k === 'mouv') o.mouv = !v ? [] : o.mouv.includes(v) ? o.mouv.filter((x) => x !== v) : [...o.mouv, v];
+  else if (k === 'mouv') { const keep = o.mouv.filter((m) => m.startsWith('vers ') || m.startsWith('devient ')); o.mouv = !v || o.mouv.includes(v) ? keep : [...keep, v]; }
   else if (k === 'visage') o.visage = o.visage.includes(v) ? o.visage.filter((x) => x !== v) : [...o.visage, v];
   changed();
 }
@@ -311,8 +379,9 @@ const rowsNow = () => objs.map((o) => objToRow(cur.mot, o));
 const ref = () => rowsOf(cur).map((r) => objToRow(cur.mot, rowToObj(r))).join('\n');
 const isDirty = () => !cur.base.length && !cur.decision ? true : rowsNow().join('\n') !== ref();
 /* chaque changement : on redessine et l'avatar rejoue tout de suite */
-function changed(redraw = true) {
+function changed(redraw = true, rewriteText = true) {
   if (redraw) { const y = $('main').scrollTop; drawSteps(); $('main').scrollTop = y; }
+  if (rewriteText && $('desc') && document.activeElement !== $('desc')) { $('desc').value = textOf(objs); $('und').textContent = ''; }
   const { problems } = parseSigns(DATA.head + '\n' + rowsNow().join('\n'));
   $('pbs').textContent = problems.length ? 'Pas compris : ' + problems.map((p) => p.message).join(' · ') : '';
   $('state').textContent = isDirty() ? '● Modifications pas encore enregistrées' : '';
@@ -342,11 +411,15 @@ function open(s) {
         <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : '<p>Pas de vidéo pour ce signe.</p>'}</div>
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div></section>
     </aside><div>
-    <section class="card describe"><h3>Proposer un geste en quelques mots</h3>
-      <div class="hint">Décrivez le geste comme à une personne : « main plate qui tape deux fois sur la poitrine », « deux poings devant le corps qui montent et descendent », « index sur la bouche puis la main s'ouvre vers l'avant ». L'avatar le montre aussitôt ; ajustez ensuite si besoin.</div>
-      <textarea id="desc" placeholder="Décrivez le geste…"></textarea>
-      <div class="ctl"><button id="mk">Créer le geste à partir de la description</button></div>
-      <div class="understood" id="und"></div></section>
+    <section class="card describe"><h3>Le geste en texte</h3>
+      <div class="hint">Une ligne par main et par étape. Changez un mot (« trembler » → « agiter les doigts », « poitrine » → « ventre »…) : l'avatar suit aussitôt. Pour un nouveau geste, vous pouvez aussi écrire librement : « main plate qui tape deux fois sur la poitrine, puis monte vers la bouche ».</div>
+      <textarea id="desc" spellcheck="false" style="min-height:96px;font-size:15px"></textarea>
+      <div class="understood" id="und"></div>
+      <details class="more"><summary>Mots reconnus</summary><div style="font-size:13px;color:#4a4f5a">
+        <p><b>Formes :</b> ${FORMES.map((x) => esc(x[1])).join(' · ')}</p><p><b>Endroits :</b> ${LIEUX.map((x) => esc(x[1])).join(' · ')}</p>
+        <p><b>Décalages :</b> ${DECALS.map((x) => esc(x[1])).join(' · ')}</p><p><b>Paume / doigts :</b> ${DIRS.map((x) => esc(x[1])).join(' · ')}</p>
+        <p><b>Mouvements :</b> immobile · ${MOUVS.map((x) => esc(x[1])).join(' · ')} · aller vers (un endroit) · changer en (une forme) · N fois</p>
+        <p><b>Visage :</b> ${VISAGES.map((x) => esc(x[1])).join(' · ')}</p></div></details></section>
     <div class="pbs" id="pbs"></div>
     <div id="steps"></div></div></div>`;
   if (av) av.dispose();
@@ -359,14 +432,15 @@ function open(s) {
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };
   $('main').querySelectorAll('[data-vr]').forEach((b) => b.onclick = () => { const v = $('vref'); if (v) v.playbackRate = +b.dataset.vr; $('main').querySelectorAll('[data-vr]').forEach((x) => x.classList.toggle('on', x === b)); });
-  $('mk').onclick = () => {
-    const t = $('desc').value.trim(); if (!t) return;
-    const r = describe(t, cur.mot); objs = r.objs;
-    $('und').innerHTML = `<b>Compris :</b> ${r.ok.length ? r.ok.map(esc).join(' · ') : 'rien de précis'}${r.miss.length ? `<div class="no">${r.miss.map(esc).join('<br>')}</div>` : ''}<div>Vérifiez l'avatar, puis ajustez les étapes ci-dessous.</div>`;
-    changed();
-  };
+  /* le texte se relit à chaque frappe (après une courte pause) ; il n'est réécrit que si on utilise les boutons */
+  let tt = 0;
+  $('desc').oninput = () => { clearTimeout(tt); tt = setTimeout(() => {
+    const r = parseText($('desc').value, objs); if (!r.objs.length) return;
+    objs = r.objs; $('und').innerHTML = r.errs.length ? `<div class="no">${r.errs.map(esc).join('<br>')}</div>` : '<span style="color:#13612a">Tout est compris.</span>';
+    changed(true, false);
+  }, 400); };
   $('bar').hidden = false; $('orig').hidden = !d; $('msg').textContent = '';
-  drawSteps(); changed(false);
+  drawSteps(); $('desc').value = textOf(objs); changed(false);
 }
 /* ne pas perdre des modifications en changeant de signe */
 function guard(fn) { if (cur && isDirty() && !confirm('Les modifications de ce signe ne sont pas enregistrées. Les abandonner ?')) return; fn(); }
@@ -394,7 +468,7 @@ async function decide(status) {
 $('save').onclick = () => decide('valide');
 $('later').onclick = () => decide('a-revoir');
 $('remove').onclick = () => { if (confirm(`Retirer le signe « ${cur.mot} » ? L'avatar ne le fera plus (on peut revenir en arrière).`)) decide('retire'); };
-$('undo').onclick = () => { objs = rowsOf(cur).map(rowToObj); changed(); msg('Changements annulés.', false); };
+$('undo').onclick = () => { objs = rowsOf(cur).map(rowToObj); $('desc').blur(); changed(); msg('Changements annulés.', false); };
 $('orig').onclick = async () => {
   if (!confirm('Revenir au geste d\'origine et effacer la décision ?')) return;
   try { await api('DELETE', `/api/signs/${DATA.lg}/revue?mot=${encodeURIComponent(cur.mot)}`); cur.decision = null; if (!cur.base.length) { DATA.signs = DATA.signs.filter((s) => s !== cur); cur = null; drawList(); $('main').innerHTML = '<p class="empty">Signe supprimé.</p>'; $('bar').hidden = true; return; } open(cur); msg('Revenu au geste d\'origine.', false); }
