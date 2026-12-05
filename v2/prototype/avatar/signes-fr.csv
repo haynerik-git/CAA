@@ -726,3 +726,45 @@ constructions;1;droite;plate;dos autre main;bas;gauche;;;0.4;;
 constructions;2;gauche;plate;neutre haut;bas;droite;;;0.5;;La gauche passe au-dessus
 constructions;3;droite;plate;neutre haut haut;bas;gauche;;;0.5;;puis la droite : le mur monte
 regarder la télévision;1;droite;v;epaule haut avant;avant;haut;agiter doigts;2;1.2;;Spread the Sign : main en V près du visage, les doigts se plient. À vérifier
+Père-Noël;1;droite;griffe;menton;soi;haut;;;0.4;;Spread the Sign : main en griffe contre le menton
+Père-Noël;2;droite;poing;menton bas;soi;haut;bas + fermer;;0.8;;Elle descend en se fermant : la barbe
+sapin de Noël;1;deux;bec;poitrine haut avant centre;bas;bas;;;0.4;;Spread the Sign : deux mains pliées, doigts vers le bas, en haut : la pointe du sapin
+sapin de Noël;2;deux;bec;neutre avant dehors dehors;bas;bas;;;0.7;;Elles descendent en s'écartant : la forme du sapin
+sapin de Noël;3;droite;griffe;menton;soi;haut;bas + fermer;;0.8;;Puis « Noël » : la main en griffe descend du menton en se fermant (la barbe). À vérifier
+décoration de Noël;1;deux;griffe;epaule haut dehors;avant;haut;secouer;2;0.9;;Spread the Sign (signe « décoration » seul) : deux mains en griffe en haut sur les côtés, le poignet tourne
+décoration de Noël;2;deux;griffe;neutre dehors dehors;avant;haut;secouer;2;0.9;;Puis plus bas : on accroche les décorations partout. À vérifier
+Crèche de Noël;1;deux;plate;poitrine haut avant centre dehors;bas dedans;haut dedans;;;0.45;;Spread the Sign : les deux mains font un toit, bout des doigts joints : l'étable
+Crèche de Noël;2;deux;plate;poitrine avant centre dehors;bas dedans;haut dedans;;;0.6;;Le toit descend un peu. À vérifier (proche de « maison »)
+piscine;1;deux;plate;neutre centre;bas;dedans;;;0.4;;Spread the Sign : deux mains à plat, paumes en bas, bouts des doigts qui se touchent
+piscine;2;deux;plate;neutre dehors dehors;bas;dedans;;;0.8;;Elles s'écartent à l'horizontale : la surface de l'eau du bassin. À vérifier
+bar à tapas;1;droite;y;bouche droite;dedans;haut;basculer;2;1.1;;Spread the Sign (signe « bar » seul) : main en Y, pouce vers la bouche, qui bascule comme pour boire. À vérifier
+soupe;1;gauche;plate;neutre bas;haut;droite;;;1.4;;Spread the Sign : main gauche paume vers le haut : l'assiette
+soupe;1;droite;crochet;autre main;haut;gauche;vers bouche;2;1.4;;La main droite prend à la cuillère et monte vers la bouche
+soupe de légumes;1;gauche;plate;neutre bas;haut;droite;;;1.2;;Spread the Sign : « soupe », main gauche paume vers le haut : l'assiette
+soupe de légumes;1;droite;crochet;autre main;haut;gauche;vers bouche;2;1.2;;La main droite prend à la cuillère et monte vers la bouche
+soupe de légumes;2;deux;index;neutre dehors dehors;avant;dedans;secouer;2;0.9;;Puis les deux index tendus sur les côtés, le poignet tourne : « légumes ». À vérifier
+fruit;1;droite;f;neutre haut droite;avant;haut;secouer;2;1;;Spread the Sign : main en F levée à hauteur de l'épaule, le poignet tourne un peu. À vérifier
+lire;1;gauche;plate;neutre haut;droite;haut;;;0.4;;Spread the Sign : main gauche à plat, debout, paume vers la droite : la page
+lire;1;droite;v;yeux avant;bas;avant;;;0.4;;La main droite en V part des yeux
+lire;2;droite;v;neutre haut droite;bas;gauche;bas;2;1.2;;Elle va vers la page, doigts vers elle, et descend deux fois : le regard qui lit
+nager;1;deux;plate;neutre centre;bas;avant;;;0.4;;Spread the Sign : deux mains à plat réunies devant la poitrine
+nager;2;deux;plate;neutre dehors dehors;bas;avant dehors;;;0.7;;Elles s'écartent sur les côtés : la brasse
+nager;3;deux;plate;neutre centre;bas;avant;;;0.5;;Et reviennent
+bétonnière;1;deux;plate;neutre haut centre;soi;dedans;cercle;2;1;;Spread the Sign : les deux mains tournent l'une autour de l'autre : le malaxage
+bétonnière;2;gauche;c;neutre haut gauche;droite;haut;;;1.4;;La main gauche en C, debout : l'ouverture de la cuve
+bétonnière;2;droite;index;neutre haut droite;bas;bas;cercle;2;1.4;;L'index droit tourne à côté : la cuve qui tourne. À vérifier
+doré;1;droite;bec;epaule haut avant;avant;haut;;;0.5;;Spread the Sign : « doré », les doigts réunis montent près de l'épaule
+doré;2;droite;cinq;tempe avant dehors;avant;haut;agiter doigts;;1.0;;La main s'ouvre en haut et les doigts scintillent : ça brille. À vérifier
+perruche;1;droite;crochet;nez avant;dedans;avant;bas + hocher;2;1.2;;Spread the Sign : « perruche », index plié en crochet devant le nez, le bec courbé (la vidéo enchaîne d'autres gestes, gardé le bec). À vérifier
+planche de surf;1;deux;plate;neutre centre;bas;avant;;;0.5;;Spread the Sign : « planche de surf », les mains à plat côte à côte : la planche
+planche de surf;2;deux;plate;epaule dehors avant;bas;dehors bas;balancer;2;1.0;;Les bras s'écartent, mains tombantes, en équilibre comme un surfeur. À vérifier
+cheville;1;droite;poing;neutre centre;bas;dedans;;;0.4;;Spread the Sign : « cheville », l'avant-bras à l'horizontale, le poing figure le pied
+cheville;1;gauche;c;poignet autre main;haut;droite;;;0.4;;La main gauche entoure le poignet droit : la cheville
+cheville;2;droite;poing;neutre centre;bas;dedans;secouer;2;0.9;;Le poing tourne un peu, la main gauche tient toujours le poignet
+poissons;1;droite;plate;neutre haut avant;soi;dedans;dedans + balancer;3;1.2;;Spread the Sign : « poisson », la main à plat, de profil, avance en ondulant
+oeufs / œufs;1;gauche;v;neutre centre;droite;haut;;;0.4;;Spread the Sign : « œuf », la main gauche en V, doigts vers le haut : le coquetier
+oeufs / œufs;1;droite;u;bout autre main;bas;dedans;tapoter;2;1.0;;Les deux doigts de la main droite tapent sur le V, comme pour casser la coquille. À vérifier
+kiwi;1;gauche;poing;neutre centre;bas;droite;;;0.4;;Spread the Sign : « kiwi », le poing gauche : le fruit
+kiwi;1;droite;index;dos autre main;bas;dedans;dedans;2;1.0;;L'index droit glisse sur le dos du poing, en aller-retour. À vérifier
+abricot;1;deux;griffe;neutre centre;dedans;avant;;;0.5;;Spread the Sign : « abricot », les deux mains en griffe se touchent par le bout des doigts : le fruit rond
+abricot;2;deux;griffe;neutre dehors haut;haut;avant;;;0.8;;Les mains tournent et s'écartent : on ouvre le fruit en deux. À vérifier
