@@ -416,6 +416,34 @@ export class Avatar {
     return res;
   }
 
+  /* --- capture de mouvement : animation enregistrée image par image (voir capture/LISEZMOI.md) --- */
+  /** Pose d'une main pour une image : h = { w: poignet, y: doigts, z: paume, e: coude, d, ec, p } */
+  capturePose(side, h) {
+    const q = basisQuat(V(...h.y), V(...h.z)); const wrist = V(...h.w);
+    const pc = wrist.clone().add(V(0, 1, 0).applyQuaternion(q).multiplyScalar(PALM_C));
+    return { pc, q, wrist, shape: { d: h.d, ecart: h.ec, pouce: h.p }, coude: 0, elbowHint: h.e ? V(...h.e) : null };
+  }
+  /** Pose des deux mains au temps t d'une capture C = { fps, frames: [{ d, g }] } (entre deux images : mélange). */
+  evaluateCapture(C, t) {
+    const f = Math.max(0, Math.min(C.frames.length - 1, t * C.fps)), i = Math.floor(f), u = f - i;
+    const a = C.frames[i], b = C.frames[Math.min(i + 1, C.frames.length - 1)];
+    const res = { face: { brow: 0, frown: 0, mouth: 'smile', puff: 0, nod: 0, shake: 0, tilt: 0, closed: 0 } };
+    for (const s of ['d', 'g']) {
+      const pa = this.capturePose(s, a[s]), pb = this.capturePose(s, b[s]);
+      const q = pa.q.clone().slerp(pb.q, u), pc = pa.pc.clone().lerp(pb.pc, u);
+      res[s] = { pc, q, wrist: pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(PALM_C)), shape: mixShape(pa.shape, pb.shape, u), coude: 0,
+        elbowHint: pa.elbowHint && pb.elbowHint ? pa.elbowHint.clone().lerp(pb.elbowHint, u) : null };
+    }
+    return res;
+  }
+  /** Joue une capture ; la promesse se résout à la fin. */
+  playCapture(C) {
+    this.stop();
+    const end = C.frames.length / C.fps;
+    const A = { capture: C, start: performance.now() / 1000, end };
+    return new Promise((res) => { A.done = res; this.anim = A; this.wake(); });
+  }
+
   /** Joue un signe ; la promesse se résout à la fin (ou à l'arrêt). */
   play(sign, speed = 1) {
     this.stop();
@@ -431,7 +459,7 @@ export class Avatar {
     const now = performance.now(); const T = now / 1000;
     let target;
     if (this.anim) {
-      const t = T - this.anim.start; target = this.evaluate(this.anim, t);
+      const t = T - this.anim.start; target = this.anim.capture ? this.evaluateCapture(this.anim.capture, t) : this.evaluate(this.anim, t);
       if (t >= this.anim.end) { const d = this.anim.done; this.anim = null; d && d(); this.wake(); }
     } else target = { d: this.rest.d, g: this.rest.g, face: { brow: 0, frown: 0, mouth: 'smile', puff: 0, nod: 0, shake: 0, tilt: 0, closed: 0 } };
     this.apply(target, T);
@@ -496,7 +524,7 @@ export class Avatar {
       if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
       let d = W.clone().sub(S); const len = d.length(); const max = UPPER + FORE - 0.002, min = 0.13; // coude : ni tendu à l'envers, ni plié à fond
       if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side], p.coude || 0); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side], p.coude || 0, p.elbowHint); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
       circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(phi);
       const f = W.clone().sub(at.E).normalize();
       const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
