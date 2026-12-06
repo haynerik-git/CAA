@@ -334,7 +334,21 @@ export class Avatar {
         }
       }
     }
-    return this.fromPalm(pc, q, shape, pose.coude);
+    const r = this.fromPalm(pc, q, shape, pose.coude); r.phiBase = pose; // pendant un mouvement, le coude reste celui de la pose
+    return r;
+  }
+
+  /**
+   * Place du coude (angle autour de la ligne épaule-poignet) : calculée une fois pour chaque pose clé, puis
+   * mélangée comme la main entre deux poses ; pas de recalcul image par image, donc pas de coude qui rebondit.
+   * solve(p) calcule la meilleure place pour une pose fixe (voir anatomie.js).
+   */
+  phiOf(side, p, solve, depth = 0) {
+    if (p.phiMix && depth < 6) { const [a, b, u] = p.phiMix; return lerp(this.phiOf(side, a, solve, depth + 1), this.phiOf(side, b, solve, depth + 1), u); }
+    if (p.phiBase && depth < 6) return this.phiOf(side, p.phiBase, solve, depth + 1);
+    const c = (p._phi ||= {}), k = side + (this.rig ? 'r' : 'd');
+    if (c[k] === undefined) c[k] = solve(p);
+    return c[k];
   }
 
   /* --- calendrier d'un signe --- */
@@ -373,7 +387,9 @@ export class Avatar {
       .add(P[k + 1].pc.clone().multiplyScalar(-2 * s3 + 3 * s2)).add(tan(k + 1).multiplyScalar(dt * (s3 - s2)));
     if (k === 0 && run.a === 0) pc.z += Math.sin(Math.PI * s) * 0.04; // en partant du repos : passer devant le corps
     const q = P[k].q.clone().slerp(P[k + 1].q, s); const ax = axes(q);
-    return { pc, q, shape: mixShape(P[k].shape, P[k + 1].shape, s), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(P[k].coude || 0, P[k + 1].coude || 0, s) };
+    // coude : même courbe que la main entre les poses clés (Hermite sur l'angle, vitesse continue)
+    return { pc, q, shape: mixShape(P[k].shape, P[k + 1].shape, s), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(P[k].coude || 0, P[k + 1].coude || 0, s),
+      phiMix: [P[k], P[k + 1], s * s * (3 - 2 * s)] };
   }
 
   /** Pose des deux mains et du visage au temps t (secondes depuis le début du signe). */
@@ -534,7 +550,12 @@ export class Avatar {
       if (Math.abs(pc.x) < 0.17 && pc.y > -0.05 && pc.y < 0.45 && pc.z < 0.13) W.z += 0.13 - pc.z; // devant le ventre, pas dedans
       const d = W.clone().sub(S), len = d.length(), max = R.upper + R.fore - 0.002, min = 0.13;
       if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) { const target = bestElbow(S, W, q, side, R.upper, R.fore, POLE[side], p.coude || 0, p.elbowHint); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      if (it === 0) {
+        const solve = (k) => { const kpc = R.faceMap(k.pc); let kw = kpc.clone().sub(V(0, 1, 0).applyQuaternion(k.q).multiplyScalar(R.palmC)); kw = reach(S, kw, R.upper + R.fore);
+          return bestElbow(S, kw, k.q, side, R.upper, R.fore, POLE[side], k.coude || 0, k.elbowHint); };
+        const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
+        phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
+      }
       circ = elbowCircle(S, W, R.upper, R.fore, POLE[side]); at = circ.at(phi);
       const q2 = clampWrist(W.clone().sub(at.E).normalize(), medial(at.e, circ.n, side), q, side);
       if (q2 === q) break; q = q2;
@@ -555,7 +576,12 @@ export class Avatar {
       if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
       let d = W.clone().sub(S); const len = d.length(); const max = UPPER + FORE - 0.002, min = 0.13; // coude : ni tendu à l'envers, ni plié à fond
       if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side], p.coude || 0, p.elbowHint); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      if (it === 0) {
+        const solve = (k) => { let kw = k.pc.clone().sub(V(0, 1, 0).applyQuaternion(k.q).multiplyScalar(PALM_C)); kw = reach(S, kw, UPPER + FORE);
+          return bestElbow(S, kw, k.q, side, UPPER, FORE, POLE[side], k.coude || 0, k.elbowHint); };
+        const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
+        phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
+      }
       circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(phi);
       const f = W.clone().sub(at.E).normalize();
       const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
@@ -579,10 +605,18 @@ export class Avatar {
   }
 }
 
+/** poignet ramené à portée du bras (ni plus loin que le bras tendu, ni collé à l'épaule) */
+function reach(S, W, max) {
+  const d = W.clone().sub(S), len = d.length();
+  if (len > max - 0.002) return S.clone().add(d.multiplyScalar((max - 0.002) / len));
+  if (len < 0.13) return S.clone().add(d.multiplyScalar(0.13 / (len || 1)));
+  return W;
+}
+
 function mix(a, b, u) {
   const q = a.q.clone().slerp(b.q, u); const pc = a.pc.clone().lerp(b.pc, u);
   // la main passe un peu en avant pendant le trajet (pas à travers le corps)
   pc.z += Math.sin(Math.PI * u) * 0.04;
   const ax = axes(q);
-  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(a.coude || 0, b.coude || 0, u) };
+  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(a.coude || 0, b.coude || 0, u), phiMix: [a, b, u] };
 }
