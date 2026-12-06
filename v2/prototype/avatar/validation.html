@@ -72,12 +72,8 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .ghost{margin-top:10px;padding:10px 12px;border:2px dashed #b9c5dd;border-radius:14px;background:#fff9;display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:#3c475e}
 .ghost button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:8px 12px;color:#2b4f9c;font-weight:600}
 .ana{margin-top:10px;border-top:1px solid #dfe5f0;padding-top:10px;display:grid;gap:8px}
-.ana label{font-weight:600}.ana textarea{min-height:54px;font:inherit;font-size:15px;border:1px solid #c9d3e6;border-radius:10px;padding:8px}
 .ana input{width:100%;font:inherit;border:1px solid #c9d3e6;border-radius:10px;padding:8px;box-sizing:border-box}
 .ana .pri{background:#2b4f9c;color:#fff;border-color:#2b4f9c;font-weight:600}.ana .pri:disabled{opacity:.5}
-.ana .hint{font-size:13px;color:#7a5a00;margin:0}
-#anar .res{background:#f3f7ff;border:1px solid #c9d8f2;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
-#anar .res b{display:block;margin-bottom:4px}#anar .wait{color:#2b4f9c}#anar .err{color:#a11}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .addrow button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:10px 14px;color:#2b4f9c;font-weight:600}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06);z-index:5}
@@ -144,7 +140,7 @@ const LIEUX = [
   ['autre main', 'sur la paume de l\'autre main'], ['dos autre main', 'sur le dos de l\'autre main'], ['bout autre main', 'sur le bout des doigts de l\'autre main'], ['poignet autre main', 'au poignet de l\'autre main'],
 ];
 const DECALS = [['haut', 'plus haut'], ['bas', 'plus bas'], ['avant', 'plus en avant'], ['loin', 'loin devant'], ['proche', 'contre le corps'],
-  ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['dessus', 'au-dessus'], ['dessous', 'en dessous'], ['pres', 'tout près'], ['contact', 'en contact']];
+  ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['dessus', 'au-dessus'], ['dessous', 'en dessous'], ['pres', 'tout près'], ['contact', 'en contact'], ['coude', 'coude levé']];
 const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en haut'], ['bas', 'en bas'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite']];
 const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
   ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'],
@@ -461,12 +457,8 @@ function open(s) {
         <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : '<p>Pas de vidéo pour ce signe.</p>'}</div>
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div>
         <div class="ana">
-          <label for="rem">Relire la vidéo : que faut-il corriger ? <small>(facultatif)</small></label>
-          <textarea id="rem" placeholder="ex. la main gauche reste immobile et fermée ; la droite tourne la poignée"></textarea>
-          <div class="ctl"><button id="anab" class="pri"${src?.video ? '' : ' disabled'}>🔍 Relire la vidéo et proposer un geste</button><button id="vidb">Changer la vidéo…</button></div>
-          ${DATA.analyse ? '' : '<p class="hint">Analyse automatique pas encore activée sur le serveur : ajoutez ANTHROPIC_API_KEY dans le fichier .env (voir .env.example), puis redémarrez.</p>'}
+          <div class="ctl"><button id="vidb">Changer la vidéo…</button></div>
           <div id="vidf" hidden><input id="vidu" type="url" placeholder="https://… lien direct de la vidéo (.mp4)" value="${esc(src?.video || '')}"><div class="ctl"><button id="vids" class="pri">Utiliser cette vidéo</button><button id="vidx">Annuler</button></div></div>
-          <div id="anar" role="status"></div>
         </div></section>
     </aside><div>
     <section class="card describe"><h3>Le geste en texte</h3>
@@ -489,7 +481,6 @@ function open(s) {
   $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };
-  $('anab').onclick = () => analyse(s);
   $('vidb').onclick = () => { $('vidf').hidden = !$('vidf').hidden; if (!$('vidf').hidden) $('vidu').focus(); };
   $('vidx').onclick = () => { $('vidf').hidden = true; };
   $('vids').onclick = () => changeVideo(s);
@@ -504,29 +495,14 @@ function open(s) {
   $('bar').hidden = false; $('orig').hidden = !d; $('msg').textContent = '';
   drawSteps(); $('desc').value = textOf(objs); changed(false);
 }
-/* ---------- relire la vidéo de référence (Claude, sur le serveur) ---------- */
-async function analyse(s) {
-  const out = $('anar'), b = $('anab'); b.disabled = true;
-  out.innerHTML = '<p class="wait">Lecture de la vidéo et analyse du geste… (30 s à 2 min)</p>';
-  try {
-    const r = await api('POST', `/api/signs/${DATA.lg}/analyse`, { mot: s.mot, rows: rowsNow(), remarque: $('rem').value.trim() });
-    if (cur !== s) return;
-    const { problems } = parseSigns(DATA.head + '\n' + r.lignes.join('\n'));
-    objs = r.lignes.map(rowToObj); drawSteps(); $('desc').value = textOf(objs); changed(true);
-    out.innerHTML = `<div class="res"><b>Proposition appliquée (pas encore enregistrée)</b>${esc(r.explication)}
-      ${r.doutes ? `<p style="margin:6px 0 0;color:#7a5a00"><b style="display:inline">À vérifier :</b> ${esc(r.doutes)}</p>` : ''}
-      ${problems.length ? `<p class="err" style="margin:6px 0 0">${problems.map((p) => esc(p.message)).join('<br>')}</p>` : ''}
-      <p style="margin:6px 0 0;color:#4a5670">Regardez l'avatar, corrigez si besoin, puis « Enregistrer et valider ». « Annuler mes changements » revient au geste d'avant.</p></div>`;
-  } catch (e) { out.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-  finally { if ($('anab')) $('anab').disabled = false; }
-}
+/* ---------- changer la vidéo de référence ---------- */
 async function changeVideo(s) {
   const u = $('vidu').value.trim();
   try {
     const r = await api('PUT', `/api/signs/${DATA.lg}/source`, { mot: s.mot, video: u || null });
-    s.source = r.source && r.source.video ? r.source : null; const keep = $('rem') ? $('rem').value : '';
+    s.source = r.source && r.source.video ? r.source : null;
     const dirty = isDirty(), cur0 = objs; open(s); if (dirty) { objs = cur0; drawSteps(); $('desc').value = textOf(objs); changed(true); }
-    $('rem').value = keep; msg(u ? 'Vidéo de référence changée.' : 'Vidéo de référence retirée.', false);
+    msg(u ? 'Vidéo de référence changée.' : 'Vidéo de référence retirée.', false);
   } catch (e) { msg(e.message, true); }
 }
 /* ne pas perdre des modifications en changeant de signe */

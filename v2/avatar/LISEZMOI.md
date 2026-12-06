@@ -55,6 +55,8 @@ angle droit), `corne`, `repos`. Celles de l'alphabet : `b`, `d`, `e`, `f`, `g`, 
 
 **Décalages**, après le lieu : `haut`, `bas`, `avant`, `loin`, `proche`, `gauche`, `droite`,
 `dedans`, `dehors`, `centre`, `dessus`, `dessous`. Exemple : `neutre centre haut`.
+`coude` ne déplace pas la main : le coude se lève vers la hauteur de l'épaule (bras d'une pelleteuse, ailes…).
+Exemple : `poitrine avant dehors coude`.
 
 **Directions**, pour la paume et les doigts : `haut`, `bas`, `avant` (vers l'enfant qui
 regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage), `dedans`
@@ -114,7 +116,7 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
 `v2/prototype/avatar/signes-<langue>.csv`. L'index des vidéos de référence est dans
 `v2/prototype/avatar/sources-<langue>.json`.
 
-### Limites du corps et relecture des vidéos
+### Limites du corps
 
 - L'avatar respecte les limites d'un vrai bras (`src/anatomie.js`) : l'avant-bras ne tourne que d'environ 90°
   de chaque côté de la position « poignée de main », le poignet ne se plie pas au-delà de ses butées. Pour
@@ -125,12 +127,8 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
 - Les mouvements partent et arrivent en douceur (courbe « minimum jerk »), les épaules se lèvent ou avancent
   un peu quand la main va haut ou loin, le buste suit légèrement les mains et la tête regarde la main qui signe
   (sauf quand une main est près du visage, pour ne pas fausser les contacts).
-- Page de validation, carte « Vidéo de référence » : **Relire la vidéo et proposer un geste** extrait 12 images
-  de la vidéo sur le serveur (ffmpeg) et demande à Claude d'écrire le geste dans ce format, en tenant compte
-  de la remarque de l'adulte (« la main gauche reste fermée »…) et des limites du corps. La proposition
-  s'affiche dans l'éditeur, avec l'explication et les doutes : rien n'est enregistré tant qu'on ne valide pas.
-  **Changer la vidéo…** remplace le lien de la vidéo de référence (gardé sur le serveur, `data/signes/<langue>-sources.json`).
-  Il faut `ANTHROPIC_API_KEY` dans le `.env` du serveur et `ffmpeg` installé.
+- Page de validation, carte « Vidéo de référence » : **Changer la vidéo…** remplace le lien de la vidéo de
+  référence (gardé sur le serveur, `data/signes/<langue>-sources.json`).
 
 ## D'où viennent les gestes
 

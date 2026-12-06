@@ -71,7 +71,9 @@ const AUTRE = { 'autre main': 'paume', 'paume autre main': 'paume', 'dos autre m
   'doigt autre main': 'bout', 'index autre main': 'bout', 'poignet autre main': 'poignet' };
 /** Petits décalages ajoutés au lieu (en mètres). gauche / droite : celles du personnage. */
 const DECAL = { haut: [0, 0.07, 0], bas: [0, -0.07, 0], avant: [0, 0, 0.07], loin: [0, 0, 0.14], proche: [0, 0, -0.06], pres: [0, 0, -0.06],
-  gauche: [0.07, 0, 0], droite: [-0.07, 0, 0], dedans: 'in', dehors: 'out', centre: 'centre', contact: 'contact', 'au dessus': [0, 0.06, 0], dessus: [0, 0.06, 0], dessous: [0, -0.06, 0] };
+  gauche: [0.07, 0, 0], droite: [-0.07, 0, 0], dedans: 'in', dehors: 'out', centre: 'centre', contact: 'contact', 'au dessus': [0, 0.06, 0], dessus: [0, 0.06, 0], dessous: [0, -0.06, 0],
+  // coude levé (vers la hauteur de l'épaule) : ne déplace pas la main, change la façon de tenir le bras
+  coude: 'coude' };
 
 /** Directions (paume vers…, doigts vers…). dedans : vers le milieu du corps. */
 export const DIRS = { haut: [0, 1, 0], bas: [0, -1, 0], avant: [0, 0, 1], soi: [0, 0, -1], arriere: [0, 0, -1], corps: [0, 0, -1],

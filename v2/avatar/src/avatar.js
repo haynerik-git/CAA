@@ -271,12 +271,12 @@ export class Avatar {
     }
     applyDecal(pc, h.decal, side, h.miroir);
     const shape = h.forme ? shapeOf(h.forme) : (prevShape || shapeOf('plate'));
-    return this.fromPalm(pc, q, shape);
+    return this.fromPalm(pc, q, shape, (h.decal || []).includes('coude') ? 1 : 0);
   }
-  fromPalm(pc, q, shape) {
+  fromPalm(pc, q, shape, coude = 0) {
     const ax = axes(q);
     const wrist = pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C));
-    return { wrist, q, shape, pc };
+    return { wrist, q, shape, pc, coude };
   }
 
   /** Ajoute les mouvements d'une étape (u de 0 à 1). */
@@ -327,7 +327,7 @@ export class Avatar {
         }
       }
     }
-    return this.fromPalm(pc, q, shape);
+    return this.fromPalm(pc, q, shape, pose.coude);
   }
 
   /* --- calendrier d'un signe --- */
@@ -466,7 +466,7 @@ export class Avatar {
       if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
       let d = W.clone().sub(S); const len = d.length(); const max = UPPER + FORE - 0.002, min = 0.13; // coude : ni tendu à l'envers, ni plié à fond
       if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side]); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side], p.coude || 0); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
       circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(phi);
       const f = W.clone().sub(at.E).normalize();
       const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
@@ -495,5 +495,5 @@ function mix(a, b, u) {
   // la main passe un peu en avant pendant le trajet (pas à travers le corps)
   pc.z += Math.sin(Math.PI * u) * 0.04;
   const ax = axes(q);
-  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)) };
+  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(a.coude || 0, b.coude || 0, u) };
 }
