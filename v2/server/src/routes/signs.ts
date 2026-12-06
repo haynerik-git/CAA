@@ -271,11 +271,12 @@ async function askClaude(lg: string, mot: string, source: string, frames: { t: n
     'Écris le geste. Dans « explication », dis en quelques phrases simples ce que tu vois dans la vidéo, étape par étape, et pourquoi tu as choisi ces formes et ces mouvements ; dans « doutes », ce qui n\'est pas sûr (vide sinon).',
   ].filter(Boolean).join('\n\n') });
 
-  const msg = await client.beta.messages.stream({
+  const system = `${SYSTEM}\n\n${await formatDoc()}`;
+  const ask = (secours: boolean) => client.beta.messages.stream({
     model: config.anthropicModel,
     max_tokens: 16000,
-    betas: ['server-side-fallback-2026-07-01'],
-    fallbacks: 'default',
+    // modèle de secours si la demande est refusée par erreur ; pas disponible sur tous les comptes
+    ...(secours ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
     output_config: {
       effort: 'high',
       format: { type: 'json_schema', schema: {
@@ -283,14 +284,26 @@ async function askClaude(lg: string, mot: string, source: string, frames: { t: n
         properties: { lignes: { type: 'array', items: { type: 'string' } }, explication: { type: 'string' }, doutes: { type: 'string' } },
       } },
     },
-    system: [{ type: 'text', text: `${SYSTEM}\n\n${await formatDoc()}`, cache_control: { type: 'ephemeral' } }],
+    system: [{ type: 'text', text: system, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content }],
-  }).finalMessage().catch((e: unknown) => {
+  }).finalMessage();
+  /** message lisible de l'API (« model: … not found », « image too large »…) */
+  const detail = (e: InstanceType<typeof Anthropic.APIError>) => {
+    const m = (e.error as { error?: { message?: string } } | undefined)?.error?.message ?? e.message;
+    return String(m).slice(0, 300);
+  };
+  let msg;
+  try {
+    try { msg = await ask(true); }
+    catch (e) { if (e instanceof Anthropic.BadRequestError) { console.warn('analyse : nouvel essai sans modèle de secours :', detail(e)); msg = await ask(false); } else throw e; }
+  } catch (e: unknown) {
     if (e instanceof Anthropic.AuthenticationError) throw new HttpError(502, 'Clé ANTHROPIC_API_KEY refusée');
+    if (e instanceof Anthropic.PermissionDeniedError) throw new HttpError(502, `Accès refusé par l'API : ${detail(e)}`);
+    if (e instanceof Anthropic.NotFoundError) throw new HttpError(502, `Modèle introuvable (${config.anthropicModel}) : ${detail(e)}`);
     if (e instanceof Anthropic.RateLimitError) throw new HttpError(429, 'Analyse trop sollicitée : réessayez dans une minute');
-    if (e instanceof Anthropic.APIError) throw new HttpError(502, `L'analyse a échoué (${e.status ?? 'réseau'})`);
+    if (e instanceof Anthropic.APIError) throw new HttpError(502, `L'analyse a échoué (${e.status ?? 'réseau'}) : ${detail(e)}`);
     throw e;
-  });
+  }
   if (msg.stop_reason === 'refusal') throw new HttpError(502, 'L\'analyse a été refusée pour cette vidéo');
   const text = msg.content.map((c) => (c.type === 'text' ? c.text : '')).join('');
   let r: { lignes: string[]; explication: string; doutes: string };
