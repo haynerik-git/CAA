@@ -114,6 +114,24 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
 `v2/prototype/avatar/signes-<langue>.csv`. L'index des vidéos de référence est dans
 `v2/prototype/avatar/sources-<langue>.json`.
 
+### Limites du corps et relecture des vidéos
+
+- L'avatar respecte les limites d'un vrai bras (`src/anatomie.js`) : l'avant-bras ne tourne que d'environ 90°
+  de chaque côté de la position « poignée de main », le poignet ne se plie pas au-delà de ses butées. Pour
+  chaque pose, le coude se place (rotation du bras autour de la ligne épaule-poignet) là où le poignet est le
+  plus à l'aise, sans monter vers l'épaule ni entrer dans le torse ; si le geste reste impossible, la main est
+  ramenée dans les limites, la paume gardant sa place. « tourner » n'est plus un tour complet du poignet :
+  la main pivote d'un côté à l'autre pendant que la paume décrit un petit cercle.
+- Les mouvements partent et arrivent en douceur (courbe « minimum jerk »), les épaules se lèvent ou avancent
+  un peu quand la main va haut ou loin, le buste suit légèrement les mains et la tête regarde la main qui signe
+  (sauf quand une main est près du visage, pour ne pas fausser les contacts).
+- Page de validation, carte « Vidéo de référence » : **Relire la vidéo et proposer un geste** extrait 12 images
+  de la vidéo sur le serveur (ffmpeg) et demande à Claude d'écrire le geste dans ce format, en tenant compte
+  de la remarque de l'adulte (« la main gauche reste fermée »…) et des limites du corps. La proposition
+  s'affiche dans l'éditeur, avec l'explication et les doutes : rien n'est enregistré tant qu'on ne valide pas.
+  **Changer la vidéo…** remplace le lien de la vidéo de référence (gardé sur le serveur, `data/signes/<langue>-sources.json`).
+  Il faut `ANTHROPIC_API_KEY` dans le `.env` du serveur et `ffmpeg` installé.
+
 ## D'où viennent les gestes
 
 Chaque mot est fait à partir d'une vidéo de référence, regardée image par image :

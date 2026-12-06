@@ -16,11 +16,13 @@ import {
   PerspectiveCamera, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, CircleGeometry, MeshBasicMaterial,
 } from 'three';
 import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
+import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
 
 export { parseSigns, VOCAB, norm, FORMES };
 
 const V = (a = 0, b = 0, c = 0) => new Vector3(a, b, c);
-const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+/** départ et arrivée en douceur (« minimum jerk », comme un geste humain) */
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * u * (10 - 15 * u + 6 * u * u));
 const lerp = (a, b, t) => a + (b - a) * t;
 const D2R = Math.PI / 180;
 
@@ -108,7 +110,8 @@ function buildBody(scene) {
   const top = new Mesh(new SphereGeometry(0.165, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.pull); top.scale.set(1, 0.32, 0.58); top.position.y = 0.4; body.add(top);
   const col = new Mesh(new CylinderGeometry(0.055, 0.06, 0.03, 20), M.col); col.position.y = 0.445; body.add(col);
   const neck = new Mesh(new CylinderGeometry(0.042, 0.046, 0.09, 16), M.peau); neck.position.y = 0.48; body.add(neck);
-  for (const s of ['d', 'g']) { const sh = new Mesh(new SphereGeometry(0.05, 18, 12), M.pull); sh.position.copy(SHOULDER[s]); body.add(sh); }
+  const shoulders = {};
+  for (const s of ['d', 'g']) { const sh = new Mesh(new SphereGeometry(0.05, 18, 12), M.pull); sh.position.copy(SHOULDER[s]); body.add(sh); shoulders[s] = sh; }
 
   // tête
   const head = new Group(); head.position.set(0, 0.64, 0); body.add(head);
@@ -119,7 +122,7 @@ function buildBody(scene) {
   for (const x of [-1, 1]) { const ear = new Mesh(new SphereGeometry(0.03, 14, 10), M.peau2); ear.scale.set(0.45, 1, 0.75); ear.position.set(x * 0.128, -0.005, -0.005); head.add(ear); }
   const nose = new Mesh(new SphereGeometry(0.014, 14, 10), M.peau2); nose.scale.set(1.1, 0.9, 0.9); nose.position.set(0, -0.012, 0.128); head.add(nose);
 
-  const face = { head, eyes: [], brows: [], cheeks: [], puffs: [], mouth: {} };
+  const face = { head, eyes: [], brows: [], cheeks: [], puffs: [], mouth: {}, shoulders };
   for (const x of [-1, 1]) {
     const eye = new Group(); eye.position.set(x * 0.046, 0.014, 0.112); head.add(eye);
     const ball = new Mesh(new SphereGeometry(0.0165, 16, 12), M.oeil); ball.scale.z = 0.6; eye.add(ball);
@@ -203,7 +206,7 @@ export class Avatar {
     this.camera = new PerspectiveCamera(36, 4 / 3, 0.05, 10);
     this.view = 0; this.zoom = 1;
     const { body, face } = buildBody(this.scene); this.body = body; this.face = face;
-    this.hands = {}; this.arms = {};
+    this.hands = {}; this.arms = {}; this.phi = { d: 0, g: 0 }; this.shOff = { d: V(), g: V() }; this.last = {};
     for (const s of ['d', 'g']) {
       const h = new Hand(s === 'g'); this.scene.add(h.root); this.hands[s] = h;
       const up = new Mesh(new CapsuleGeometry(0.043, UPPER - 0.03, 6, 14), M.pull); const fo = new Mesh(new CapsuleGeometry(0.036, FORE - 0.02, 6, 14), M.pull);
@@ -282,9 +285,11 @@ export class Avatar {
     for (const m of h.mouvement || []) {
       const ax = axes(q);
       switch (m.type) {
-        case 'tourner': { // les pales : la main tourne à plat autour du milieu de la paume
-          const n = h.reps || 3; const a = 2 * Math.PI * n * u;
-          q = new Quaternion().setFromAxisAngle(ax.z, a).multiply(q); break;
+        case 'tourner': { // les pales : un poignet ne fait pas de tours complets ; la main pivote à plat
+          // d'un côté à l'autre pendant que la paume décrit un petit cercle (ce que font les signeurs)
+          const n = h.reps || 3; const a = 2 * Math.PI * n * u, k = Math.min(1, u * 6, (1 - u) * 6);
+          q = new Quaternion().setFromAxisAngle(ax.z, 0.95 * Math.sin(a) * k).multiply(q);
+          pc.add(ax.x.clone().multiplyScalar(0.03 * Math.cos(a) * k)).add(ax.y.clone().multiplyScalar(0.03 * Math.sin(a) * k)); break;
         }
         case 'balancer': { const n = h.reps || 2; q = new Quaternion().setFromAxisAngle(ax.z, 0.6 * Math.sin(2 * Math.PI * n * u)).multiply(q); break; }
         case 'secouer': { const n = h.reps || 3; q = new Quaternion().setFromAxisAngle(ax.y, 0.7 * Math.sin(2 * Math.PI * n * u)).multiply(q); break; }
@@ -412,14 +417,33 @@ export class Avatar {
     const zk = (this.zoom - 1) / 3, ly = lerp(0.43, 0.34, Math.min(1, zk * 2)), lz = lerp(0, 0.22, Math.min(1, zk * 2));
     this.camera.position.set(Math.sin(a) * R, 0.46, lz + Math.cos(a) * R); this.camera.lookAt(0, ly, lz);
     if (this.camera.zoom !== this.zoom) { this.camera.zoom = this.zoom; this.camera.updateProjectionMatrix(); }
+    // temps écoulé depuis l'image d'avant : lissage du coude, du buste et de la tête (0 = pose immédiate)
+    const dt = this.lastT === undefined ? 0 : T - this.lastT; this.lastT = T;
+    const sm = (cur, tg, tau) => (dt > 0 && dt < 0.25 ? cur + (tg - cur) * (1 - Math.exp(-dt / tau)) : tg);
     // respiration
     this.body.position.y = Math.sin(T * 1.6) * 0.0025;
-    for (const s of ['d', 'g']) this.placeArm(s, P[s]);
+    // le buste suit un peu les mains (rotation autour de l'axe vertical, la tête reste face à l'enfant)
+    const away = (p) => p.pc.distanceTo(V(0, 0.64, 0.05)) > 0.22; // main loin du visage
+    let yawT = 0; for (const s of ['d', 'g']) if (away(P[s]) && P[s].pc.y > 0.05) yawT += Math.max(-0.12, Math.min(0.12, P[s].pc.x * 0.12 + (s === 'd' ? 1 : -1) * Math.max(0, P[s].pc.z - 0.15) * 0.1));
+    this.yaw = sm(this.yaw || 0, Math.max(-0.035, Math.min(0.035, yawT)), 0.25); this.body.rotation.y = this.yaw;
+    // épaules : se lèvent un peu quand la main monte haut, avancent quand elle va loin devant
+    for (const s of ['d', 'g']) {
+      const p = P[s].pc, up = Math.max(0, Math.min(1, (p.y - 0.42) / 0.25)), fw = Math.max(0, Math.min(1, (p.z - 0.25) / 0.15));
+      const k = (this.shUp ||= { d: 0, g: 0 }); k[s] = sm(k[s], up, 0.12);
+      const f = (this.shFw ||= { d: 0, g: 0 }); f[s] = sm(f[s], fw, 0.12);
+      this.shOff[s].set(0, 0.022 * k[s], 0.02 * f[s]); this.face.shoulders[s].position.copy(SHOULDER[s]).add(this.shOff[s]);
+    }
+    this.body.updateMatrixWorld(true);
+    for (const s of ['d', 'g']) this.placeArm(s, P[s], sm);
     // visage (lissé)
     const f = this.face, cur = this.pose.face, tg = P.face, k = 0.25;
     cur.brow = lerp(cur.brow, tg.brow, k); cur.frown = lerp(cur.frown, tg.frown, k); cur.puff = lerp(cur.puff, tg.puff, k);
     cur.nod = lerp(cur.nod, tg.nod, 0.5); cur.shake = lerp(cur.shake, tg.shake, 0.5); cur.tilt = lerp(cur.tilt, tg.tilt, k); cur.closed = lerp(cur.closed, tg.closed, k);
-    f.head.rotation.set(cur.nod, cur.shake, cur.tilt);
+    // la tête compense la rotation du buste et regarde un peu la main qui signe (sauf main près du visage)
+    const hd0 = P.d.pc, look = away(P.d) && away(P.g) ? 1 : 0;
+    this.gaze = sm(this.gaze || 0, look * Math.max(-0.1, Math.min(0.1, hd0.x * 0.35)), 0.3);
+    this.gazeX = sm(this.gazeX || 0, look * Math.max(-0.06, Math.min(0.08, (0.5 - hd0.y) * 0.25)), 0.3);
+    f.head.rotation.set(cur.nod + this.gazeX, cur.shake - this.yaw + this.gaze, cur.tilt);
     f.brows.forEach((b) => { b.position.y = 0.05 + cur.brow * 0.014 - cur.frown * 0.006; b.rotation.z = b.userData.x * (cur.frown * 0.35 - cur.brow * 0.12); });
     const blink = (T % 4.2) > 4.05 ? 0.1 : 1;
     f.eyes.forEach((e) => { e.scale.y = Math.min(blink, 1 - cur.closed * 0.9); });
@@ -430,28 +454,34 @@ export class Avatar {
     const hd = P.d.pc; f.eyes.forEach((e) => { e.rotation.y = Math.max(-0.3, Math.min(0.3, hd.x * 1.2)); });
   }
 
-  placeArm(side, p) {
+  /** Bras : coude placé pour que le poignet reste dans ses limites (voir anatomie.js), main ramenée si besoin. */
+  placeArm(side, p, sm = (c, t) => t) {
     const h = this.hands[side]; h.setShape(p.shape);
-    let W = p.wrist.clone();
-    // pas dans le ventre : la main reste devant le torse
-    const pcz = p.pc;
-    if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
-    const S = this.body.localToWorld(SHOULDER[side].clone());
-    let d = W.clone().sub(S); let len = d.length(); const max = UPPER + FORE - 0.002;
-    if (len > max) { d.multiplyScalar(max / len); W = S.clone().add(d); len = max; }
-    const n = d.clone().normalize();
-    const cosA = Math.max(-1, Math.min(1, (UPPER * UPPER + len * len - FORE * FORE) / (2 * UPPER * len)));
-    const along = UPPER * cosA, hgt = UPPER * Math.sqrt(1 - cosA * cosA);
-    const pole = POLE[side].clone(); pole.sub(n.clone().multiplyScalar(pole.dot(n))).normalize();
-    const E = S.clone().add(n.clone().multiplyScalar(along)).add(pole.multiplyScalar(hgt));
-    h.root.position.copy(W); h.root.quaternion.copy(p.q);
+    const S = this.body.localToWorld(SHOULDER[side].clone().add(this.shOff[side]));
+    let q = p.q, W, circ, at, phi;
+    for (let it = 0; it < 2; it++) {
+      W = p.pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(PALM_C));
+      // pas dans le ventre : la main reste devant le torse
+      const pcz = p.pc;
+      if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
+      let d = W.clone().sub(S); const len = d.length(); const max = UPPER + FORE - 0.002, min = 0.13; // coude : ni tendu à l'envers, ni plié à fond
+      if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
+      if (it === 0) { const target = bestElbow(S, W, q, side, UPPER, FORE, POLE[side]); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(phi);
+      const f = W.clone().sub(at.E).normalize();
+      const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
+      if (q2 === q) break; q = q2;
+    }
+    const E = at.E;
+    h.root.position.copy(W); h.root.quaternion.copy(q);
     const A = this.arms[side]; const up = V(0, 1, 0);
     const put = (mesh, from, to) => { const v = to.clone().sub(from); mesh.position.copy(from).add(to).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(up, v.normalize()); };
     put(A.up, S, E);
-    const ax = axes(p.q); const W2 = W.clone().add(E.clone().sub(W).normalize().multiplyScalar(0.03)); // la manche s'arrête sur l'avant-bras, juste avant le poignet
+    const ax = axes(q); const W2 = W.clone().add(E.clone().sub(W).normalize().multiplyScalar(0.03)); // la manche s'arrête sur l'avant-bras, juste avant le poignet
     put(A.fo, E, W2); A.elbow.position.copy(E);
     A.cuff.position.copy(W2); A.cuff.quaternion.setFromUnitVectors(up, W.clone().sub(E).normalize());
     A.wrist.position.copy(W).sub(ax.y.clone().multiplyScalar(0.012));
+    this.last[side] = { q, W, E, clamp: q === p.q ? 0 : 2 * Math.acos(Math.min(1, Math.abs(q.dot(p.q)))) / D2R };
   }
 
   dispose() {

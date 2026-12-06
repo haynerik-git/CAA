@@ -40,7 +40,10 @@ grua / grue;1;droite;pince;autre main dessous;avant;bas;;;0.35;;La main droite e
 grua / grue;2;droite;pince;autre main dessous gauche;avant;bas;;;1;;Elle glisse le long de la flèche
 monopatí / skateboard;1;gauche;plate;neutre bas avant centre gauche;bas;avant;gauche;1;1.2;;Mira què dic : deux mains à plat, les pieds sur la planche, qui roulent
 monopatí / skateboard;1;droite;plate;neutre bas avant centre droite;bas;avant;gauche;1;1.2;;
-excavadora / pelleteuse;1;deux;griffe;neutre haut dehors;soi;bas;bas;2;1.5;;Mira què dic : deux mains en griffe qui creusent deux fois
+excavadora / pelleteuse;1;deux;griffe;neutre haut dehors;soi;bas;;;0.45;;Mira què dic : coudes levés sur les côtés, les deux mains en griffe pendent, doigts vers le bas : le godet
+excavadora / pelleteuse;2;deux;griffe;neutre haut;bas;dedans;;;0.4;;Le godet ramasse : les mains remontent vers le milieu, doigts vers l'intérieur, paume vers le bas
+excavadora / pelleteuse;3;deux;griffe;neutre haut dehors;soi;bas;;;0.4;;Elles redescendent
+excavadora / pelleteuse;4;deux;griffe;neutre haut;bas;dedans;;;0.4;;Et ramassent une deuxième fois
 menjar / manger;1;droite;o;bouche bas avant;soi;haut;tapoter;2;1.2;;Mira què dic : bout des doigts réunis qui viennent deux fois à la bouche
 trist / triste;1;deux;cinq;devant visage dehors;soi;haut;;;0.4;sourcils froncés;Mira què dic : deux mains ouvertes devant les yeux
 trist / triste;2;deux;griffe;menton dehors avant;soi;haut;;;0.8;sourcils froncés;Elles descendent sur les joues en pliant les doigts
