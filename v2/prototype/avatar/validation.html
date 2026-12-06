@@ -492,8 +492,9 @@ function open(s) {
     <div class="pbs" id="pbs"></div>
     <div id="steps"></div></div></div>`;
   if (av) av.dispose();
-  av = new Avatar($('stage'));
-  if (!Object.keys(THUMBS).length) makeThumbs();
+  av = new Avatar($('stage'), { modele: '/avatar/garcon.glb' });
+  // miniatures des formes : dessinées avec le personnage réaliste une fois chargé
+  const me = av; (av.ready || Promise.resolve()).then(() => { if (av === me && !Object.keys(THUMBS).length) { makeThumbs(); drawSteps(); } });
   $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;
   $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (loop) play(); };
   $('replay').onclick = play;

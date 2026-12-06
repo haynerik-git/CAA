@@ -17,6 +17,7 @@ import {
 } from 'three';
 import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
 import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
+import { loadRig } from './rig.js';
 
 export { parseSigns, VOCAB, norm, FORMES };
 
@@ -193,7 +194,7 @@ function defaultDirs(h, side) {
 
 /* ---------- l'avatar ---------- */
 export class Avatar {
-  constructor(el, { background = null } = {}) {
+  constructor(el, { background = null, modele = null } = {}) {
     this.el = el;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -223,6 +224,12 @@ export class Avatar {
     this.anim = null; this.t0 = performance.now(); this.raf = 0; this.alive = true;
     this.resize(); this.ro = new ResizeObserver(() => this.resize()); this.ro.observe(el);
     this.idleUntil = 0; this.frame();
+    // personnage réaliste (glTF) : le dessin reste affiché pendant le chargement, et si le modèle ne se charge pas
+    if (modele) this.ready = loadRig(modele).then((r) => {
+      if (this.disposed) return; this.rig = r; this.scene.add(r.root); this.body.visible = false;
+      for (const s of ['d', 'g']) { this.hands[s].root.visible = false; for (const m of Object.values(this.arms[s])) m.visible = false; }
+      this.wake(); return true;
+    }).catch((e) => { console.warn('avatar : modèle 3D non chargé, personnage dessiné', e); return false; });
     // vue de côté : glisser le doigt horizontalement
     let drag = null; const c = this.renderer.domElement;
     c.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, v: this.view }; c.setPointerCapture(e.pointerId); });
@@ -471,8 +478,9 @@ export class Avatar {
 
   apply(P, T) {
     // caméra (vue de face ou de côté)
-    const a = this.view * D2R, R = 1.38;
-    const zk = (this.zoom - 1) / 3, ly = lerp(0.43, 0.34, Math.min(1, zk * 2)), lz = lerp(0, 0.22, Math.min(1, zk * 2));
+    // personnage réaliste : tête plus petite que celle du dessin, la caméra se rapproche un peu
+    const a = this.view * D2R, R = this.rig ? 1.16 : 1.38;
+    const zk = (this.zoom - 1) / 3, ly = lerp(this.rig ? 0.45 : 0.43, 0.34, Math.min(1, zk * 2)), lz = lerp(0, 0.22, Math.min(1, zk * 2));
     this.camera.position.set(Math.sin(a) * R, 0.46, lz + Math.cos(a) * R); this.camera.lookAt(0, ly, lz);
     if (this.camera.zoom !== this.zoom) { this.camera.zoom = this.zoom; this.camera.updateProjectionMatrix(); }
     // temps écoulé depuis l'image d'avant : lissage du coude, du buste et de la tête (0 = pose immédiate)
@@ -491,8 +499,6 @@ export class Avatar {
       const f = (this.shFw ||= { d: 0, g: 0 }); f[s] = sm(f[s], fw, 0.12);
       this.shOff[s].set(0, 0.022 * k[s], 0.02 * f[s]); this.face.shoulders[s].position.copy(SHOULDER[s]).add(this.shOff[s]);
     }
-    this.body.updateMatrixWorld(true);
-    for (const s of ['d', 'g']) this.placeArm(s, P[s], sm);
     // visage (lissé)
     const f = this.face, cur = this.pose.face, tg = P.face, k = 0.25;
     cur.brow = lerp(cur.brow, tg.brow, k); cur.frown = lerp(cur.frown, tg.frown, k); cur.puff = lerp(cur.puff, tg.puff, k);
@@ -501,15 +507,40 @@ export class Avatar {
     const hd0 = P.d.pc, look = away(P.d) && away(P.g) ? 1 : 0;
     this.gaze = sm(this.gaze || 0, look * Math.max(-0.1, Math.min(0.1, hd0.x * 0.35)), 0.3);
     this.gazeX = sm(this.gazeX || 0, look * Math.max(-0.06, Math.min(0.08, (0.5 - hd0.y) * 0.25)), 0.3);
+    const blink = (T % 4.2) > 4.05 ? 0.1 : 1;
+    if (this.rig) { // personnage réaliste
+      this.rig.root.position.x = 0; this.rig.pose({ ...cur, mouth: tg.mouth }, blink, [this.gaze, this.gazeX], this.yaw);
+      for (const s of ['d', 'g']) this.placeArmRig(s, P[s], sm);
+      return;
+    }
+    this.body.updateMatrixWorld(true);
+    for (const s of ['d', 'g']) this.placeArm(s, P[s], sm);
     f.head.rotation.set(cur.nod + this.gazeX, cur.shake - this.yaw + this.gaze, cur.tilt);
     f.brows.forEach((b) => { b.position.y = 0.05 + cur.brow * 0.014 - cur.frown * 0.006; b.rotation.z = b.userData.x * (cur.frown * 0.35 - cur.brow * 0.12); });
-    const blink = (T % 4.2) > 4.05 ? 0.1 : 1;
     f.eyes.forEach((e) => { e.scale.y = Math.min(blink, 1 - cur.closed * 0.9); });
     f.puffs.forEach((p) => p.scale.setScalar(0.01 + cur.puff));
     f.cheeks.forEach((c) => { c.scale.setScalar(1 + cur.puff * 0.4); });
     const m = f.mouth; m.smile.visible = tg.mouth === 'smile'; m.flat.visible = tg.mouth === 'flat'; m.o.visible = tg.mouth === 'o'; m.open.visible = tg.mouth === 'open';
     // les yeux suivent un peu la main droite
     const hd = P.d.pc; f.eyes.forEach((e) => { e.rotation.y = Math.max(-0.3, Math.min(0.3, hd.x * 1.2)); });
+  }
+
+  /** Même chose pour le personnage réaliste : endroits du visage recalés, longueurs de ses bras. */
+  placeArmRig(side, p, sm = (c, t) => t) {
+    const R = this.rig, S = R.shoulder(side), pc = R.faceMap(p.pc);
+    let q = p.q, W, circ, at, phi;
+    for (let it = 0; it < 2; it++) {
+      W = pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(R.palmC));
+      if (Math.abs(pc.x) < 0.17 && pc.y > -0.05 && pc.y < 0.45 && pc.z < 0.13) W.z += 0.13 - pc.z; // devant le ventre, pas dedans
+      const d = W.clone().sub(S), len = d.length(), max = R.upper + R.fore - 0.002, min = 0.13;
+      if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
+      if (it === 0) { const target = bestElbow(S, W, q, side, R.upper, R.fore, POLE[side], p.coude || 0, p.elbowHint); phi = sm(this.phi[side], target, 0.09); this.phi[side] = phi; }
+      circ = elbowCircle(S, W, R.upper, R.fore, POLE[side]); at = circ.at(phi);
+      const q2 = clampWrist(W.clone().sub(at.E).normalize(), medial(at.e, circ.n, side), q, side);
+      if (q2 === q) break; q = q2;
+    }
+    R.arm(side, S, at.E, W, q, p.shape);
+    this.last[side] = { q, W, E: at.E, clamp: q === p.q ? 0 : 2 * Math.acos(Math.min(1, Math.abs(q.dot(p.q)))) / D2R };
   }
 
   /** Bras : coude placé pour que le poignet reste dans ses limites (voir anatomie.js), main ramenée si besoin. */
@@ -543,7 +574,7 @@ export class Avatar {
   }
 
   dispose() {
-    this.alive = false; this.stop(); cancelAnimationFrame(this.raf); clearTimeout(this.idleTimer); this.ro.disconnect();
+    this.alive = false; this.disposed = true; this.stop(); cancelAnimationFrame(this.raf); clearTimeout(this.idleTimer); this.ro.disconnect();
     this.renderer.dispose(); this.renderer.domElement.remove();
   }
 }

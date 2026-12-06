@@ -119,6 +119,18 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
 `v2/prototype/avatar/signes-<langue>.csv`. L'index des vidéos de référence est dans
 `v2/prototype/avatar/sources-<langue>.json`.
 
+### Personnage réaliste
+
+L'avatar affiche par défaut un personnage réaliste (`prototype/avatar/garcon.glb`, 5 Mo, téléchargé une fois puis
+gardé hors connexion) : un garçon de la bibliothèque gratuite **Microsoft Rocketbox** (licence MIT,
+`modele/LICENSE-Rocketbox.txt`), avec un squelette complet (3 phalanges par doigt, pouce) et 28 expressions du
+visage (sourire, sourcils, joues, bouche, paupières…). `src/rig.js` pose ses os d'après les mêmes calculs que le
+personnage dessiné (mains, coude, limites du corps) ; les endroits du visage sont recalés sur des repères mesurés
+sur sa tête (nez, bouche, menton, joues, yeux, tempes, front, oreilles). Le dessin reste affiché pendant le
+chargement et si le modèle ne se charge pas ; l'application propose « Personnage : Réaliste / Dessiné (plus léger) »
+dans les réglages. `new Avatar(el, { modele: '/avatar/garcon.glb' })`. Pour changer de personnage :
+`modele/convertir.js` (FBX Rocketbox -> GLB).
+
 ### Limites du corps
 
 - L'avatar respecte les limites d'un vrai bras (`src/anatomie.js`) : l'avant-bras ne tourne que d'environ 90°

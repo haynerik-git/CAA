@@ -434,6 +434,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
+    <div class="row"><label>Personnage de l'avatar 3D (le réaliste se télécharge une fois, 5 Mo)</label><div class="seg" id="perso"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
     <input type="file" id="vf" accept="video/*" capture="user" hidden>
@@ -467,7 +468,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'reel',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -743,6 +744,7 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
+seg('perso',[['reel','Réaliste'],['dessin','Dessiné (plus léger)']],'perso');
 /* langues : celles de la base de données (table lang), envoyées avec le tableau */
 function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
   seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
@@ -800,7 +802,7 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
       if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;v.playbackRate=set.sv;
       try{await v.play();await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){await Promise.all([voice,wait(1500)])}}
     else if(a){stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';
-      try{if(!AVS.av)AVS.av=new AVS.m.Avatar($('av3d'));await Promise.all([voice,AVS.av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
+      try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);await Promise.all([voice,av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
     await wait(80)}
@@ -1194,11 +1196,15 @@ async function warm(){
 let PERSIST=null;async function keepStorage(){try{if(navigator.storage&&navigator.storage.persist){PERSIST=await navigator.storage.persisted()||await navigator.storage.persist();drawOff()}}catch(e){}}
 /* avatar et fichiers des signes (toutes les langues de la base) dans la copie locale */
 let AVOFF=null;
+/* l'avatar 3D, avec le personnage choisi dans les réglages (refait si le réglage change) */
+const MODELE='/avatar/garcon.glb';
+function avatar3d(){if(AVS.av&&AVS.perso!==set.perso){AVS.av.dispose();AVS.av=null}
+  if(!AVS.av){AVS.perso=set.perso;AVS.av=new AVS.m.Avatar($('av3d'),set.perso==='dessin'?{}:{modele:MODELE})}return AVS.av}
 async function avatarOffline(){if(window.AVATAR_URL)return;
-  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...lgs.map(l=>`/avatar/signes-${l}.csv`)],api=lgs.map(l=>`/api/signs/${l}`);
+  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...(set.perso==='dessin'?[]:[MODELE]),...lgs.map(l=>`/avatar/signes-${l}.csv`)],api=lgs.map(l=>`/api/signs/${l}`);
   if(navigator.onLine)await Promise.all([...files,...api].map(u=>fetch(u).catch(()=>null)));
   const ok=await Promise.all(files.map(cached));await avatarLib().catch(()=>{});
-  AVOFF={ok:ok[0]&&ok[1],n:AVS.signs&&AVS.lg===set.lg?new Set(AVS.signs.values()).size:0};drawOff()}
+  AVOFF={ok:ok.every(Boolean),n:AVS.signs&&AVS.lg===set.lg?new Set(AVS.signs.values()).size:0};drawOff()}
 function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';return}
   const sw=!!(navigator.serviceWorker&&navigator.serviceWorker.controller),[i0,i1]=WARM.img,[v0,v1]=WARM.voice;
   /* les voix : seule la voix d'enfant (serveur) se télécharge ; la voix de l'appareil est déjà sur la tablette */
