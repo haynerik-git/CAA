@@ -341,7 +341,32 @@ export class Avatar {
       segs.push({ st, k, t0: t, t1: t + tr, t2: t + tr + du }); t += tr + du;
     });
     const back = 0.45 / sp;
-    return { segs, end: t + back + 0.1, back, t };
+    // enchaînements : des étapes sans mouvement propre qui se suivent sont des points de passage d'une
+    // même trajectoire, la main ne s'arrête qu'au début et à la fin (comme un signeur qui enchaîne)
+    const runs = []; const still = (g) => !Object.values(g.st.hands).some((h) => h.mouvement && h.mouvement.length);
+    for (let a = 0; a < segs.length;) {
+      let b = a; while (b + 1 < segs.length && still(segs[b]) && still(segs[b + 1])) b++;
+      if (b > a) {
+        const times = [segs[a].t0]; for (let i = a; i < b; i++) times.push((segs[i].t1 + segs[i].t2) / 2); times.push(segs[b].t1);
+        runs.push({ a, b, T0: segs[a].t0, T1: segs[b].t1, times });
+      }
+      a = b + 1;
+    }
+    return { segs, runs, end: t + back + 0.1, back, t };
+  }
+
+  /** Pose d'une main dans un enchaînement : courbe continue (Hermite) qui passe par la pose de chaque étape. */
+  flowPose(run, side, tt, keyAt) {
+    const T = run.times, P = T.map((_, j) => keyAt(side, run.a + j - 1));
+    let k = 0; while (k < T.length - 2 && tt >= T[k + 1]) k++;
+    const dt = T[k + 1] - T[k], s = Math.max(0, Math.min(1, (tt - T[k]) / dt));
+    const tan = (j) => (j <= 0 || j >= T.length - 1 ? V() : P[j + 1].pc.clone().sub(P[j - 1].pc).divideScalar(T[j + 1] - T[j - 1]));
+    const s2 = s * s, s3 = s2 * s;
+    const pc = P[k].pc.clone().multiplyScalar(2 * s3 - 3 * s2 + 1).add(tan(k).multiplyScalar(dt * (s3 - 2 * s2 + s)))
+      .add(P[k + 1].pc.clone().multiplyScalar(-2 * s3 + 3 * s2)).add(tan(k + 1).multiplyScalar(dt * (s3 - s2)));
+    if (k === 0 && run.a === 0) pc.z += Math.sin(Math.PI * s) * 0.04; // en partant du repos : passer devant le corps
+    const q = P[k].q.clone().slerp(P[k + 1].q, s); const ax = axes(q);
+    return { pc, q, shape: mixShape(P[k].shape, P[k + 1].shape, s), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(P[k].coude || 0, P[k + 1].coude || 0, s) };
   }
 
   /** Pose des deux mains et du visage au temps t (secondes depuis le début du signe). */
@@ -368,7 +393,12 @@ export class Avatar {
       return res;
     }
     const sg = segs[i];
-    if (t < sg.t1) { // transition vers l'étape i
+    const run = A.runs && A.runs.find((r) => t >= r.T0 && t < r.T1);
+    if (run) { // enchaînement : vitesse qui monte puis redescend une seule fois sur tout le trajet
+      const w = (t - run.T0) / (run.T1 - run.T0), tt = run.T0 + (run.T1 - run.T0) * (1 - Math.cos(Math.PI * w)) / 2;
+      const keyAt = (s, k) => (k >= 0 ? endOf(s, k) : this.rest[s]);
+      for (const s of ['d', 'g']) res[s] = this.flowPose(run, s, tt, keyAt);
+    } else if (t < sg.t1) { // transition vers l'étape i
       const u = ease((t - sg.t0) / (sg.t1 - sg.t0)); const target = both(i, 0);
       for (const s of ['d', 'g']) res[s] = sg.st.hands[s] ? mix(i > 0 ? endOf(s, i - 1) : this.rest[s], target[s], u) : target[s];
     } else {

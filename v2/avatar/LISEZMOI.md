@@ -124,6 +124,10 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
   plus à l'aise, sans monter vers l'épaule ni entrer dans le torse ; si le geste reste impossible, la main est
   ramenée dans les limites, la paume gardant sa place. « tourner » n'est plus un tour complet du poignet :
   la main pivote d'un côté à l'autre pendant que la paume décrit un petit cercle.
+- Les étapes sans mouvement propre qui se suivent sont des **points de passage** d'une même trajectoire
+  (courbe continue) : la main ne s'arrête qu'au début et à la fin de l'enchaînement, et ralentit seulement
+  quand elle change de sens. Pour qu'elle s'arrête quelque part, donner un mouvement à l'étape ou la
+  séparer par une étape avec mouvement.
 - Les mouvements partent et arrivent en douceur (courbe « minimum jerk »), les épaules se lèvent ou avancent
   un peu quand la main va haut ou loin, le buste suit légèrement les mains et la tête regarde la main qui signe
   (sauf quand une main est près du visage, pour ne pas fausser les contacts).
