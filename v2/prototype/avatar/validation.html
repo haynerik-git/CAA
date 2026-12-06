@@ -74,6 +74,9 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .ana{margin-top:10px;border-top:1px solid #dfe5f0;padding-top:10px;display:grid;gap:8px}
 .ana input{width:100%;font:inherit;border:1px solid #c9d3e6;border-radius:10px;padding:8px;box-sizing:border-box}
 .ana .pri{background:#2b4f9c;color:#fff;border-color:#2b4f9c;font-weight:600}.ana .pri:disabled{opacity:.5}
+.fam{display:flex;gap:10px;align-items:flex-start;margin-top:6px}.fam .fl{flex:none;width:150px;font-size:13px;color:#4a5670;padding-top:10px}
+.sub{font-weight:400;font-size:13px;color:#4a5670}
+@media(max-width:700px){.fam{flex-direction:column;gap:2px}.fam .fl{width:auto;padding-top:0}}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .addrow button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:10px 14px;color:#2b4f9c;font-weight:600}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06);z-index:5}
@@ -142,6 +145,17 @@ const LIEUX = [
 const DECALS = [['haut', 'plus haut'], ['bas', 'plus bas'], ['avant', 'plus en avant'], ['loin', 'loin devant'], ['proche', 'contre le corps'],
   ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite'], ['centre', 'au milieu'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['dessus', 'au-dessus'], ['dessous', 'en dessous'], ['pres', 'tout près'], ['contact', 'en contact'], ['coude', 'coude levé']];
 const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en haut'], ['bas', 'en bas'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite']];
+/* familles de mouvements : un mouvement par famille, les familles se cumulent (doigts + trajet…) */
+const FAMILLES = [
+  ['doigts', 'Les doigts', ['agiter doigts', 'ouvrir', 'fermer']],
+  ['poignet', 'Le poignet', ['tourner', 'balancer', 'secouer', 'hocher', 'basculer']],
+  ['trajet', 'Le trajet de la main', ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'tapoter', 'cercle', 'zigzag', 'tracer j', 'tracer z']],
+  ['tremble', 'Toute la main', ['vibrer']],
+];
+const DIR_MOUV = ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite'];
+const famOf = (m) => (m.startsWith('vers ') ? 'trajet' : m.startsWith('devient ') ? 'doigts' : (FAMILLES.find((f) => f[2].includes(m)) || ['autre'])[0]);
+/* ordre fixe : « aller vers » puis « changer en », puis les autres (le texte se relit dans cet ordre) */
+const mouvOrder = (list) => [...list.filter((m) => m.startsWith('vers ')), ...list.filter((m) => m.startsWith('devient ')), ...list.filter((m) => !m.startsWith('vers ') && !m.startsWith('devient '))];
 const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
   ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'],
   ['zigzag', 'descendre en zigzag'], ['haut', 'monter'], ['bas', 'descendre'], ['avant', 'aller vers l\'avant'], ['soi', 'venir vers lui'],
@@ -164,7 +178,7 @@ function rowToObj(r) {
 }
 function objToRow(mot, o) {
   const lieu = [o.lieu, ...o.decal].filter(Boolean).join(' ');
-  return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), o.mouv.join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
+  return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), mouvOrder(o.mouv).join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
 }
 
 /* ---------- le geste en texte : une ligne par main et par étape, relue exactement ---------- */
@@ -176,7 +190,7 @@ function lineOf(o) {
   if (o.paume.length) t += `, paume ${o.paume.map((d) => lab(DIRS, d)).join(' et ')}`;
   if (o.doigts.length) t += `, doigts ${o.doigts.map((d) => lab(DIRS, d)).join(' et ')}`;
   const vtxt = (x) => { const r = rowToObj(`x;1;droite;;${x}`); return [lab(LIEUX, r.lieu), ...r.decal.map((d) => lab(DECALS, d))].join(' '); };
-  const mv = o.mouv.map((m) => m.startsWith('vers ') ? `aller vers ${vtxt(m.slice(5))}` : m.startsWith('devient ') ? `changer en ${lab(FORMES, m.slice(8))}` : lab(MOUVS, m));
+  const mv = mouvOrder(o.mouv).map((m) => m.startsWith('vers ') ? `aller vers ${vtxt(m.slice(5))}` : m.startsWith('devient ') ? `changer en ${lab(FORMES, m.slice(8))}` : lab(MOUVS, m));
   t += ` ; ${mv.length ? mv.join(', ') : 'immobile'}${o.rep ? ` ${o.rep} fois` : ''}`;
   if (o.duree) t += ` ; durée ${o.duree} s`;
   if (o.visage.length) t += ` ; visage ${o.visage.map((v) => lab(VISAGES, v)).join(', ')}`;
@@ -348,12 +362,15 @@ function stepHTML(o, i) {
       <div class="opts" style="margin-top:6px">${DECALS.map(([k, l]) => opt('decal', k, l, o.decal.includes(k), 'small')).join('')}</div></div>
     <div class="field"><span class="lab">La paume regarde…</span><div class="opts">${DIRS.map(([k, l]) => opt('paume', k, l, o.paume.includes(k))).join('')}</div></div>
     <div class="field"><span class="lab">Les doigts pointent…</span><div class="opts">${DIRS.map(([k, l]) => opt('doigts', k, l, o.doigts.includes(k))).join('')}</div></div>
-    <div class="field"><span class="lab">Mouvement</span><div class="opts">${opt('mouv', '', 'immobile', !o.mouv.length)}${MOUVS.map(([k, l]) => opt('mouv', k, l, o.mouv.includes(k))).join('')}</div>
-      <div class="opts" style="margin-top:6px;align-items:center">
-        <label>aller vers <select data-k="vers"><option value="">—</option>${LIEUX.filter(([k]) => !k.includes('autre')).map(([k, l]) => `<option value="${k}"${vers === 'vers ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
-        <label>changer en <select data-k="devient"><option value="">—</option>${FORMES.map(([k, l]) => `<option value="${k}"${dev === 'devient ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>
+    <div class="field"><span class="lab">Mouvement <small class="sub">un par famille : ils se font en même temps</small></span>
+      <div class="opts">${opt('mouv', '', 'immobile', !o.mouv.length)}</div>
+      ${FAMILLES.map(([fk, fl, keys]) => `<div class="fam"><span class="fl">${fl}</span><div class="opts" style="align-items:center">${keys.map((k) => opt('mouv', k, lab(MOUVS, k), o.mouv.includes(k))).join('')}
+        ${fk === 'doigts' ? `<label>changer en <select data-k="devient"><option value="">—</option>${FORMES.map(([k, l]) => `<option value="${k}"${dev === 'devient ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}
+        ${fk === 'trajet' ? `<label>aller vers <select data-k="vers"><option value="">—</option>${LIEUX.filter(([k]) => !k.includes('autre')).map(([k, l]) => `<option value="${k}"${vers === 'vers ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div></div>`).join('')}
+      <div class="opts" style="margin-top:8px;align-items:center">
         <span class="num">fois <button data-act="rep-">−</button><b>${esc(o.rep || '1')}</b><button data-act="rep+">+</button></span>
         <span class="num">durée <button data-act="dur-">−</button><b>${esc(o.duree ? o.duree + ' s' : 'auto')}</b><button data-act="dur+">+</button></span>
+        ${o.mouv.some((m) => DIR_MOUV.includes(m)) && +o.rep >= 2 ? `<span class="sub">↔ la main fait l'aller et le retour ${esc(o.rep)} fois</span>` : ''}
       </div></div>
     <div class="field"><span class="lab">Visage</span><div class="opts">${VISAGES.map(([k, l]) => opt('visage', k, l, o.visage.includes(k), 'small')).join('')}</div></div>
     <div class="field note"><label>Note (pourquoi ce geste, remarque)</label><input data-k="note" value="${esc(o.note)}"></div>
@@ -409,15 +426,17 @@ function onStepClick(e) {
   else if (k === 'lieu') o.lieu = v;
   else if (k === 'decal') o.decal = o.decal.includes(v) ? o.decal.filter((x) => x !== v) : [...o.decal, v];
   else if (k === 'paume' || k === 'doigts') o[k] = o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k].slice(-1), v];
-  else if (k === 'mouv') { const keep = o.mouv.filter((m) => m.startsWith('vers ') || m.startsWith('devient ')); o.mouv = !v || o.mouv.includes(v) ? keep : [...keep, v]; }
+  else if (k === 'mouv') { // un par famille : le nouveau remplace celui de la même famille, les autres restent
+    if (!v) o.mouv = []; else if (o.mouv.includes(v)) o.mouv = o.mouv.filter((m) => m !== v);
+    else { const f = famOf(v); o.mouv = mouvOrder([...o.mouv.filter((m) => famOf(m) !== f), v]); } }
   else if (k === 'visage') o.visage = o.visage.includes(v) ? o.visage.filter((x) => x !== v) : [...o.visage, v];
   changed();
 }
 function onStepInput(e) {
   const el = e.target; const sec = el.closest('.step'); if (!sec) return; const o = objs[+sec.dataset.i];
   if (el.dataset.k === 'note') { o.note = el.value; changed(false); return; }
-  if (el.dataset.k === 'vers') { o.mouv = o.mouv.filter((m) => !m.startsWith('vers ')); if (el.value) o.mouv.unshift('vers ' + el.value); }
-  if (el.dataset.k === 'devient') { o.mouv = o.mouv.filter((m) => !m.startsWith('devient ')); if (el.value) o.mouv.push('devient ' + el.value); }
+  if (el.dataset.k === 'vers') { o.mouv = o.mouv.filter((m) => famOf(m) !== 'trajet'); if (el.value) o.mouv = mouvOrder(['vers ' + el.value, ...o.mouv]); }
+  if (el.dataset.k === 'devient') { o.mouv = o.mouv.filter((m) => famOf(m) !== 'doigts'); if (el.value) o.mouv = mouvOrder([...o.mouv, 'devient ' + el.value]); }
   changed();
 }
 const rowsNow = () => objs.map((o) => objToRow(cur.mot, o));

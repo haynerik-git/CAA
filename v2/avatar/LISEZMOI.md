@@ -100,7 +100,10 @@ profil, connectés. On l'ouvre aussi depuis les réglages, rubrique « Langue de
   - la forme de la main, choisie sur des images ;
   - l'endroit (bouche, poitrine, autre main…) et un décalage (plus haut, plus en avant…) ;
   - la direction de la paume et des doigts ;
-  - le mouvement, le nombre de fois, la durée et le visage ;
+  - le mouvement, le nombre de fois, la durée et le visage. Les mouvements sont rangés par famille : les doigts
+    (agiter, s'ouvrir, se fermer, changer en), le poignet (tourner, pivoter, plier…), le trajet de la main
+    (avant, monter, cercle, aller vers…), toute la main (trembler). Un par famille, et les familles se cumulent :
+    `agiter doigts + avant` avec 2 fois = les doigts remuent pendant que la main fait deux allers-retours ;
   - « + Ajouter une étape » et « + Une autre main en même temps ».
 - **Proposer un geste en quelques mots** : par exemple « main plate qui tape deux fois sur la
   poitrine, puis monte vers la bouche ». La page le transforme en étapes et l'avatar le montre ;
