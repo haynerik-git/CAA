@@ -122,7 +122,8 @@ appliquées. Pour les mettre dans le projet, il suffit de copier les lignes corr
 ### Personnage réaliste
 
 L'avatar affiche par défaut un personnage réaliste (`prototype/avatar/garcon.glb`, 5 Mo, téléchargé une fois puis
-gardé hors connexion) : un garçon de la bibliothèque gratuite **Microsoft Rocketbox** (licence MIT,
+gardé hors connexion ; aussi `garcon2.glb`, `fille.glb`, `fille2.glb`, au choix dans les réglages et dans la page de
+validation) : des enfants de la bibliothèque gratuite **Microsoft Rocketbox** (licence MIT,
 `modele/LICENSE-Rocketbox.txt`), avec un squelette complet (3 phalanges par doigt, pouce) et 28 expressions du
 visage (sourire, sourcils, joues, bouche, paupières…). `src/rig.js` pose ses os d'après les mêmes calculs que le
 personnage dessiné (mains, coude, limites du corps) ; les endroits du visage sont recalés sur des repères mesurés

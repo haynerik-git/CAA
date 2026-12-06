@@ -460,6 +460,10 @@ async function play() {
   if (loop && me === seq && cur) playTimer = setTimeout(play, 700);
 }
 
+/* personnages de l'avatar (comme dans les réglages de l'application), choix gardé sur cet appareil */
+const PERSOS = { reel: ['/avatar/garcon.glb', 'Garçon, pull bleu'], garcon2: ['/avatar/garcon2.glb', 'Garçon, t-shirt orange'],
+  fille: ['/avatar/fille.glb', 'Fille, t-shirt rose'], fille2: ['/avatar/fille2.glb', 'Fille, foulard'], dessin: [null, 'Dessiné'] };
+const persoNow = () => { const v = localStorage.getItem('avatar.perso'); return PERSOS[v] ? v : 'reel'; };
 /* ---------- ouvrir un signe ---------- */
 function open(s) {
   cur = s; objs = rowsOf(s).map(rowToObj); if (!objs.length) objs = [rowToObj(`${s.mot};1;droite;plate;neutre;avant;haut;;;;;`)];
@@ -471,7 +475,8 @@ function open(s) {
       <section class="card"><h3>L'avatar</h3><div id="stage"></div>
         <div class="ctl"><button id="loop" class="${loop ? 'on' : ''}">⟳ En boucle</button><button id="replay">▶ Rejouer</button>
           <label>Vitesse <input id="spd" type="range" min="0.3" max="1.4" step="0.1" value="0.8"></label>
-          <button id="side">Vue de côté</button><button id="zoomb">Zoom sur les mains</button></div></section>
+          <button id="side">Vue de côté</button><button id="zoomb">Zoom sur les mains</button>
+          <label>Personnage <select id="perso">${Object.entries(PERSOS).map(([k, [, l]]) => `<option value="${k}"${k === persoNow() ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></section>
       <section class="card video"><h3>Vidéo de référence</h3>
         <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : '<p>Pas de vidéo pour ce signe.</p>'}</div>
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div>
@@ -492,12 +497,13 @@ function open(s) {
     <div class="pbs" id="pbs"></div>
     <div id="steps"></div></div></div>`;
   if (av) av.dispose();
-  av = new Avatar($('stage'), { modele: '/avatar/garcon.glb' });
+  const pm = PERSOS[persoNow()][0]; av = new Avatar($('stage'), pm ? { modele: pm } : {});
   // miniatures des formes : dessinées avec le personnage réaliste une fois chargé
   const me = av; (av.ready || Promise.resolve()).then(() => { if (av === me && !Object.keys(THUMBS).length) { makeThumbs(); drawSteps(); } });
   $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;
   $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (loop) play(); };
   $('replay').onclick = play;
+  $('perso').onchange = () => { localStorage.setItem('avatar.perso', $('perso').value); THUMBS = {}; const keep = objs, dirty = isDirty(); open(cur); if (dirty) { objs = keep; drawSteps(); $('desc').value = textOf(objs); changed(true); } };
   $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };

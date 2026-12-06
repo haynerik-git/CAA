@@ -1,4 +1,5 @@
-Personnage « garcon.glb » : Male_Child_01 de la bibliothèque Microsoft Rocketbox
+Personnages garcon.glb (Male_Child_01), garcon2.glb (Male_Child_02), fille.glb (Female_Child_01) et
+fille2.glb (Female_Child_02) de la bibliothèque Microsoft Rocketbox
 https://github.com/microsoft/Microsoft-Rocketbox — converti pour CAA Loui (textures réduites, 28 expressions du visage gardées).
 
 MIT License

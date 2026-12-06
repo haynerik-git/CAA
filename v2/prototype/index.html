@@ -434,7 +434,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
-    <div class="row"><label>Personnage de l'avatar 3D (le réaliste se télécharge une fois, 5 Mo)</label><div class="seg" id="perso"></div></div>
+    <div class="row"><label>Personnage de l'avatar 3D (un personnage réaliste se télécharge une fois, 5 Mo)</label><div class="seg" id="perso"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
     <input type="file" id="vf" accept="video/*" capture="user" hidden>
@@ -744,7 +744,7 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
-seg('perso',[['reel','Réaliste'],['dessin','Dessiné (plus léger)']],'perso');
+seg('perso',[['reel','Garçon, pull bleu'],['garcon2','Garçon, t-shirt orange'],['fille','Fille, t-shirt rose'],['fille2','Fille, foulard'],['dessin','Dessiné (plus léger)']],'perso');
 /* langues : celles de la base de données (table lang), envoyées avec le tableau */
 function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
   seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
@@ -1197,11 +1197,12 @@ let PERSIST=null;async function keepStorage(){try{if(navigator.storage&&navigato
 /* avatar et fichiers des signes (toutes les langues de la base) dans la copie locale */
 let AVOFF=null;
 /* l'avatar 3D, avec le personnage choisi dans les réglages (refait si le réglage change) */
-const MODELE='/avatar/garcon.glb';
+const MODELES={reel:'/avatar/garcon.glb',garcon2:'/avatar/garcon2.glb',fille:'/avatar/fille.glb',fille2:'/avatar/fille2.glb'};
+const modele=()=>set.perso==='dessin'?null:MODELES[set.perso]||MODELES.reel;
 function avatar3d(){if(AVS.av&&AVS.perso!==set.perso){AVS.av.dispose();AVS.av=null}
-  if(!AVS.av){AVS.perso=set.perso;AVS.av=new AVS.m.Avatar($('av3d'),set.perso==='dessin'?{}:{modele:MODELE})}return AVS.av}
+  if(!AVS.av){AVS.perso=set.perso;const m=modele();AVS.av=new AVS.m.Avatar($('av3d'),m?{modele:m}:{})}return AVS.av}
 async function avatarOffline(){if(window.AVATAR_URL)return;
-  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...(set.perso==='dessin'?[]:[MODELE]),...lgs.map(l=>`/avatar/signes-${l}.csv`)],api=lgs.map(l=>`/api/signs/${l}`);
+  const lgs=[...new Set([set.lg,...(LANGS||[])])],files=['/avatar/avatar.js',...(modele()?[modele()]:[]),...lgs.map(l=>`/avatar/signes-${l}.csv`)],api=lgs.map(l=>`/api/signs/${l}`);
   if(navigator.onLine)await Promise.all([...files,...api].map(u=>fetch(u).catch(()=>null)));
   const ok=await Promise.all(files.map(cached));await avatarLib().catch(()=>{});
   AVOFF={ok:ok.every(Boolean),n:AVS.signs&&AVS.lg===set.lg?new Set(AVS.signs.values()).size:0};drawOff()}
