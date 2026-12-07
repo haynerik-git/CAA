@@ -82,18 +82,27 @@ export class Rig {
   }
 
   /**
-   * Un point de l'espace du dessin -> le même endroit sur le modèle. Près du visage : moyenne pondérée des repères
-   * (exacte sur chaque endroit, décalages autour réduits d'un quart : la tête du modèle est plus petite).
+   * Un point de l'espace du dessin -> le même endroit sur le modèle. Déformation continue (fonctions radiales
+   * gaussiennes, ~6 cm) : exacte sur chaque repère du visage, douce entre eux, nulle loin du visage. Pas de palier :
+   * une main qui traverse la zone du visage garde une trajectoire lisse.
    */
   faceMap(p) {
-    const w0 = Math.max(0, Math.min(1, (p.y - 0.44) / 0.06));
-    if (!w0 || !this.anchors.length) return p.clone();
-    const out = V(); let sw = 0;
-    for (const a of this.anchors) {
-      const d2 = p.distanceToSquared(a.c), w = 1 / (d2 * d2 + 1e-9);
-      out.add(a.r.clone().add(p.clone().sub(a.c).multiplyScalar(0.75)).multiplyScalar(w)); sw += w;
+    if (!this.anchors.length) return p.clone();
+    if (!this.rbf) { // correction exacte aux repères, après la mise à l'échelle de la tête
+      const res = this.anchors.map((a) => ({ c: a.c, r: a.r.clone().sub(this.headScale(a.c)).add(a.c) }));
+      this.rbf = solveRBF(res, 0.07);
     }
-    return p.clone().lerp(out.divideScalar(sw), w0);
+    const q = this.headScale(p), { c, w, s2 } = this.rbf;
+    for (let i = 0; i < c.length; i++) q.addScaledVector(w[i], Math.exp(-p.distanceToSquared(c[i]) / s2));
+    return q;
+  }
+  /** Zone de la tête du dessin mise à l'échelle de la tête du modèle (plus petite, plus basse), en fondu sous le cou. */
+  headScale(p) {
+    const u = Math.max(0, Math.min(1, (p.y - 0.33) / 0.27)), w = u * u * u * (u * (6 * u - 15) + 10); // fondu large et très doux
+    if (!w) return p.clone();
+    const r = this.headR, R = HEAD_R;
+    const f = V((p.x - HEAD_C.x) * r.x / R.x, (p.y - HEAD_C.y) * r.y / R.y, (p.z - HEAD_C.z) * r.z / R.z).add(this.headC);
+    return p.clone().lerp(f, w);
   }
   shoulder(side) { return this.bones[`Bip01_${SIDE[side]}_UpperArm`].getWorldPosition(V()); }
 
@@ -176,4 +185,21 @@ export class Rig {
     for (const e of ['Bip01_REye', 'Bip01_LEye']) { const b = this.bones[e]; if (b) b.quaternion.copy(this.rest[e]).multiply(rot(AX.y, -gaze[0] * 1.2 * open)); }
     this.root.updateMatrixWorld(true);
   }
+}
+
+/** Poids des fonctions radiales pour que chaque repère c_i soit envoyé exactement sur r_i. */
+function solveRBF(anchors, sigma) {
+  const c = anchors.map((a) => a.c), n = c.length, s2 = sigma * sigma;
+  const M = c.map((ci) => c.map((cj) => Math.exp(-ci.distanceToSquared(cj) / s2)));
+  for (let i = 0; i < n; i++) M[i][i] += 1e-6;
+  const rhs = anchors.map((a) => [a.r.x - a.c.x, a.r.y - a.c.y, a.r.z - a.c.z]);
+  // élimination de Gauss (petit système : une vingtaine de repères)
+  for (let k = 0; k < n; k++) {
+    let piv = k; for (let i = k + 1; i < n; i++) if (Math.abs(M[i][k]) > Math.abs(M[piv][k])) piv = i;
+    [M[k], M[piv]] = [M[piv], M[k]]; [rhs[k], rhs[piv]] = [rhs[piv], rhs[k]];
+    for (let i = k + 1; i < n; i++) { const f = M[i][k] / M[k][k]; for (let j = k; j < n; j++) M[i][j] -= f * M[k][j]; for (let j = 0; j < 3; j++) rhs[i][j] -= f * rhs[k][j]; }
+  }
+  const x = Array.from({ length: n }, () => [0, 0, 0]);
+  for (let i = n - 1; i >= 0; i--) for (let j = 0; j < 3; j++) { let t = rhs[i][j]; for (let k = i + 1; k < n; k++) t -= M[i][k] * x[k][j]; x[i][j] = t / M[i][i]; }
+  return { c, s2, w: x.map((v) => V(...v)) };
 }

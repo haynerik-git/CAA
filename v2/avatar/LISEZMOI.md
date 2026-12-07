@@ -132,6 +132,23 @@ chargement et si le modèle ne se charge pas ; l'application propose « Personna
 dans les réglages. `new Avatar(el, { modele: '/avatar/garcon.glb' })`. Pour changer de personnage :
 `modele/convertir.js` (FBX Rocketbox -> GLB).
 
+### Anticollision et fluidité
+
+- Chaque geste est **préparé à l'avance** (60 images par seconde) quand il commence, puis rejoué : les bras sont
+  calculés dans l'ordre, chaque image partant de la précédente (`bake` dans `src/avatar.js`).
+- **Anticollision** (`src/corps.js`) : tête (ellipsoïde), cou et buste (sections elliptiques). Le milieu de la paume
+  reste hors du corps (le contour est lissé, la main glisse autour au lieu de faire un angle) ; le coude, le haut
+  du bras et l'avant-bras ne traversent ni le buste ni la tête ; le coude ne passe pas devant le milieu du corps.
+- **Continuité** : le coude change de place d'au plus 8° par image, avec un peu d'inertie ; pendant un mouvement
+  (tapoter, monter-descendre…) il reste près de sa place et c'est l'avant-bras qui pivote ; lissage final d'environ
+  30 ms (main) et 50 ms (coude), sans retard.
+- **Durée des trajets** selon la distance : 0,3 s pour un petit déplacement, jusqu'à 0,75 s pour traverser l'espace.
+- Le buste et les épaules ne bougent plus : les endroits des gestes restent exacts.
+- Le visage du personnage réaliste est recalé par une déformation continue (exacte sur chaque repère).
+- Mesures sur les 1020 signes (avant -> après) : bras dans le corps 302 -> 16, paume dans le corps 36 -> 0,
+  signes avec des à-coups du coude 844 -> 62 (surtout des mains très hautes, où l'avant-bras court de l'enfant
+  oblige le coude à monter).
+
 ### Limites du corps
 
 - L'avatar respecte les limites d'un vrai bras (`src/anatomie.js`) : l'avant-bras ne tourne que d'environ 90°

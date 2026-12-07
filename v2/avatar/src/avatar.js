@@ -16,7 +16,8 @@ import {
   PerspectiveCamera, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, CircleGeometry, MeshBasicMaterial,
 } from 'three';
 import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
-import { bestElbow, clampWrist, elbowCircle, medial, outOfTorso } from './anatomie.js';
+import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
+import { armHits, pushOut, volumes } from './corps.js';
 import { loadRig } from './rig.js';
 
 export { parseSigns, VOCAB, norm, FORMES };
@@ -354,10 +355,18 @@ export class Avatar {
   /* --- calendrier d'un signe --- */
   compile(sign, speed) {
     const sp = Math.max(0.3, speed || 1); const segs = []; let t = 0.15 / sp;
+    // où est chaque main (approximation : lieu + décalages), pour régler la durée des trajets sur leur longueur
+    const where = { d: V(...LIEUX.repos).setX(LIEUX.repos[0]), g: V(-LIEUX.repos[0], LIEUX.repos[1], LIEUX.repos[2]) };
     sign.steps.forEach((st, k) => {
       const moving = Object.values(st.hands).some((h) => h.mouvement && h.mouvement.length);
       const reps = Math.max(1, ...Object.values(st.hands).map((h) => h.reps || 1));
-      const tr = (k === 0 ? 0.42 : 0.3) / sp;
+      let dist = 0;
+      for (const [s, h] of Object.entries(st.hands)) {
+        if (!h.lieu) continue; const p = applyDecal(lieuPos(h.lieu, s), h.decal, s, h.miroir);
+        dist = Math.max(dist, p.distanceTo(where[s])); where[s] = p;
+      }
+      // trajet : 0,3 s pour un petit déplacement, jusqu'à 0,75 s pour traverser tout l'espace des signes
+      const tr = Math.min(0.75, Math.max(k === 0 ? 0.42 : 0.3, 0.22 + dist * 0.7)) / sp;
       const du = (st.duree || (moving ? 0.55 + 0.35 * reps : 0.45)) / sp;
       segs.push({ st, k, t0: t, t1: t + tr, t2: t + tr + du }); t += tr + du;
     });
@@ -482,7 +491,7 @@ export class Avatar {
     const now = performance.now(); const T = now / 1000;
     let target;
     if (this.anim) {
-      const t = T - this.anim.start; target = this.anim.capture ? this.evaluateCapture(this.anim.capture, t) : this.evaluate(this.anim, t);
+      const t = T - this.anim.start; target = this.sample(this.anim, t);
       if (t >= this.anim.end) { const d = this.anim.done; this.anim = null; d && d(); this.wake(); }
     } else target = { d: this.rest.d, g: this.rest.g, face: { brow: 0, frown: 0, mouth: 'smile', puff: 0, nod: 0, shake: 0, tilt: 0, closed: 0 } };
     this.apply(target, T);
@@ -504,17 +513,9 @@ export class Avatar {
     const sm = (cur, tg, tau) => (dt > 0 && dt < 0.25 ? cur + (tg - cur) * (1 - Math.exp(-dt / tau)) : tg);
     // respiration
     this.body.position.y = Math.sin(T * 1.6) * 0.0025;
-    // le buste suit un peu les mains (rotation autour de l'axe vertical, la tête reste face à l'enfant)
+    // buste et épaules immobiles : les endroits des gestes restent exacts (précision avant tout)
     const away = (p) => p.pc.distanceTo(V(0, 0.64, 0.05)) > 0.22; // main loin du visage
-    let yawT = 0; for (const s of ['d', 'g']) if (away(P[s]) && P[s].pc.y > 0.05) yawT += Math.max(-0.12, Math.min(0.12, P[s].pc.x * 0.12 + (s === 'd' ? 1 : -1) * Math.max(0, P[s].pc.z - 0.15) * 0.1));
-    this.yaw = sm(this.yaw || 0, Math.max(-0.035, Math.min(0.035, yawT)), 0.25); this.body.rotation.y = this.yaw;
-    // épaules : se lèvent un peu quand la main monte haut, avancent quand elle va loin devant
-    for (const s of ['d', 'g']) {
-      const p = P[s].pc, up = Math.max(0, Math.min(1, (p.y - 0.42) / 0.25)), fw = Math.max(0, Math.min(1, (p.z - 0.25) / 0.15));
-      const k = (this.shUp ||= { d: 0, g: 0 }); k[s] = sm(k[s], up, 0.12);
-      const f = (this.shFw ||= { d: 0, g: 0 }); f[s] = sm(f[s], fw, 0.12);
-      this.shOff[s].set(0, 0.022 * k[s], 0.02 * f[s]); this.face.shoulders[s].position.copy(SHOULDER[s]).add(this.shOff[s]);
-    }
+    this.yaw = 0; this.body.rotation.y = 0;
     // visage (lissé)
     const f = this.face, cur = this.pose.face, tg = P.face, k = 0.25;
     cur.brow = lerp(cur.brow, tg.brow, k); cur.frown = lerp(cur.frown, tg.frown, k); cur.puff = lerp(cur.puff, tg.puff, k);
@@ -524,13 +525,15 @@ export class Avatar {
     this.gaze = sm(this.gaze || 0, look * Math.max(-0.1, Math.min(0.1, hd0.x * 0.35)), 0.3);
     this.gazeX = sm(this.gazeX || 0, look * Math.max(-0.06, Math.min(0.08, (0.5 - hd0.y) * 0.25)), 0.3);
     const blink = (T % 4.2) > 4.05 ? 0.1 : 1;
+    // bras : pose préparée (geste joué) ou calculée ici en suivant l'image d'avant (repos, essais)
+    const arm = (s) => { if (P.baked) return P[s]; const f = this.solveArm(s, P[s], this.phi[s]); this.phi[s] = f.phi; return f; };
     if (this.rig) { // personnage réaliste
-      this.rig.root.position.x = 0; this.rig.pose({ ...cur, mouth: tg.mouth }, blink, [this.gaze, this.gazeX], this.yaw);
-      for (const s of ['d', 'g']) this.placeArmRig(s, P[s], sm);
+      this.rig.pose({ ...cur, mouth: tg.mouth }, blink, [this.gaze, this.gazeX], 0);
+      for (const s of ['d', 'g']) { const f = arm(s); this.rig.arm(s, f.S, f.E, f.W, f.q, f.shape); this.last[s] = f; }
       return;
     }
     this.body.updateMatrixWorld(true);
-    for (const s of ['d', 'g']) this.placeArm(s, P[s], sm);
+    for (const s of ['d', 'g']) { const f = arm(s); this.drawArm(s, f); this.last[s] = f; }
     f.head.rotation.set(cur.nod + this.gazeX, cur.shake - this.yaw + this.gaze, cur.tilt);
     f.brows.forEach((b) => { b.position.y = 0.05 + cur.brow * 0.014 - cur.frown * 0.006; b.rotation.z = b.userData.x * (cur.frown * 0.35 - cur.brow * 0.12); });
     f.eyes.forEach((e) => { e.scale.y = Math.min(blink, 1 - cur.closed * 0.9); });
@@ -541,53 +544,116 @@ export class Avatar {
     const hd = P.d.pc; f.eyes.forEach((e) => { e.rotation.y = Math.max(-0.3, Math.min(0.3, hd.x * 1.2)); });
   }
 
-  /** Même chose pour le personnage réaliste : endroits du visage recalés, longueurs de ses bras. */
-  placeArmRig(side, p, sm = (c, t) => t) {
-    const R = this.rig, S = R.shoulder(side), pc = R.faceMap(p.pc);
-    let q = p.q, W, circ, at, phi;
-    for (let it = 0; it < 2; it++) {
-      W = pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(R.palmC));
-      if (Math.abs(pc.x) < 0.17 && pc.y > -0.05 && pc.y < 0.45 && pc.z < 0.13) W.z += 0.13 - pc.z; // devant le ventre, pas dedans
-      const d = W.clone().sub(S), len = d.length(), max = R.upper + R.fore - 0.002, min = 0.13;
-      if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) {
-        const solve = (k) => { const kpc = R.faceMap(k.pc); let kw = kpc.clone().sub(V(0, 1, 0).applyQuaternion(k.q).multiplyScalar(R.palmC)); kw = reach(S, kw, R.upper + R.fore);
-          return bestElbow(S, kw, k.q, side, R.upper, R.fore, POLE[side], k.coude || 0, k.elbowHint); };
-        const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
-        phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
-      }
-      circ = elbowCircle(S, W, R.upper, R.fore, POLE[side]); at = circ.at(outOfTorso(circ, phi));
-      const q2 = clampWrist(W.clone().sub(at.E).normalize(), medial(at.e, circ.n, side), q, side);
-      if (q2 === q) break; q = q2;
+  /* ---------- bras : précision, anticollision, continuité ---------- */
+  /** Longueurs et repères du personnage affiché (dessiné ou réaliste). */
+  body3() {
+    const R = this.rig;
+    if (!this._b3 || this._b3.rig !== R) this._b3 = { rig: R, vol: volumes(R), upper: R ? R.upper : UPPER, fore: R ? R.fore : FORE, palm: R ? R.palmC : PALM_C };
+    return this._b3;
+  }
+  shoulderOf(side) { return this.rig ? this.rig.shoulder(side) : this.body.localToWorld(SHOULDER[side].clone()); }
+
+  /**
+   * Bras pour une pose de main p : milieu de la paume hors du corps, poignet à portée, coude à la place prévue
+   * (calculée aux poses clés, voir phiOf) sans toucher le corps, en restant près de celle de l'image d'avant
+   * (prevPhi) : jamais de saut. Puis poignet ramené dans ses limites.
+   */
+  /** Milieu de la paume sur ce personnage (visage recalé) et hors du corps. */
+  placeOf(k) { return pushOut(this.body3().vol, this.rig ? this.rig.faceMap(k.pc) : k.pc.clone(), 0.018); }
+  solveArm(side, p, prevPhi, pcIn) {
+    const B = this.body3(), S = this.shoulderOf(side);
+    const place = (k) => this.placeOf(k);
+    const wristOf = (pc, q) => reach(S, pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(B.palm)), B.upper + B.fore);
+    const solve = (k) => bestElbow(S, wristOf(place(k), k.q), k.q, side, B.upper, B.fore, POLE[side], k.coude || 0, k.elbowHint);
+    const pc = pcIn || place(p); let q = p.q, W = wristOf(pc, q);
+    const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
+    const circ = elbowCircle(S, W, B.upper, B.fore, POLE[side]);
+    const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
+    // pendant un mouvement (tapoter, monter et descendre…), le coude reste au plus près de sa place au début du
+    // mouvement : c'est l'avant-bras qui pivote, comme chez un signeur (pas le coude qui part avec la main)
+    let anchorE = null;
+    if (p.phiBase) {
+      let b = p; while (b.phiBase) b = b.phiBase;
+      const cache = (b._E ||= {}), key = side + (this.rig ? 'r' : 'd');
+      if (!cache[key]) { const bW = wristOf(place(b), b.q); cache[key] = elbowCircle(S, bW, B.upper, B.fore, POLE[side]).at(this.phiOf(side, b, solve)).E; }
+      anchorE = cache[key];
     }
-    R.arm(side, S, at.E, W, q, p.shape);
-    this.last[side] = { q, W, E: at.E, clamp: q === p.q ? 0 : 2 * Math.acos(Math.min(1, Math.abs(q.dot(p.q)))) / D2R };
+    const cost = (ph) => armHits(B.vol, S, circ.at(ph).E, W) * 400 + (anchorE ? circ.at(ph).E.distanceTo(anchorE) * 100 * 2 : Math.abs(wrap(ph - target)) * 57.3 * 0.05);
+    // place du coude : près de la cible, sans toucher le corps ; au plus 8° d'écart avec l'image d'avant
+    let phi = target, best = Infinity;
+    const center = prevPhi === undefined || prevPhi === null ? target : prevPhi, span = prevPhi === undefined || prevPhi === null ? 180 : 8;
+    // inertie : changer de place coûte un peu (le coude ne frétille pas entre deux places presque équivalentes)
+    for (let d = -span; d <= span; d += span > 10 ? 3 : 0.25) { const ph = center + d * D2R, c = cost(ph) + (span > 10 ? 0 : Math.abs(d) * 0.03); if (c < best) { best = c; phi = ph; } }
+    let at = circ.at(phi);
+    for (let it = 0; it < 2; it++) { // poignet dans ses limites (la paume garde sa place)
+      const q2 = clampWrist(W.clone().sub(at.E).normalize(), medial(at.e, circ.n, side), q, side);
+      if (q2 === q) break; q = q2; W = wristOf(pc, q);
+      const c2 = elbowCircle(S, W, B.upper, B.fore, POLE[side]); at = c2.at(phi);
+    }
+    return { S, E: at.E, W, q, shape: p.shape, pc, phi, target, clamp: q === p.q ? 0 : 2 * Math.acos(Math.min(1, Math.abs(q.dot(p.q)))) / D2R };
   }
 
-  /** Bras : coude placé pour que le poignet reste dans ses limites (voir anatomie.js), main ramenée si besoin. */
-  placeArm(side, p, sm = (c, t) => t) {
-    const h = this.hands[side]; h.setShape(p.shape);
-    const S = this.body.localToWorld(SHOULDER[side].clone().add(this.shOff[side]));
-    let q = p.q, W, circ, at, phi;
-    for (let it = 0; it < 2; it++) {
-      W = p.pc.clone().sub(V(0, 1, 0).applyQuaternion(q).multiplyScalar(PALM_C));
-      // pas dans le ventre : la main reste devant le torse
-      const pcz = p.pc;
-      if (Math.abs(pcz.x) < 0.17 && pcz.y > -0.05 && pcz.y < 0.45 && pcz.z < 0.11) W.z += 0.11 - pcz.z;
-      let d = W.clone().sub(S); const len = d.length(); const max = UPPER + FORE - 0.002, min = 0.13; // coude : ni tendu à l'envers, ni plié à fond
-      if (len > max) W = S.clone().add(d.multiplyScalar(max / len)); else if (len < min) W = S.clone().add(d.multiplyScalar(min / (len || 1)));
-      if (it === 0) {
-        const solve = (k) => { let kw = k.pc.clone().sub(V(0, 1, 0).applyQuaternion(k.q).multiplyScalar(PALM_C)); kw = reach(S, kw, UPPER + FORE);
-          return bestElbow(S, kw, k.q, side, UPPER, FORE, POLE[side], k.coude || 0, k.elbowHint); };
-        const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
-        phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
-      }
-      circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(outOfTorso(circ, phi));
-      const f = W.clone().sub(at.E).normalize();
-      const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
-      if (q2 === q) break; q = q2;
+  /**
+   * Geste préparé à l'avance (60 images par seconde) : bras calculés dans l'ordre avec la continuité du coude,
+   * puis lissés (environ 30 ms) pour qu'aucun mouvement ne soit brusque. Refait si le personnage change.
+   */
+  bake(A) {
+    if (A.baked && A.baked.rig === this.rig) return A.baked;
+    const fps = 60, n = Math.ceil(A.end * fps) + 1, frames = [], prev = { d: this.phi.d, g: this.phi.g };
+    const Ps = []; for (let i = 0; i < n; i++) Ps.push(A.capture ? this.evaluateCapture(A.capture, i / fps) : this.evaluate(A, i / fps));
+    // contournement du corps : le détour (main repoussée hors de la tête ou du buste) est lissé à part (~80 ms),
+    // pour que la main glisse autour au lieu de faire un angle ; le geste lui-même n'est pas adouci
+    const pcs = {};
+    for (const s of ['d', 'g']) {
+      const raw = Ps.map((P) => (this.rig ? this.rig.faceMap(P[s].pc) : P[s].pc.clone()));
+      const del = raw.map((r) => pushOut(this.body3().vol, r, 0.018).sub(r)), R2 = 15, sg = 5;
+      pcs[s] = raw.map((r, i) => { const d = V(); let sw = 0;
+        for (let k = -R2; k <= R2; k++) { const w = Math.exp(-0.5 * (k / sg) ** 2); d.addScaledVector(del[Math.max(0, Math.min(n - 1, i + k))], w); sw += w; }
+        return pushOut(this.body3().vol, r.clone().add(d.divideScalar(sw)), 0.004); });
     }
-    const E = at.E;
+    for (let i = 0; i < n; i++) {
+      const P = Ps[i], fr = { face: P.face };
+      for (const s of ['d', 'g']) { const f = this.solveArm(s, P[s], prev[s], pcs[s][i]); prev[s] = f.phi; fr[s] = f; }
+      frames.push(fr);
+    }
+    // lissage gaussien (sans décalage dans le temps) des positions, de l'orientation et des doigts
+    const sig = 1.8, R = 8, wts = [], wtE = []; for (let k = -R; k <= R; k++) { wts.push(Math.exp(-0.5 * (k / sig) ** 2)); wtE.push(Math.exp(-0.5 * (k / 3.2) ** 2)); }
+    const out = frames.map((fr, i) => {
+      const o = { face: fr.face };
+      for (const s of ['d', 'g']) {
+        const E = V(), W = V(), q = new Quaternion(0, 0, 0, 0), ref = fr[s].q; let sw = 0, swE = 0;
+        const sh = { d: fr[s].shape.d.map((f) => f.map(() => 0)), ecart: 0, pouce: fr[s].shape.pouce.map(() => 0), sp: fr[s].shape.sp ? [0, 0, 0, 0] : undefined };
+        for (let k = -R; k <= R; k++) {
+          const g = frames[Math.max(0, Math.min(n - 1, i + k))][s], w = wts[k + R]; sw += w;
+          E.addScaledVector(g.E, wtE[k + R]); swE += wtE[k + R]; W.addScaledVector(g.W, w); // coude un peu plus lissé que la main
+          const sgn = g.q.dot(ref) < 0 ? -w : w; q.x += g.q.x * sgn; q.y += g.q.y * sgn; q.z += g.q.z * sgn; q.w += g.q.w * sgn;
+          g.shape.d.forEach((f, a) => f.forEach((v, b) => { sh.d[a][b] += v * w; })); sh.ecart += (g.shape.ecart || 0) * w;
+          g.shape.pouce.forEach((v, a) => { sh.pouce[a] += v * w; }); if (sh.sp) for (let a = 0; a < 4; a++) sh.sp[a] += (g.shape.sp ? g.shape.sp[a] : splay(g.shape, a)) * w;
+        }
+        E.divideScalar(swE); W.divideScalar(sw); q.normalize();
+        sh.d = sh.d.map((f) => f.map((v) => v / sw)); sh.ecart /= sw; sh.pouce = sh.pouce.map((v) => v / sw); if (sh.sp) sh.sp = sh.sp.map((v) => v / sw);
+        o[s] = { S: fr[s].S, E, W, q, shape: sh, pc: fr[s].pc, phi: fr[s].phi, clamp: fr[s].clamp };
+      }
+      return o;
+    });
+    A.baked = { rig: this.rig, fps, frames: out, last: { d: frames[n - 1].d.phi, g: frames[n - 1].g.phi } };
+    return A.baked;
+  }
+  /** Pose préparée au temps t (entre deux images : mélange). */
+  sample(A, t) {
+    const B = this.bake(A), f = Math.max(0, Math.min(B.frames.length - 1, t * B.fps)), i = Math.floor(f), u = f - i;
+    const a = B.frames[i], b = B.frames[Math.min(i + 1, B.frames.length - 1)], res = { baked: true, face: a.face };
+    for (const s of ['d', 'g']) {
+      const x = a[s], y = b[s];
+      res[s] = { S: x.S, E: x.E.clone().lerp(y.E, u), W: x.W.clone().lerp(y.W, u), q: x.q.clone().slerp(y.q, u), shape: mixShape(x.shape, y.shape, u), pc: x.pc.clone().lerp(y.pc, u), phi: lerp(x.phi, y.phi, u), clamp: x.clamp };
+      this.phi[s] = res[s].phi;
+    }
+    return res;
+  }
+
+  /** Bras du personnage dessiné : segments et main aux positions données. */
+  drawArm(side, f) {
+    const { S, E, W, q } = f, h = this.hands[side]; h.setShape(f.shape);
     h.root.position.copy(W); h.root.quaternion.copy(q);
     const A = this.arms[side]; const up = V(0, 1, 0);
     const put = (mesh, from, to) => { const v = to.clone().sub(from); mesh.position.copy(from).add(to).multiplyScalar(0.5); mesh.quaternion.setFromUnitVectors(up, v.normalize()); };
@@ -596,7 +662,6 @@ export class Avatar {
     put(A.fo, E, W2); A.elbow.position.copy(E);
     A.cuff.position.copy(W2); A.cuff.quaternion.setFromUnitVectors(up, W.clone().sub(E).normalize());
     A.wrist.position.copy(W).sub(ax.y.clone().multiplyScalar(0.012));
-    this.last[side] = { q, W, E, clamp: q === p.q ? 0 : 2 * Math.acos(Math.min(1, Math.abs(q.dot(p.q)))) / D2R };
   }
 
   dispose() {

@@ -110,18 +110,23 @@ export function medial(e, n, side) {
  */
 export function bestElbow(S, W, q, side, upper, fore, pole, coude = 0, hint = null) {
   const circ = elbowCircle(S, W, upper, fore, pole);
+  // point le plus bas que le coude peut atteindre pour cette main (main haute : le coude ne peut pas descendre)
+  let minY = Infinity; for (let k = 0; k < 24; k++) minY = Math.min(minY, circ.at(k * 15 * D).E.y);
   const cost = (phi) => {
     const { E, e } = circ.at(phi);
     const f = W.clone().sub(E).normalize(); const r = medial(e, circ.n, side);
     const w = wristAngles(f, r, q, side, CONFORT), hard = wristAngles(f, r, q, side);
     // capture de mouvement : le coude de la personne filmée sert de guide (le bras de l'avatar est plus court)
     const near = hint ? ((E.distanceTo(hint)) * 100) ** 2 * 3 : 0;
-    let c = near + 0.5 * (w.twistOver ** 2 + w.swingOver ** 2) + 2 * (hard.twistOver ** 2 + hard.swingOver ** 2) + (hint ? 0.005 : 0.03) * (phi / D) ** 2;
+    let c = near + 0.3 * (w.twistOver ** 2 + w.swingOver ** 2) + 0.6 * (hard.twistOver ** 2 + hard.swingOver ** 2) + (hint ? 0.005 : 0.03) * (phi / D) ** 2;
     if (coude > 0) c += coude * ((E.y - (S.y - 0.05)) * 600) ** 2; // coude levé demandé : vers la hauteur de l'épaule
-    const top = hint ? S.y + 0.03 : S.y - 0.1 + coude * 0.1; // avec une capture, le coude peut monter comme celui de la personne
-    if (E.y > top) c += ((E.y - top) * 1200) ** 2; // coude qui monte vers l'épaule : rare
+    // coude qui monte vers l'épaule : rare. Seulement au-dessus de ce que la main impose (le plus bas possible + 4 cm)
+    const top = hint ? S.y + 0.03 : Math.max(S.y - 0.1 + coude * 0.1, minY + 0.04);
+    if (E.y > top) c += ((E.y - top) * 1200) ** 2;
     // un coude bas fatigue moins : à confort égal du poignet, le corps garde le coude en bas (pas pour un coude levé demandé)
-    if (!hint) c += (1 - coude) * 1500 * Math.max(0, E.y - (S.y - 0.3));
+    if (!hint) c += (1 - coude) * 1500 * Math.max(0, E.y - Math.max(S.y - 0.3, minY));
+    // le coude ne passe pas devant le milieu du corps (devant le cou, le visage)
+    const mid = E.x * sideSign(side); if (mid > -0.07) c += ((mid + 0.07) * 900) ** 2;
     const out = -E.x * sideSign(side) - 0.36 - coude * 0.12; if (out > 0) c += (out * 1500) ** 2; // coude très écarté du corps
     const inward = E.x * sideSign(side); // > 0 : le coude passe vers le milieu du corps
     if (inward > -0.12 && E.z < 0.1 && E.y > S.y - 0.45) c += ((inward + 0.12) * 300) ** 2;
