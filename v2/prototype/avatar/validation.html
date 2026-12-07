@@ -131,7 +131,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<
 /* ---------- mots du format, en français de tous les jours ---------- */
 const FORMES = [
   ['plate', 'main à plat'], ['cinq', 'main ouverte doigts écartés'], ['poing', 'poing'], ['index', 'index tendu'], ['v', 'deux doigts en V'],
-  ['u', 'deux doigts serrés'], ['troisp', 'pouce index et majeur'], ['w', 'trois doigts écartés'], ['quatre', 'quatre doigts'], ['pouce', 'pouce levé'],
+  ['u', 'deux doigts serrés'], ['troisp', 'pouce index et majeur'], ['w', 'trois doigts écartés'], ['quatre', 'quatre doigts'], ['bravo', 'pouce levé poing fermé (super)'], ['pouce', 'poing pouce sorti'],
   ['a', 'poing avec le pouce le long'], ['l', 'pouce et index en L'], ['y', 'pouce et petit doigt'], ['i', 'petit doigt levé'], ['corne', 'index et petit doigt'],
   ['c', 'main en C'], ['o', 'main en O'], ['pince', 'pince pouce-index'], ['f', 'rond pouce-index et 3 doigts levés'], ['griffe', 'griffe'],
   ['crochet', 'index en crochet'], ['bec', 'main en bec (pliée à angle droit)'], ['b', 'main plate et pouce replié'], ['d', 'index levé et autres en rond'],
@@ -350,7 +350,8 @@ function handShot(forme, paume, doigts) {
 const doigtsPour = (p) => (p === 'haut' || p === 'bas' ? 'avant' : 'haut');
 const paumePour = (d) => (d === 'avant' || d === 'soi' ? 'bas' : d === 'haut' || d === 'bas' ? 'soi' : 'avant');
 function makeThumbs() {
-  for (const [f] of FORMES) THUMBS[f] = handShot(f, 'avant', 'haut');
+  // pouce levé : montré comme l'émoticône (paume vers le milieu, poing vers l'avant)
+  for (const [f] of FORMES) THUMBS[f] = f === 'bravo' ? handShot(f, 'dedans', 'avant') : handShot(f, 'avant', 'haut');
   for (const [d] of DIRS) { THUMBS['p:' + d] = handShot('plate', d, doigtsPour(d)); THUMBS['d:' + d] = handShot('plate', paumePour(d), d); }
 }
 
