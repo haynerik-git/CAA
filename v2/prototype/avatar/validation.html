@@ -77,6 +77,9 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .fam{display:flex;gap:10px;align-items:flex-start;margin-top:6px}.fam .fl{flex:none;width:150px;font-size:13px;color:#4a5670;padding-top:10px}
 .sub{font-weight:400;font-size:13px;color:#4a5670}
 @media(max-width:700px){.fam{flex-direction:column;gap:2px}.fam .fl{width:auto;padding-top:0}}
+.persos{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.persos button{border:1px solid #c9d3e6;background:#fff;border-radius:999px;padding:6px 12px;font-size:14px}
+.persos button.on{background:#ffe07a;border-color:#e0b93a;font-weight:600}
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .addrow button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:10px 14px;color:#2b4f9c;font-weight:600}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06);z-index:5}
@@ -462,7 +465,7 @@ async function play() {
 
 /* personnages de l'avatar (comme dans les réglages de l'application), choix gardé sur cet appareil */
 const PERSOS = { reel: ['/avatar/garcon.glb', 'Garçon, pull bleu'], garcon2: ['/avatar/garcon2.glb', 'Garçon, t-shirt orange'],
-  fille: ['/avatar/fille.glb', 'Fille, t-shirt rose'], fille2: ['/avatar/fille2.glb', 'Fille, foulard'], dessin: [null, 'Dessiné'] };
+  fille: ['/avatar/fille.glb', 'Fille, t-shirt rose'], fille2: ['/avatar/fille2.glb', 'Fille, foulard'], dessin: [null, 'Dessiné (sans modèle 3D)'] };
 const persoNow = () => { const v = localStorage.getItem('avatar.perso'); return PERSOS[v] ? v : 'reel'; };
 /* ---------- ouvrir un signe ---------- */
 function open(s) {
@@ -472,11 +475,12 @@ function open(s) {
     <h2>${esc(s.mot)} <span class="b ${k}" style="font-size:13px">${l}</span></h2>
     <div class="meta">${src ? `Source : ${src.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener">${esc(src.source)}</a>` : esc(src.source)}${src.sens ? ` — ${esc(src.sens)}` : ''}` : 'Pas de vidéo de référence'}${d ? ` · Décision de ${esc(d.by)}, ${new Date(d.at).toLocaleDateString('fr-FR')}` : ''}</div>
     <div class="layout"><aside class="side">
-      <section class="card"><h3>L'avatar</h3><div id="stage"></div>
+      <section class="card"><h3>L'avatar</h3>
+        <div class="persos" id="perso" role="group" aria-label="Personnage">${Object.entries(PERSOS).map(([k, [, l]]) => `<button data-p="${k}" class="${k === persoNow() ? 'on' : ''}">${l}</button>`).join('')}</div>
+        <div id="stage"></div>
         <div class="ctl"><button id="loop" class="${loop ? 'on' : ''}">⟳ En boucle</button><button id="replay">▶ Rejouer</button>
           <label>Vitesse <input id="spd" type="range" min="0.3" max="1.4" step="0.1" value="0.8"></label>
-          <button id="side">Vue de côté</button><button id="zoomb">Zoom sur les mains</button>
-          <label>Personnage <select id="perso">${Object.entries(PERSOS).map(([k, [, l]]) => `<option value="${k}"${k === persoNow() ? ' selected' : ''}>${l}</option>`).join('')}</select></label></div></section>
+          <button id="side">Vue de côté</button><button id="zoomb">Zoom sur les mains</button></div></section>
       <section class="card video"><h3>Vidéo de référence</h3>
         <div class="vid">${src?.video ? `<video id="vref" src="${esc(src.video)}" controls loop muted playsinline autoplay></video>` : '<p>Pas de vidéo pour ce signe.</p>'}</div>
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div>
@@ -503,7 +507,7 @@ function open(s) {
   $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;
   $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (loop) play(); };
   $('replay').onclick = play;
-  $('perso').onchange = () => { localStorage.setItem('avatar.perso', $('perso').value); THUMBS = {}; const keep = objs, dirty = isDirty(); open(cur); if (dirty) { objs = keep; drawSteps(); $('desc').value = textOf(objs); changed(true); } };
+  $('perso').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === persoNow()) return; localStorage.setItem('avatar.perso', b.dataset.p); THUMBS = {}; const keep = objs, dirty = isDirty(); open(cur); if (dirty) { objs = keep; drawSteps(); $('desc').value = textOf(objs); changed(true); } };
   $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };

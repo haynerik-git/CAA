@@ -744,7 +744,8 @@ seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
-seg('perso',[['reel','Garçon, pull bleu'],['garcon2','Garçon, t-shirt orange'],['fille','Fille, t-shirt rose'],['fille2','Fille, foulard'],['dessin','Dessiné (plus léger)']],'perso');
+const PERSO_OPTS=[['reel','Garçon, pull bleu'],['garcon2','Garçon, t-shirt orange'],['fille','Fille, t-shirt rose'],['fille2','Fille, foulard'],['dessin','Dessiné (sans modèle 3D, plus léger)']];
+seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());
 /* langues : celles de la base de données (table lang), envoyées avec le tableau */
 function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
   seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
@@ -1102,7 +1103,9 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
   const sw=()=>WORDS.find(x=>x.id===id)||{k:'w',id,...w.labels,img:w.img,c:'misc'};
   const drawSign=async()=>{const box=$('wsign');if(!box)return;const has=!!(await getSign('w'+id));try{await avatarLib()}catch(e){}const d=avatarOf(sw());
     box.innerHTML=`<p class="muted">${has?'Signe filmé, gardé sur cette tablette.':'Pas encore filmé : 2 à 3 secondes, cadré buste et mains, fond uni.'}${d?' L\'avatar 3D connaît ce signe.':''}</p>`+
-      `<div class="etabs" style="margin-top:8px">${has||d?'<button data-s="play">Voir</button>':''}<button data-s="rec">${has?'Remplacer':'Filmer / importer'}</button>${has?'<button data-s="del">Supprimer</button>':''}</div>`};
+      `<div class="etabs" style="margin-top:8px">${has||d?'<button data-s="play">Voir</button>':''}<button data-s="rec">${has?'Remplacer':'Filmer / importer'}</button>${has?'<button data-s="del">Supprimer</button>':''}</div>`+
+      (d?`<p class="lab" style="margin-top:10px">Personnage de l'avatar</p><div class="seg" id="wperso"></div>`:'');
+    if(d)seg('wperso',PERSO_OPTS,'perso',()=>{seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());avatarOffline()})};
   drawSign();
   $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||pick(b))return;const a=b.dataset.a;
     if(b.dataset.s){const k=b.dataset.s;

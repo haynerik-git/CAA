@@ -29,7 +29,8 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
     <div class="note" id="note"></div>
     <div class="row" id="words"></div>
     <div class="row"><label>Vitesse <input type="range" id="speed" min="0.4" max="1.6" step="0.1" value="1"></label><span id="sv">1</span>
-      <label>Vue <input type="range" id="view" min="-75" max="75" step="5" value="0"></label><label>Zoom sur les mains <input type="range" id="zoom" min="1" max="3.5" step="0.25" value="1"></label><button class="w" id="loop">Répéter : non</button><button class="w" id="all">Tout enchaîner</button></div>
+      <label>Vue <input type="range" id="view" min="-75" max="75" step="5" value="0"></label><label>Zoom sur les mains <input type="range" id="zoom" min="1" max="3.5" step="0.25" value="1"></label><button class="w" id="loop">Répéter : non</button><button class="w" id="all">Tout enchaîner</button>
+      <label>Personnage <select id="perso"></select></label></div>
   </section>
   <section>
     <textarea id="csv" spellcheck="false"></textarea>
@@ -42,7 +43,14 @@ code{background:#eef1f7;border-radius:5px;padding:0 4px}
 <script type="module">
 import { Avatar, parseSigns, VOCAB } from './avatar.js';
 const $ = (id) => document.getElementById(id);
-const av = new Avatar($('stage'), { modele: '/avatar/garcon.glb' });
+/* personnage : même choix que la page de validation (gardé sur cet appareil) ; « Dessiné » = sans modèle 3D */
+const PERSOS = { reel: ['/avatar/garcon.glb', 'Garçon, pull bleu'], garcon2: ['/avatar/garcon2.glb', 'Garçon, t-shirt orange'],
+  fille: ['/avatar/fille.glb', 'Fille, t-shirt rose'], fille2: ['/avatar/fille2.glb', 'Fille, foulard'], dessin: [null, 'Dessiné (sans modèle 3D)'] };
+const persoNow = () => { const v = localStorage.getItem('avatar.perso'); return PERSOS[v] ? v : 'reel'; };
+const makeAv = () => { const m = PERSOS[persoNow()][0]; const a = new Avatar($('stage'), m ? { modele: m } : {}); a.setView(+$('view').value); a.setZoom(+$('zoom').value); return a; };
+let av = makeAv();
+$('perso').innerHTML = Object.entries(PERSOS).map(([k, [, l]]) => `<option value="${k}"${k === persoNow() ? ' selected' : ''}>${l}</option>`).join('');
+$('perso').onchange = () => { localStorage.setItem('avatar.perso', $('perso').value); av.dispose(); av = makeAv(); window.av = av; };
 let signs = new Map(), cur = null, loop = false;
 const KEY = () => 'caa-atelier-' + $('file').value;
 async function fromServer() { return (await fetch($('file').value, { cache: 'no-cache' })).text(); }
