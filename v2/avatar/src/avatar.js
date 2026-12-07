@@ -294,27 +294,29 @@ export class Avatar {
 
   /** Ajoute les mouvements d'une étape (u de 0 à 1). */
   move(pose, h, side, u, other) {
-    const reps = h.reps || 1; let { pc, q, shape } = pose; pc = pc.clone(); q = q.clone();
+    let { pc, q, shape } = pose; pc = pc.clone(); q = q.clone();
     // « en alternance » : la seconde main (copie en miroir) fait le même mouvement décalé d'un demi-cycle
     const P = h.alterne && h.miroir ? Math.PI : 0;
     for (const m of h.mouvement || []) {
       const ax = axes(q);
+      // nombre de fois propre au mouvement (m.n), sinon celui de l'étape
+      const hh = m.n ? { ...h, reps: m.n } : h, reps = hh.reps || 1;
       switch (m.type) {
         case 'tourner': { // les pales : un poignet ne fait pas de tours complets ; la main pivote à plat
           // d'un côté à l'autre pendant que la paume décrit un petit cercle (ce que font les signeurs)
-          const n = h.reps || 3; const a = 2 * Math.PI * n * u + P, k = Math.min(1, u * 6, (1 - u) * 6);
+          const n = hh.reps || 3; const a = 2 * Math.PI * n * u + P, k = Math.min(1, u * 6, (1 - u) * 6);
           q = new Quaternion().setFromAxisAngle(ax.z, 0.95 * Math.sin(a) * k).multiply(q);
           pc.add(ax.x.clone().multiplyScalar(0.03 * Math.cos(a) * k)).add(ax.y.clone().multiplyScalar(0.03 * Math.sin(a) * k)); break;
         }
-        case 'balancer': { const n = h.reps || 2; q = new Quaternion().setFromAxisAngle(ax.z, 0.6 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
-        case 'secouer': { const n = h.reps || 3; q = new Quaternion().setFromAxisAngle(ax.y, 0.7 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
-        case 'vibrer': { const n = (h.reps || 1) * 8; pc.add(ax.x.clone().multiplyScalar(0.008 * Math.sin(2 * Math.PI * n * u + P))); break; }
-        case 'tapoter': { const n = h.reps || 2; pc.add(ax.z.clone().multiplyScalar(-0.045 * Math.abs(Math.sin(Math.PI * n * u + P / 2)))); break; }
-        case 'cercle': { const n = h.reps || 1; const a = 2 * Math.PI * n * u + P; pc.add(V(0.05 * Math.sin(a) * (side === 'd' ? -1 : 1), 0.05 * (Math.cos(a) - 1), 0)); break; }
+        case 'balancer': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.z, 0.6 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
+        case 'secouer': { const n = hh.reps || 3; q = new Quaternion().setFromAxisAngle(ax.y, 0.7 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
+        case 'vibrer': { const n = (hh.reps || 1) * 8; pc.add(ax.x.clone().multiplyScalar(0.008 * Math.sin(2 * Math.PI * n * u + P))); break; }
+        case 'tapoter': { const n = hh.reps || 2; pc.add(ax.z.clone().multiplyScalar(-0.045 * Math.abs(Math.sin(Math.PI * n * u + P / 2)))); break; }
+        case 'cercle': { const n = hh.reps || 1; const a = 2 * Math.PI * n * u + P; pc.add(V(0.05 * Math.sin(a) * (side === 'd' ? -1 : 1), 0.05 * (Math.cos(a) - 1), 0)); break; }
         case 'basculer': { // comme un verre qu'on penche vers la bouche : le haut de la main part vers le visage
           q = new Quaternion().setFromAxisAngle(V(1, 0, 0), -1.0 * ease(Math.max(0, (u - 0.25) / 0.75))).multiply(q); break;
         }
-        case 'hocher': { const n = h.reps || 2; q = new Quaternion().setFromAxisAngle(ax.x, 0.45 * Math.sin(Math.PI * n * u + P / 2) ** 2).multiply(q); break; }
+        case 'hocher': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.x, 0.45 * Math.sin(Math.PI * n * u + P / 2) ** 2).multiply(q); break; }
         case 'tracer j': { // le petit doigt dessine un J : descente puis crochet vers le milieu du corps, la main tourne
           const a = ease(Math.min(1, u * 1.8)), b = ease(Math.max(0, (u - 0.45) / 0.55));
           pc.add(V(0.045 * b * sideSign(side), -0.07 * a + 0.03 * b, 0));
@@ -325,18 +327,18 @@ export class Avatar {
           const k = Math.min(2.999, ease(u) * 3), i = Math.floor(k), f = k - i;
           pc.add(V(lerp(P[i][0], P[i + 1][0], f), lerp(P[i][1], P[i + 1][1], f), 0)); break;
         }
-        case 'zigzag': { const n = h.reps || 3; pc.add(V(0.04 * Math.sin(2 * Math.PI * n * u), -0.14 * ease(u), 0)); break; }
+        case 'zigzag': { const n = hh.reps || 3; pc.add(V(0.04 * Math.sin(2 * Math.PI * n * u), -0.14 * ease(u), 0)); break; }
         case 'agiter doigts': {
-          const n = (h.reps || 1) * 3; const s = shape;
+          const n = (hh.reps || 1) * 3; const s = shape;
           shape = { ...s, d: s.d.map((f, i) => { const k = 35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * n * u + i * 1.2 + P)); return [f[0] + k, f[1] + k * 0.6, f[2] + k * 0.3]; }) };
           break;
         }
         case 'secouer haut bas': { // allers-retours verticaux rapides (4,5 cm), qui démarrent et s'arrêtent en douceur
-          const n = h.reps || 3, k = Math.min(1, u * 6, (1 - u) * 6);
+          const n = hh.reps || 3, k = Math.min(1, u * 6, (1 - u) * 6);
           pc.y += 0.045 * Math.sin(2 * Math.PI * n * u + P) * k; break;
         }
         case 'ouvrir fermer': { // la main s'ouvre et se referme (ou l'inverse si elle est ouverte), N fois, et revient à sa forme
-          const n = h.reps || 2, open = shape.d.reduce((a, f) => a + f[0] + f[1], 0) < 120;
+          const n = hh.reps || 2, open = shape.d.reduce((a, f) => a + f[0] + f[1], 0) < 120;
           const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * n * u + P);
           shape = mixShape(shape, shapeOf(open ? 'poing' : 'cinq'), k); break;
         }
@@ -388,7 +390,7 @@ export class Avatar {
     const where = { d: V(...LIEUX.repos).setX(LIEUX.repos[0]), g: V(-LIEUX.repos[0], LIEUX.repos[1], LIEUX.repos[2]) };
     sign.steps.forEach((st, k) => {
       const moving = Object.values(st.hands).some((h) => h.mouvement && h.mouvement.length);
-      const reps = Math.max(1, ...Object.values(st.hands).map((h) => h.reps || 1));
+      const reps = Math.max(1, ...Object.values(st.hands).map((h) => Math.max(h.reps || 1, ...(h.mouvement || []).map((m) => m.n || 1))));
       let dist = 0;
       for (const [s, h] of Object.entries(st.hands)) {
         if (!h.lieu) continue; const p = applyDecal(lieuPos(h.lieu, s), h.decal, s, h.miroir);

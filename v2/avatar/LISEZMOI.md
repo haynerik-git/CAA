@@ -73,6 +73,8 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `demi cercle haut`, `demi cercle milieu`, `demi cercle bas` : demi-cercle de 12 cm devant le corps, par l'extérieur,
   en partant du haut (vers le bas), du milieu du corps (par le haut, comme un arc-en-ciel) ou du bas (vers le haut) ;
   2 fois = aller et retour ;
+- nombre de fois propre à un mouvement : `x` et le nombre après lui, ex. `ouvrir fermer x4 + gauche droite` = la main
+  s'ouvre et se ferme 4 fois pendant une seule traversée (sinon la colonne `repetitions` vaut pour tous) ;
 - `alterne` (avec `deux`) : la seconde main fait le même mouvement décalé d'un demi-cycle (« en alternance ») ;
 - `hocher` : le poignet se plie vers le bas et revient ;
 - `basculer` : la main penche vers le visage, comme un verre qu'on boit ;

@@ -170,6 +170,12 @@ const MAINS = [['droite', 'Main droite'], ['gauche', 'Main gauche'], ['deux', 'L
 
 /* ---------- une ligne CSV <-> un objet éditable ---------- */
 const LIEU_KEYS = LIEUX.map(([k]) => k).sort((a, b) => b.length - a.length);
+/* « ouvrir fermer x3 + gauche droite » -> mouv ['ouvrir fermer', 'gauche droite'], nb { 'ouvrir fermer': '3' } */
+function mouvNb(txt) {
+  const mouv = [], nb = {};
+  for (let x of txt.split('+').map((y) => norm(y)).filter(Boolean)) { const m = x.match(/^(.+?) x ?(\d+)$/); if (m) { x = m[1]; nb[x] = m[2]; } mouv.push(x); }
+  return { mouv, nb };
+}
 function rowToObj(r) {
   const c = r.split(';'); while (c.length < 12) c.push('');
   const lieu = norm(c[4]); let base = ''; let rest = lieu.replace(/^(sur|a|au|contre) (la |le |l )?/, '');
@@ -177,11 +183,11 @@ function rowToObj(r) {
   if (!base) { rest = lieu; }
   const words = (s) => norm(s).split(/\s+/).filter(Boolean);
   return { etape: c[1] || '1', main: norm(c[2]) || 'droite', forme: norm(c[3]), lieu: base, decal: words(rest), paume: words(c[5]), doigts: words(c[6]),
-    mouv: c[7].split('+').map((x) => norm(x)).filter(Boolean), rep: c[8], duree: c[9], visage: c[10].split('+').map((x) => norm(x)).filter(Boolean), note: c[11] };
+    ...mouvNb(c[7]), rep: c[8], duree: c[9], visage: c[10].split('+').map((x) => norm(x)).filter(Boolean), note: c[11] };
 }
 function objToRow(mot, o) {
   const lieu = [o.lieu, ...o.decal].filter(Boolean).join(' ');
-  return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), mouvOrder(o.mouv).join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
+  return [mot, o.etape, o.main, o.forme, lieu, o.paume.join(' '), o.doigts.join(' '), mouvOrder(o.mouv).map((m) => (o.nb && o.nb[m] ? `${m} x${o.nb[m]}` : m)).join(' + '), o.rep, o.duree, o.visage.join(' + '), (o.note || '').replace(/;/g, ',')].join(';');
 }
 
 /* ---------- le geste en texte : une ligne par main et par étape, relue exactement ---------- */
@@ -193,7 +199,7 @@ function lineOf(o) {
   if (o.paume.length) t += `, paume ${o.paume.map((d) => lab(DIRS, d)).join(' et ')}`;
   if (o.doigts.length) t += `, doigts ${o.doigts.map((d) => lab(DIRS, d)).join(' et ')}`;
   const vtxt = (x) => { const r = rowToObj(`x;1;droite;;${x}`); return [lab(LIEUX, r.lieu), ...r.decal.map((d) => lab(DECALS, d))].join(' '); };
-  const mv = mouvOrder(o.mouv).map((m) => m.startsWith('vers ') ? `aller vers ${vtxt(m.slice(5))}` : m.startsWith('devient ') ? `changer en ${lab(FORMES, m.slice(8))}` : lab(MOUVS, m));
+  const mv = mouvOrder(o.mouv).map((m) => (m.startsWith('vers ') ? `aller vers ${vtxt(m.slice(5))}` : m.startsWith('devient ') ? `changer en ${lab(FORMES, m.slice(8))}` : lab(MOUVS, m)) + (o.nb && o.nb[m] ? ` (${o.nb[m]} fois)` : ''));
   t += ` ; ${mv.length ? mv.join(', ') : 'immobile'}${o.rep ? ` ${o.rep} fois` : ''}`;
   if (o.duree) t += ` ; durée ${o.duree} s`;
   if (o.visage.length) t += ` ; visage ${o.visage.map((v) => lab(VISAGES, v)).join(', ')}`;
@@ -212,7 +218,7 @@ const STOP = /\b(et|puis|la|le|les|l|de|du|des|a|au|vers|sur|en|qui|elle|il|avec
 function parseLine(line, i, prev) {
   let n = norm(line).replace(/[.]$/, '').replace(/[’']/g, ' ');
   const m = n.match(/^etape (\d+)\s*,?\s*/); if (!m && !/^(main droite|main gauche|les deux mains)\b/.test(n)) return null;
-  const o = { etape: m ? m[1] : String(i + 1), main: 'droite', forme: '', lieu: '', decal: [], paume: [], doigts: [], mouv: [], rep: '', duree: '', visage: [], note: '' };
+  const o = { etape: m ? m[1] : String(i + 1), main: 'droite', forme: '', lieu: '', decal: [], paume: [], doigts: [], mouv: [], nb: {}, rep: '', duree: '', visage: [], note: '' };
   if (m) n = n.slice(m[0].length);
   const mm = n.match(/^(main droite|main gauche|les deux mains)\s*:?\s*/); if (mm) { o.main = { 'main droite': 'droite', 'main gauche': 'gauche', 'les deux mains': 'deux' }[mm[1]]; n = n.slice(mm[0].length); }
   const bad = [];
@@ -230,7 +236,11 @@ function parseLine(line, i, prev) {
     if (!piece) continue;
     if (piece.startsWith('duree')) { const x = piece.match(/(\d+(?:[.,]\d+)?)/); if (x) o.duree = x[1].replace(',', '.'); continue; }
     if (piece.startsWith('visage')) { const r = take(piece.slice(6), VISAGES.map(([a, b]) => [a, norm(b)])); o.visage = r.keys; if (r.rest.replace(STOP, '').replace(/,/g, '').trim()) bad.push(`« ${r.rest} »`); continue; }
-    let q = piece; const f = q.match(/(\d+) fois/); if (f) { o.rep = f[1]; q = q.replace(f[0], ' '); }
+    // « ouvrir et fermer la main (3 fois) » : nombre de fois propre à ce mouvement
+    let q = piece.split(',').map((sub) => { const c = sub.match(/\((\d+) fois\)/); if (!c) return sub;
+      const t = sub.replace(c[0], ' '); const r = take(t, MOUVS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')]));
+      if (r.keys[0]) o.nb[r.keys[0]] = c[1]; return t; }).join(',');
+    const f = q.match(/(\d+) fois/); if (f) { o.rep = f[1]; q = q.replace(f[0], ' '); }
     q = q.replace(/aller vers ([^,]+)/g, (all, x) => { const r = take(x.trim(), LIEUX.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); if (r.keys[0]) { const d = take(r.rest, DECALS.map(([a, b]) => [a, norm(b).replace(/[’']/g, ' ')])); o.mouv.push(['vers ' + r.keys[0], ...d.keys].join(' ')); return ' '; } return all; });
     q = q.replace(/changer en ([^,]+)/g, (all, x) => { const ff = FORMES.find(([k, l]) => norm(l).replace(/[’']/g, ' ') === x.trim()); if (ff) { o.mouv.push('devient ' + ff[0]); return ' '; } return all; });
     if (/\bimmobile\b/.test(q)) q = q.replace('immobile', ' ');
@@ -368,6 +378,16 @@ function dirField(o, k, title, pre) {
       ${open ? `<p style="margin:6px 0 0;font-size:13px;color:#4a5670">Une direction, ou deux pour entre les deux (ex. « en haut » et « vers l'enfant »).</p>
       <div class="forms" style="margin-top:6px">${DIRS.map(([d, l]) => `<button class="form${cur.includes(d) ? ' on' : ''}" data-k="${k}" data-v="${d}">${THUMBS[pre + d] ? `<img src="${THUMBS[pre + d]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>`;
 }
+/* nombre de fois de chaque mouvement choisi (sinon « fois » de l'étape) */
+const NB_MOUV = ['agiter doigts', 'ouvrir fermer', 'tourner', 'balancer', 'secouer', 'hocher', 'tapoter', 'cercle', 'zigzag', 'vibrer', 'secouer haut bas',
+  'avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'gauche droite', 'droite gauche', 'demi cercle haut', 'demi cercle milieu', 'demi cercle bas'];
+function nbHTML(o) {
+  const sel = o.mouv.filter((m) => NB_MOUV.includes(m)); if (!sel.length) return '';
+  return `<div class="fam"><span class="fl">Nombre de fois</span><div class="opts" style="align-items:center">${sel.map((m) => {
+    const v = o.nb && o.nb[m];
+    return `<span class="num">${esc(lab(MOUVS, m))} <button data-act="nb-" data-v="${esc(m)}">−</button><b>${v ? esc(v) : (o.rep || '1')}</b><button data-act="nb+" data-v="${esc(m)}">+</button>${v ? '' : '<small style="color:#4a5670"> (comme « fois »)</small>'}</span>`;
+  }).join('')}</div></div>`;
+}
 function stepHTML(o, i) {
   const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : (o.forme ? o.forme : 'même forme qu\'avant');
   const vers = o.mouv.find((m) => m.startsWith('vers ')); const dev = o.mouv.find((m) => m.startsWith('devient '));
@@ -391,6 +411,7 @@ function stepHTML(o, i) {
       ${FAMILLES.map(([fk, fl, keys]) => `<div class="fam"><span class="fl">${fl}</span><div class="opts" style="align-items:center">${keys.map((k) => opt('mouv', k, lab(MOUVS, k), o.mouv.includes(k))).join('')}
         ${fk === 'doigts' ? `<label>changer en <select data-k="devient"><option value="">—</option>${FORMES.map(([k, l]) => `<option value="${k}"${dev === 'devient ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}
         ${fk === 'trajet' ? `<label>aller vers <select data-k="vers"><option value="">—</option>${LIEUX.filter(([k]) => !k.includes('autre')).map(([k, l]) => `<option value="${k}"${vers === 'vers ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div></div>`).join('')}
+      ${nbHTML(o)}
       ${o.main === 'deux' ? `<div class="fam"><span class="fl">Les deux mains</span><div class="opts">${opt('mouv', 'alterne', 'en alternance (décalées)', o.mouv.includes('alterne'))}</div></div>` : ''}
       <div class="opts" style="margin-top:8px;align-items:center">
         <span class="num">fois <button data-act="rep-">−</button><b>${esc(o.rep || '1')}</b><button data-act="rep+">+</button></span>
@@ -418,7 +439,7 @@ function drawSteps() {
 }
 /* la même main vue de l'autre côté : gauche <-> droite dans les directions, décalages et mouvements */
 const swapLR = (w) => w.replace(/\b(gauche|droite)\b/g, (x) => (x === 'gauche' ? 'droite' : 'gauche'));
-function mirrorObj(o, main) { return { ...structuredClone(o), main, decal: o.decal.map(swapLR), paume: o.paume.map(swapLR), doigts: o.doigts.map(swapLR), mouv: o.mouv.map(swapLR), _forms: false }; }
+function mirrorObj(o, main) { return { ...structuredClone(o), main, decal: o.decal.map(swapLR), paume: o.paume.map(swapLR), doigts: o.doigts.map(swapLR), mouv: o.mouv.map(swapLR), nb: Object.fromEntries(Object.entries(o.nb || {}).map(([k, v]) => [swapLR(k), v])), _forms: false }; }
 /* état d'une main à la fin de l'étape e (dernière carte qui la concerne), pour démarrer une nouvelle carte */
 function lastOf(main, e) {
   for (let i = objs.length - 1; i >= 0; i--) { const o = objs[i]; if (+o.etape > +e) continue;
@@ -443,6 +464,7 @@ function onStepClick(e) {
   else if (!o) return;
   else if (act === 'del') { if (objs.length > 1) objs.splice(+sec.dataset.i, 1); }
   else if (act === 'forms') o._forms = !o._forms;
+  else if (act === 'nb+' || act === 'nb-') { o.nb ||= {}; const cur = +(o.nb[v] || o.rep || 1); o.nb[v] = String(Math.max(1, Math.min(10, cur + (act === 'nb+' ? 1 : -1)))); }
   else if (act === 'paumes') o._paume = !o._paume;
   else if (act === 'doigtss') o._doigts = !o._doigts;
   else if (act === 'rep+' || act === 'rep-') o.rep = String(Math.max(1, Math.min(10, (+o.rep || 1) + (act === 'rep+' ? 1 : -1)))).replace(/^1$/, '');
@@ -455,7 +477,8 @@ function onStepClick(e) {
   else if (k === 'paume' || k === 'doigts') o[k] = o[k].includes(v) ? o[k].filter((x) => x !== v) : [...o[k].slice(-1), v];
   else if (k === 'mouv') { // un par famille : le nouveau remplace celui de la même famille, les autres restent
     if (!v) o.mouv = []; else if (o.mouv.includes(v)) o.mouv = o.mouv.filter((m) => m !== v);
-    else { const f = famOf(v); o.mouv = mouvOrder([...o.mouv.filter((m) => famOf(m) !== f), v]); } }
+    else { const f = famOf(v); o.mouv = mouvOrder([...o.mouv.filter((m) => famOf(m) !== f), v]); }
+    if (o.nb) for (const k of Object.keys(o.nb)) if (!o.mouv.includes(k)) delete o.nb[k]; }
   else if (k === 'visage') o.visage = o.visage.includes(v) ? o.visage.filter((x) => x !== v) : [...o.visage, v];
   changed();
 }
