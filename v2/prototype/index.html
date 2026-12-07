@@ -221,6 +221,8 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 .cap{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;font-size:clamp(24px,5vw,38px);color:#17181c;text-shadow:0 2px 0 #fff}
 .stage.vid .cap{color:#fff;text-shadow:0 2px 6px #000}
 .bulle{display:none;position:absolute;right:2%;top:-3%;width:40%;aspect-ratio:5/3;z-index:2;pointer-events:none;--nf:#ffd6e8;--tx:#b23a73}
+.mini{display:none;position:absolute;left:4%;bottom:12%;width:26%;aspect-ratio:1;background:#fff;border-radius:18px;border:4px solid var(--c,#8a8f99);place-items:center;padding:6px;box-shadow:0 6px 16px rgba(80,90,140,.2);z-index:2}
+.mini.on{display:grid;animation:pop .42s cubic-bezier(.3,1.6,.5,1)}.mini img{width:100%;height:100%;object-fit:contain}.mini .big{font-weight:700;font-size:22px;color:#17181c;text-align:center}
 .stage.bul .cap{top:auto;bottom:10px;left:50%;right:auto;transform:translateX(-50%);background:rgba(255,255,255,.9);border-radius:999px;padding:2px 20px;white-space:nowrap;box-shadow:0 3px 10px rgba(80,90,140,.18)}
 .bulle.on{display:block;animation:flotte 2.4s ease-in-out infinite}
 .bulle .nuage{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 8px 14px rgba(80,90,140,.22))}
@@ -410,6 +412,7 @@ details.trad label{margin-top:8px}
       </div>
       <div class="cap" id="cap"></div>
       <div class="bulle" id="bulle" aria-hidden="true"></div>
+      <div class="mini" id="mini"></div>
       <div class="nosign" id="nosign"></div>
     </div>
     <div class="seq" id="seq"></div>
@@ -577,6 +580,19 @@ async function playUrl(u){
     player.preservesPitch=player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=set.rate;
     player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000/set.rate)})}
 async function cached(u){try{return!!(await caches.match(u))}catch(e){return false}}
+/* Les voix de plusieurs mots en un seul appel (début des signes d'une phrase) : celles qui manquent sur l'appareil
+   sont demandées ensemble et rangées dans la même copie locale que les voix une par une (même adresse). */
+async function voixLot(texts){if(!useClip()||!navigator.onLine||Date.now()<TTSBUSY||!('caches' in window))return;
+  const want=[];for(const t of new Set(texts.filter(Boolean)))if(!await cached(ttsUrl(t)))want.push(t);if(!want.length)return;
+  const a=azVoice();
+  try{const r=await fetch('/api/tts/lot',{method:'POST',headers:{'content-type':'application/json'},credentials:'same-origin',
+      body:JSON.stringify({l:set.lg,...(a.voice?{v:a.voice}:{}),p:a.pitch,t:want.map(ttsText).slice(0,20)}),signal:AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
+    if(!r.ok){if(r.status===503)ttsBusy();return}
+    const j=await r.json(),c=await caches.open('caa-voice'),by=new Map(j.clips.map(x=>[x.t,x.b64]));
+    await Promise.all(want.map(async t=>{const b64=by.get(ttsText(t));if(!b64)return;
+      const bin=Uint8Array.from(atob(b64),ch=>ch.charCodeAt(0));
+      await c.put(new Request(ttsUrl(t)),new Response(bin,{headers:{'content-type':j.mime,'cache-control':'private, max-age=31536000, immutable'}}))}))}
+  catch(e){}}
 /* Phrase : le fichier de la phrase entière (gardé si elle a déjà été dite, sinon demandé au serveur).
    Faute de quoi (hors connexion, ou serveur injoignable même si la tablette se croit connectée),
    elle est rejouée mot par mot avec les voix gardées pour chaque picto. */
@@ -848,6 +864,8 @@ function bulle(word,dur){const b=$('bulle');bulleT.forEach(clearTimeout);bulleT=
 function bulleOff(){bulleT.forEach(clearTimeout);bulleT=[];$('bulle').classList.remove('on');$('stage').classList.remove('bul')}
 async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me=++run;$('signs').classList.add('on');
   try{await avatarLib()}catch(e){}if(me!==run)return;
+  // toutes les voix de la phrase en un seul appel (les mots déjà gardés ne sont pas redemandés)
+  await Promise.race([voixLot([...words,...seq.map(L)]),wait(5000)]);if(me!==run)return;
   $('seq').innerHTML=seq.map(chipHTML).join('');const chips=[...$('seq').children],stage=$('stage'),v=$('sv');
   for(let i=0;i<seq.length&&me===run;i++){const w=seq[i];chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
     $('cap').textContent=words[i]||L(w);bulleOff();const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
@@ -860,11 +878,16 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
       try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);
         if(set.perso==='dessin'){const C=av.compile(a,set.sv);bulle(words[i]||L(w),C.end*0.85)}else bulleOff();
         await Promise.all([voice,av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
+    else if(GL!==false&&canGL()&&AVS.m){ // pas de signe : l'avatar reste là, au repos, avec l'image du picto à côté
+      stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';
+      const mi=$('mini');mi.style.setProperty('--c',C[w.c]||C.misc);mi.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;mi.classList.add('on');
+      try{const av=avatar3d();av.stop();if(set.perso==='dessin')bulle(words[i]||L(w),1.1/set.sv);await Promise.all([voice,wait(1100/set.sv)])}catch(e){await voice}
+      mi.classList.remove('on')}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
     await wait(80)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
-function closeSigns(){run++;bulleOff();if(AVS.av)AVS.av.stop();try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
+function closeSigns(){run++;bulleOff();$('mini').classList.remove('on');if(AVS.av)AVS.av.stop();try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
 $('replay').onclick=()=>showSigns();$('sclose').onclick=closeSigns;
 $('signs').addEventListener('click',e=>{if(e.target.id==='signs')closeSigns()});
 let WORDS=[];

@@ -94,6 +94,40 @@ async function synthesize(voice: string, locale: string, rate: number, pitch: nu
 
 const VOICE_NAME = /^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/;
 
+
+type ClipQuery = { l: string; v?: string; p: number; r: number; t: string };
+/** Le fichier audio d'un texte : gardé sur le disque, sinon généré (une seule génération à la fois par texte). */
+async function clip(q: ClipQuery, prefetch: boolean): Promise<Buffer> {
+    const conf = config.azure.voices[q.l];
+    if (!conf) throw new HttpError(404, 'Pas de voix pour cette langue');
+    const voice = q.v ?? conf.fille.voice;
+    // Seules les voix configurées pour cette langue (garçon / fille) : jamais une voix française pour de l'espagnol.
+    if (voice !== conf.fille.voice && voice !== conf.garcon.voice) throw new HttpError(400, 'Voix non prévue pour cette langue');
+    const rate = Math.round(q.r * 20) / 20; // pas de 0,05 et de 5 % : moins de variantes à générer
+    const pitch = Math.round(q.p / 5) * 5;
+    const key = createHash('sha256').update(`${voice}|${rate}|${pitch}|${q.t}`).digest('hex');
+    const file = path.join(config.ttsDir, key.slice(0, 2), `${key}.${EXT}`);
+
+    let audio: Buffer;
+    try {
+      audio = await readFile(file);
+    } catch {
+      let p = inflight.get(key);
+      if (!p) {
+        p = (async () => {
+          const buf = await synthesize(voice, `${voice.split('-')[0]}-${voice.split('-')[1]}`, rate, pitch, q.t, prefetch);
+          await mkdir(path.dirname(file), { recursive: true });
+          await writeFile(`${file}.tmp`, buf);
+          await rename(`${file}.tmp`, file);
+          return buf;
+        })().finally(() => inflight.delete(key));
+        inflight.set(key, p);
+      }
+      audio = await p;
+    }
+    return audio;
+}
+
 export async function ttsRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/tts/status', async (req) => {
     await requireAuth(req);
@@ -118,34 +152,27 @@ export async function ttsRoutes(app: FastifyInstance): Promise<void> {
       r: z.coerce.number().min(0.5).max(1.5).default(1),
       t: z.string().trim().min(1).max(300),
     }).parse(req.query);
-    const conf = config.azure.voices[q.l];
-    if (!conf) throw new HttpError(404, 'Pas de voix pour cette langue');
-    const voice = q.v ?? conf.fille.voice;
-    // Seules les voix configurées pour cette langue (garçon / fille) : jamais une voix française pour de l'espagnol.
-    if (voice !== conf.fille.voice && voice !== conf.garcon.voice) throw new HttpError(400, 'Voix non prévue pour cette langue');
-    const rate = Math.round(q.r * 20) / 20; // pas de 0,05 et de 5 % : moins de variantes à générer
-    const pitch = Math.round(q.p / 5) * 5;
-    const key = createHash('sha256').update(`${voice}|${rate}|${pitch}|${q.t}`).digest('hex');
-    const file = path.join(config.ttsDir, key.slice(0, 2), `${key}.${EXT}`);
-
-    let audio: Buffer;
-    try {
-      audio = await readFile(file);
-    } catch {
-      let p = inflight.get(key);
-      if (!p) {
-        p = (async () => {
-          const buf = await synthesize(voice, `${voice.split('-')[0]}-${voice.split('-')[1]}`, rate, pitch, q.t, req.headers['x-prefetch'] === '1');
-          await mkdir(path.dirname(file), { recursive: true });
-          await writeFile(`${file}.tmp`, buf);
-          await rename(`${file}.tmp`, file);
-          return buf;
-        })().finally(() => inflight.delete(key));
-        inflight.set(key, p);
-      }
-      audio = await p;
-    }
+    const audio = await clip(q, req.headers['x-prefetch'] === '1');
     // L'adresse dépend du texte, de la voix et de la vitesse : le contenu ne change jamais.
     return reply.type(MIME).header('cache-control', 'private, max-age=31536000, immutable').send(audio);
+  });
+
+  /**
+   * Plusieurs textes en un seul appel (les mots d'une phrase) : { clips: [{ t, b64 }] }. Un texte qui ne peut pas
+   * être généré (limite par heure…) est simplement absent : l'application se rabat sur la voix de l'appareil.
+   */
+  app.post('/api/tts/lot', { bodyLimit: 64 * 1024 }, async (req) => {
+    await requireAuth(req);
+    if (!config.azure.key) throw new HttpError(404, 'Voix d\'enfant non configurée');
+    const b = z.object({
+      l: z.string().regex(/^[a-z]{2}$/), v: z.string().regex(VOICE_NAME).optional(),
+      p: z.coerce.number().min(-30).max(40).default(0), r: z.coerce.number().min(0.5).max(1.5).default(1),
+      t: z.array(z.string().trim().min(1).max(300)).min(1).max(20),
+    }).parse(req.body);
+    const clips: { t: string; b64: string }[] = [];
+    for (const t of [...new Set(b.t)]) {
+      try { clips.push({ t, b64: (await clip({ ...b, t }, false)).toString('base64') }); } catch { /* absent */ }
+    }
+    return { mime: MIME, clips };
   });
 }
