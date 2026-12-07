@@ -68,7 +68,7 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `balancer` : la main pivote d'un côté à l'autre ;
 - `secouer` : le poignet tourne ;
 - `tapoter` : toucher plusieurs fois ;
-- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (la main s'ouvre et se referme — ou se ferme et se rouvre si elle est ouverte — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (allers-retours verticaux rapides, autant que `repetitions`), `gauche droite` / `droite gauche`
+- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (les doigts tendus de la forme se plient et se redressent — V : index et majeur seulement ; une main fermée s'ouvre en entier — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (allers-retours verticaux rapides, autant que `repetitions`), `gauche droite` / `droite gauche`
   (la main traverse tout l'espace devant le corps, de sa gauche à sa droite ou l'inverse ; 2 fois = aller et retour) ;
 - `demi cercle haut`, `demi cercle milieu`, `demi cercle bas` : demi-cercle de 12 cm devant le corps, par l'extérieur,
   en partant du haut (vers le bas), du milieu du corps (par le haut, comme un arc-en-ciel) ou du bas (vers le haut) ;

@@ -337,23 +337,14 @@ export class Avatar {
           const n = hh.reps || 3, k = Math.min(1, u * 6, (1 - u) * 6);
           pc.y += 0.045 * Math.sin(2 * Math.PI * n * u + P) * k; break;
         }
-        case 'ouvrir fermer': { // la main s'ouvre et se referme (ou l'inverse si elle est ouverte), N fois, et revient à sa forme
-          const n = hh.reps || 2, open = shape.d.reduce((a, f) => a + f[0] + f[1], 0) < 120;
-          const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * n * u + P);
-          shape = mixShape(shape, shapeOf(open ? 'poing' : 'cinq'), k); break;
-        }
-        case 'demi cercle haut': case 'demi cercle milieu': case 'demi cercle bas': { // demi-cercle devant le corps (rayon 12 cm), par l'extérieur
-          // angle dans le plan face à l'enfant : 0 = côté extérieur, 90° = en haut, 180° = vers le milieu du corps, -90° = en bas
-          const [a0, a1] = { 'demi cercle haut': [90, -90], 'demi cercle milieu': [180, 0], 'demi cercle bas': [-90, 90] }[m.type];
-          const k = reps > 1 ? 0.5 - 0.5 * Math.cos(Math.PI * reps * u + P) : ease(u), a = lerp(a0, a1, k) * D2R, R = 0.12;
-          // depuis le milieu : le cercle est décalé vers l'extérieur pour que la main parte du milieu du corps sans le dépasser
-          const shift = m.type === 'demi cercle milieu' ? Math.max(0, R + 0.012 - Math.abs(pc.x)) : 0;
-          pc.add(V(-sideSign(side) * (R * Math.cos(a) + shift), R * Math.sin(a), 0)); break;
-        }
-        case 'gauche droite': case 'droite gauche': { // traverser tout l'espace devant le corps (gauche / droite du personnage)
-          let t = m.type; if (h.miroir) t = t === 'gauche droite' ? 'droite gauche' : 'gauche droite';
-          const from = t === 'gauche droite' ? 0.2 : -0.2, k = reps > 1 ? 0.5 - 0.5 * Math.cos(Math.PI * reps * u + P) : ease(u);
-          pc.x = lerp(from, -from, k); break;
+        case 'ouvrir fermer': { // seuls les doigts tendus de la forme se plient et se redressent, N fois (V : index et majeur)
+          const n = hh.reps || 2, k = 0.5 - 0.5 * Math.cos(2 * Math.PI * n * u + P), C = shapeOf('poing'), O = shapeOf('cinq');
+          const up = shape.d.map((f) => f[0] + f[1] < 60);
+          if (!up.some(Boolean)) { shape = mixShape(shape, O, k); break; } // poing, pouce levé… : toute la main s'ouvre
+          const all = up.every(Boolean);
+          shape = { ...shape, d: shape.d.map((f, i) => (up[i] ? f.map((v, j) => lerp(v, C.d[i][j], k)) : f)),
+            pouce: all ? shape.pouce.map((v, j) => lerp(v, C.pouce[j], k)) : shape.pouce }; // main à plat : le pouce se replie aussi
+          break;
         }
         case 'devient': shape = mixShape(shape, shapeOf(m.forme), ease(Math.min(1, u * 1.6))); break;
         case 'vers': {
