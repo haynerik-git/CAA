@@ -152,7 +152,7 @@ const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en hau
 const FAMILLES = [
   ['doigts', 'Les doigts', ['agiter doigts', 'ouvrir fermer', 'ouvrir', 'fermer']],
   ['poignet', 'Le poignet', ['tourner', 'balancer', 'secouer', 'hocher', 'basculer']],
-  ['trajet', 'Le trajet de la main', ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'tapoter', 'cercle', 'zigzag', 'tracer j', 'tracer z']],
+  ['trajet', 'Le trajet de la main', ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'gauche droite', 'droite gauche', 'tapoter', 'cercle', 'zigzag', 'tracer j', 'tracer z']],
   ['tremble', 'Toute la main', ['vibrer', 'secouer haut bas']],
 ];
 const DIR_MOUV = ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite'];
@@ -160,7 +160,7 @@ const famOf = (m) => (m.startsWith('vers ') ? 'trajet' : m.startsWith('devient '
 /* ordre fixe : « aller vers » puis « changer en », puis les autres (le texte se relit dans cet ordre) */
 const mouvOrder = (list) => [...list.filter((m) => m.startsWith('vers ')), ...list.filter((m) => m.startsWith('devient ')), ...list.filter((m) => !m.startsWith('vers ') && !m.startsWith('devient '))];
 const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
-  ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'], ['ouvrir fermer', 'ouvrir et fermer la main'], ['secouer haut bas', 'secouer de haut en bas'],
+  ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'], ['ouvrir fermer', 'ouvrir et fermer la main'], ['secouer haut bas', 'secouer de haut en bas'], ['gauche droite', 'de sa gauche à sa droite'], ['droite gauche', 'de sa droite à sa gauche'], ['alterne', 'les deux mains en alternance'],
   ['zigzag', 'descendre en zigzag'], ['haut', 'monter'], ['bas', 'descendre'], ['avant', 'aller vers l\'avant'], ['soi', 'venir vers lui'],
   ['dedans', 'aller vers le milieu'], ['dehors', 'aller vers l\'extérieur'], ['gauche', 'aller vers sa gauche'], ['droite', 'aller vers sa droite'],
   ['ouvrir', 's\'ouvrir'], ['fermer', 'se fermer'], ['tracer j', 'dessiner un J'], ['tracer z', 'dessiner un Z']];
@@ -391,6 +391,7 @@ function stepHTML(o, i) {
       ${FAMILLES.map(([fk, fl, keys]) => `<div class="fam"><span class="fl">${fl}</span><div class="opts" style="align-items:center">${keys.map((k) => opt('mouv', k, lab(MOUVS, k), o.mouv.includes(k))).join('')}
         ${fk === 'doigts' ? `<label>changer en <select data-k="devient"><option value="">—</option>${FORMES.map(([k, l]) => `<option value="${k}"${dev === 'devient ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}
         ${fk === 'trajet' ? `<label>aller vers <select data-k="vers"><option value="">—</option>${LIEUX.filter(([k]) => !k.includes('autre')).map(([k, l]) => `<option value="${k}"${vers === 'vers ' + k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></label>` : ''}</div></div>`).join('')}
+      ${o.main === 'deux' ? `<div class="fam"><span class="fl">Les deux mains</span><div class="opts">${opt('mouv', 'alterne', 'en alternance (décalées)', o.mouv.includes('alterne'))}</div></div>` : ''}
       <div class="opts" style="margin-top:8px;align-items:center">
         <span class="num">fois <button data-act="rep-">−</button><b>${esc(o.rep || '1')}</b><button data-act="rep+">+</button></span>
         <span class="num">durée <button data-act="dur-">−</button><b>${esc(o.duree ? o.duree + ' s' : 'auto')}</b><button data-act="dur+">+</button></span>

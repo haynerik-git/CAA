@@ -68,7 +68,9 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `balancer` : la main pivote d'un côté à l'autre ;
 - `secouer` : le poignet tourne ;
 - `tapoter` : toucher plusieurs fois ;
-- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (la main s'ouvre et se referme — ou se ferme et se rouvre si elle est ouverte — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (petits allers-retours verticaux rapides, autant que `repetitions`) ;
+- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (la main s'ouvre et se referme — ou se ferme et se rouvre si elle est ouverte — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (allers-retours verticaux rapides, autant que `repetitions`), `gauche droite` / `droite gauche`
+  (la main traverse tout l'espace devant le corps, de sa gauche à sa droite ou l'inverse ; 2 fois = aller et retour) ;
+- `alterne` (avec `deux`) : la seconde main fait le même mouvement décalé d'un demi-cycle (« en alternance ») ;
 - `hocher` : le poignet se plie vers le bas et revient ;
 - `basculer` : la main penche vers le visage, comme un verre qu'on boit ;
 - `tracer j`, `tracer z` : dessiner la lettre ;

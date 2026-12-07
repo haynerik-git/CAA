@@ -82,10 +82,10 @@ export const DIRS = { haut: [0, 1, 0], bas: [0, -1, 0], avant: [0, 0, 1], soi: [
   gauche: [1, 0, 0], droite: [-1, 0, 0], dedans: 'in', dehors: 'out' };
 
 /** Mouvements. */
-export const MOUVEMENTS = ['tourner', 'balancer', 'secouer', 'tapoter', 'cercle', 'agiter doigts', 'ouvrir fermer', 'secouer haut bas', 'zigzag', 'vibrer',
+export const MOUVEMENTS = ['tourner', 'balancer', 'secouer', 'tapoter', 'cercle', 'agiter doigts', 'ouvrir fermer', 'secouer haut bas', 'gauche droite', 'droite gauche', 'zigzag', 'vibrer',
   'hocher', 'basculer', 'tracer j', 'tracer z',
   'haut', 'bas', 'avant', 'arriere', 'soi', 'gauche', 'droite', 'dedans', 'dehors', 'vers <lieu>', 'devient <forme>', 'ouvrir', 'fermer'];
-const MOUV_ALIAS = { 'secouer de haut en bas': 'secouer haut bas', 'secouer verticalement': 'secouer haut bas', 'haut bas': 'secouer haut bas', 'fermer ouvrir': 'ouvrir fermer', 'ouvrir refermer': 'ouvrir fermer', 'ouvre ferme': 'ouvrir fermer', pulser: 'ouvrir fermer', rotation: 'tourner', tourne: 'tourner', helice: 'tourner', tournoyer: 'tourner', pivoter: 'balancer', osciller: 'balancer',
+const MOUV_ALIAS = { 'de gauche a droite': 'gauche droite', 'de droite a gauche': 'droite gauche', 'traverser vers la droite': 'gauche droite', 'traverser vers la gauche': 'droite gauche', 'secouer de haut en bas': 'secouer haut bas', 'secouer verticalement': 'secouer haut bas', 'haut bas': 'secouer haut bas', 'fermer ouvrir': 'ouvrir fermer', 'ouvrir refermer': 'ouvrir fermer', 'ouvre ferme': 'ouvrir fermer', pulser: 'ouvrir fermer', rotation: 'tourner', tourne: 'tourner', helice: 'tourner', tournoyer: 'tourner', pivoter: 'balancer', osciller: 'balancer',
   essuie: 'balancer', 'poignet': 'secouer', tourner_poignet: 'secouer', taper: 'tapoter', toucher: 'tapoter', frapper: 'tapoter',
   rond: 'cercle', cercles: 'cercle', pencher: 'basculer', boire: 'basculer', verser: 'basculer', j: 'tracer j', z: 'tracer z', 'dessiner j': 'tracer j', 'dessiner z': 'tracer z', 'hochement': 'hocher', 'plier poignet': 'hocher', pianoter: 'agiter doigts', 'agiter les doigts': 'agiter doigts', trembler: 'vibrer', vague: 'zigzag',
   monter: 'haut', descendre: 'bas', avancer: 'avant', reculer: 'arriere', 'vers soi': 'soi' };
@@ -196,6 +196,7 @@ export function parseSigns(text) {
         const k = FORMES[m[1]] ? m[1] : FORME_ALIAS[m[1]]; if (k) mv.push({ type: 'devient', forme: k }); else bad(`mouvement : forme « ${m[1]} » inconnue`);
         continue;
       }
+      if (['alterne', 'en alternance', 'alternance', 'desynchronise', 'decale'].includes(w)) { h.alterne = true; continue; }
       if (w === 'ouvrir' || w === 's ouvrir') { mv.push({ type: 'devient', forme: 'cinq' }); continue; }
       if (w === 'fermer' || w === 'se fermer') { mv.push({ type: 'devient', forme: 'poing' }); continue; }
       const k = MOUVEMENTS.includes(w) ? w : MOUV_ALIAS[w];
