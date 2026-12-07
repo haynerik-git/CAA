@@ -266,6 +266,10 @@ export class Avatar {
       if (h.autre === 'paume') pc = opc.add(oa.z.clone().multiplyScalar(gap));
       else if (h.autre === 'dos') pc = opc.add(oa.z.clone().multiplyScalar(-gap));
       else if (h.autre === 'poignet') pc = o.wrist.clone().add(oa.z.clone().multiplyScalar(-gap));
+      else if (h.autre === 'coude') { // coude de l'autre bras (estimé : l'avant-bras prolonge la main) ; la paume se pose contre
+        const E = o.wrist.clone().sub(oa.y.clone().multiplyScalar(FORE));
+        pc = E.sub(ax.z.clone().multiplyScalar(0.035 + PALM_T));
+      }
       else { // bout : le doigt le plus long tendu
         let best = null, bd = -1;
         for (const f of sh.fingers) { const p = f.tip.getWorldPosition(V()); const d = p.distanceTo(o.wrist); if (d > bd) { bd = d; best = p; } }
@@ -279,7 +283,8 @@ export class Avatar {
     }
     applyDecal(pc, h.decal, side, h.miroir);
     const shape = h.forme ? shapeOf(h.forme) : (prevShape || shapeOf('plate'));
-    return this.fromPalm(pc, q, shape, (h.decal || []).includes('coude') ? 1 : 0);
+    const r = this.fromPalm(pc, q, shape, (h.decal || []).includes('coude') ? 1 : 0); r.coudeW = h.autre === 'coude' ? 1 : 0; r.contact = h.autre ? 1 : 0;
+    return r;
   }
   fromPalm(pc, q, shape, coude = 0) {
     const ax = axes(q);
@@ -335,7 +340,7 @@ export class Avatar {
         }
       }
     }
-    const r = this.fromPalm(pc, q, shape, pose.coude); r.phiBase = pose; // pendant un mouvement, le coude reste celui de la pose
+    const r = this.fromPalm(pc, q, shape, pose.coude); r.phiBase = pose; r.coudeW = pose.coudeW || 0; r.contact = pose.contact || 0; // pendant un mouvement, le coude reste celui de la pose
     return r;
   }
 
@@ -400,7 +405,7 @@ export class Avatar {
     const q = P[k].q.clone().slerp(P[k + 1].q, s); const ax = axes(q);
     // coude : même courbe que la main entre les poses clés (Hermite sur l'angle, vitesse continue)
     return { pc, q, shape: mixShape(P[k].shape, P[k + 1].shape, s), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(P[k].coude || 0, P[k + 1].coude || 0, s),
-      phiMix: [P[k], P[k + 1], s * s * (3 - 2 * s)] };
+      phiMix: [P[k], P[k + 1], s * s * (3 - 2 * s)], coudeW: lerp(P[k].coudeW || 0, P[k + 1].coudeW || 0, s), contact: s > 0.5 ? P[k + 1].contact || 0 : P[k].contact || 0 };
   }
 
   /** Pose des deux mains et du visage au temps t (secondes depuis le début du signe). */
@@ -618,7 +623,13 @@ export class Avatar {
       frames.length = 0; Object.assign(prev, prev0);
       for (let i = 0; i < n; i++) {
         const P = Ps[i], fr = { face: P.face };
-        for (const s of ['d', 'g']) { const f = this.solveArm(s, P[s], prev[s], pcs[s][i]); prev[s] = f.phi; fr[s] = f; }
+        // main posée sur le coude de l'autre bras : l'autre bras d'abord, puis la paume contre son coude réel
+        const order = (P.d.coudeW || 0) >= (P.g.coudeW || 0) ? ['g', 'd'] : ['d', 'g'];
+        for (const s of order) {
+          let pcIn = pcs[s][i]; const w = P[s].coudeW || 0, o = s === 'd' ? 'g' : 'd';
+          if (w > 0 && fr[o]) { const z = V(0, 0, 1).applyQuaternion(P[s].q); pcIn = pcIn.clone().lerp(fr[o].E.clone().sub(z.multiplyScalar(0.035 + 0.016)), w); }
+          const f = this.solveArm(s, P[s], prev[s], pcIn); prev[s] = f.phi; fr[s] = f;
+        }
         frames.push(fr);
       }
     };
@@ -626,7 +637,8 @@ export class Avatar {
     // les deux bras ne se traversent pas : quand avant-bras ou mains se croisent, celui qui doit passer devant
     // (la main la plus en avant, sinon la droite) est avancé juste assez ; décalage lissé (~80 ms), puis bras recalculés
     for (let pass = 0; pass < 3; pass++) {
-      const off = frames.map((fr) => {
+      const off = frames.map((fr, i) => {
+        if (Ps[i].d.contact || Ps[i].g.contact) return null; // une main posée sur l'autre : contact voulu
         const front = fr.d.pc.z >= fr.g.pc.z - 0.005 ? 'd' : 'g';
         const o = armsOverlap(fr.d, fr.g, front);
         return o.need > 0 ? { front, v: o.dir.multiplyScalar(o.need + 0.004) } : null;
@@ -711,5 +723,5 @@ function mix(a, b, u) {
   // la main passe un peu en avant pendant le trajet (pas à travers le corps)
   pc.z += Math.sin(Math.PI * u) * 0.04;
   const ax = axes(q);
-  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(a.coude || 0, b.coude || 0, u), phiMix: [a, b, u] };
+  return { pc, q, shape: mixShape(a.shape, b.shape, u), wrist: pc.clone().sub(ax.y.clone().multiplyScalar(PALM_C)), coude: lerp(a.coude || 0, b.coude || 0, u), phiMix: [a, b, u], coudeW: lerp(a.coudeW || 0, b.coudeW || 0, u), contact: (u > 0.5 ? b.contact : a.contact) || 0 };
 }

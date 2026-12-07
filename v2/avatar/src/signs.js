@@ -68,7 +68,7 @@ const LIEU_ALIAS = { 'espace neutre': 'neutre', devant: 'neutre', torse: 'poitri
   epaules: 'epaule', gorge: 'cou', cote: 'cote', 'sur le cote': 'cote' };
 /** Lieux relatifs à l'autre main. */
 const AUTRE = { 'autre main': 'paume', 'paume autre main': 'paume', 'dos autre main': 'dos', 'bout autre main': 'bout',
-  'doigt autre main': 'bout', 'index autre main': 'bout', 'poignet autre main': 'poignet' };
+  'doigt autre main': 'bout', 'index autre main': 'bout', 'poignet autre main': 'poignet', 'coude autre main': 'coude', 'coude autre bras': 'coude' };
 /** Petits décalages ajoutés au lieu (en mètres). gauche / droite : celles du personnage. */
 const DECAL = { haut: [0, 0.07, 0], bas: [0, -0.07, 0], avant: [0, 0, 0.07], loin: [0, 0, 0.14], proche: [0, 0, -0.06], pres: [0, 0, -0.06],
   gauche: [0.07, 0, 0], droite: [-0.07, 0, 0], dedans: 'in', dehors: 'out', centre: 'centre', contact: 'contact', 'au dessus': [0, 0.06, 0], dessus: [0, 0.06, 0], dessous: [0, -0.06, 0],
@@ -162,8 +162,8 @@ export function parseSigns(text) {
 
     const lieu = norm(get(r, 'lieu'));
     if (lieu) {
-      let [base, rest] = eat(lieu.replace(/^(sur|a|au|devant|contre) (la |le |l )?(?=(autre|paume|dos|bout|doigt|index|poignet))/, ''), AUTRE);
-      if (base) h.autre = base; else { [base, rest] = eat(lieu, LIEUX, LIEU_ALIAS); if (base) h.lieu = base; }
+      let [base, rest] = eat(lieu.replace(/^(sur|a|au|devant|contre) (la |le |l )?(?=(autre|paume|dos|bout|doigt|index|poignet|coude autre))/, ''), AUTRE);
+      if (base) h.autre = AUTRE[base] || base; else { [base, rest] = eat(lieu, LIEUX, LIEU_ALIAS); if (base) h.lieu = base; }
       const dec = [];
       for (const w of rest.split(' ').filter((x) => x && !['de', 'du', 'la', 'le', 'l', 'a', 'au', 'un', 'peu', 'plus', 'sur'].includes(x))) {
         const k = w === 'en' ? null : DECAL[w] !== undefined ? w : w === 'centrale' ? 'centre' : null;

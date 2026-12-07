@@ -51,7 +51,8 @@ angle droit), `corne`, `repos`. Celles de l'alphabet : `b`, `d`, `e`, `f`, `g`, 
 **Lieux** : `neutre` (devant la poitrine), `poitrine`, `ventre`, `epaule`, `cou`, `menton`,
 `bouche`, `nez`, `joue`, `yeux`, `tempe`, `front`, `tete` (dessus), `oreille`, `cote`,
 `devant visage`, `repos`. Par rapport à l'autre main : `autre main` (sur sa paume),
-`dos autre main`, `bout autre main` (sur le bout de ses doigts), `poignet autre main`.
+`dos autre main`, `bout autre main` (sur le bout de ses doigts), `poignet autre main`, `coude autre main`
+(la paume contre le coude de l'autre bras).
 
 **Décalages**, après le lieu : `haut`, `bas`, `avant`, `loin`, `proche`, `gauche`, `droite`,
 `dedans`, `dehors`, `centre`, `dessus`, `dessous`. Exemple : `neutre centre haut`.
