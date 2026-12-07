@@ -4,7 +4,8 @@
  *  interface (page, icônes)          réseau d'abord, copie locale si hors connexion
  *  /api/me, tableau, réglages        réseau d'abord (5 s), copie locale si hors connexion
  *  images /media/… et voix /api/tts  copie locale d'abord : leur adresse ne change jamais de contenu
- *  polices Google, avatar 3D         copie locale, mise à jour en arrière-plan
+ *  polices Google, personnages 3D    copie locale, mise à jour en arrière-plan
+ *  moteur et signes de l'avatar      réseau d'abord (copie locale hors connexion)
  *
  * Connexion, déconnexion ou liaison d'une tablette : la copie de /api/… est effacée
  * (elle appartient à la personne connectée).
@@ -77,7 +78,11 @@ self.addEventListener('fetch', (e) => {
     if (p.startsWith('/avatar/')) {
       // l'atelier demande le fichier à jour (cache: 'no-cache') : réseau d'abord
       if (req.cache === 'no-cache' || req.cache === 'reload') return e.respondWith(networkFirst(req, AVATAR, 5000).then((r) => r || caches.match(req)));
-      return e.respondWith(staleWhileRevalidate(req, AVATAR));
+      // personnages 3D (gros, changent rarement) : copie locale tout de suite, mise à jour en arrière-plan.
+      // Le moteur (avatar.js), les pages et les signes : réseau d'abord, sinon la page à jour et un moteur
+      // ancien ne se comprennent pas (nouveaux mouvements ignorés) ; la copie locale sert hors connexion.
+      if (p.endsWith('.glb')) return e.respondWith(staleWhileRevalidate(req, AVATAR));
+      return e.respondWith(networkFirst(req, AVATAR, 4000).then((r) => r || caches.match(req)));
     }
     if (req.mode === 'navigate') return e.respondWith(networkFirst(req, SHELL, 4000, '/').then((r) => r || caches.match('/')));
     if (SHELL_FILES.includes(p)) return e.respondWith(networkFirst(req, SHELL, 4000).then((r) => r || caches.match(req)));
