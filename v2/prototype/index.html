@@ -438,8 +438,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
-    <div class="row"><label>Bulle des syllabes (avatar dessiné) : va - che, ou exagérée vvvvaaaa ---- cccchhhheeee</label><div class="seg" id="syl"></div></div>
-    <div class="row" id="sxrow"><label>Syllabes exagérées : chaque lettre répétée</label><div class="seg" id="sx"></div></div>
+    <div class="row"><label>Bulle des syllabes (avatar dessiné) : va, puis che ; ou exagérées vvvaaa, puis ccchhheee</label><div class="seg" id="syl"></div></div>
     <div class="row"><label>Personnage de l'avatar 3D (un personnage réaliste se télécharge une fois, 5 Mo)</label><div class="seg" id="perso"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
@@ -474,7 +473,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'reel',syl:'non',sx:4,lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'reel',syl:'non',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -752,8 +751,7 @@ seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
 const PERSO_OPTS=[['reel','Garçon, pull bleu'],['garcon2','Garçon, t-shirt orange'],['fille','Fille, t-shirt rose'],['fille2','Fille, foulard'],['dessin','Dessiné (sans modèle 3D, plus léger)']];
 seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());
-const drawSx=()=>{$('sxrow').hidden=set.syl!=='exa'};
-seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl',drawSx);seg('sx',[[2,'2 fois'],[3,'3 fois'],[4,'4 fois'],[5,'5 fois']],'sx');drawSx();
+seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl');
 /* langues : celles de la base de données (table lang), envoyées avec le tableau */
 function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
   seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
@@ -828,10 +826,10 @@ const exagere=(sy,n)=>sy.replace(/(\p{L})\1*/gu,(m,ch)=>ch.repeat(n));
 let bulleT=[];
 function bulle(word,dur){const b=$('bulle');bulleT.forEach(clearTimeout);bulleT=[];
   if(set.syl==='non'||!word){b.classList.remove('on');return}
-  const sy=syllabes(word),ex=set.syl==='exa',sep=ex?'----':'-';
-  b.innerHTML=sy.map((x,i)=>`${i?`<span class="sep">${sep}</span>`:''}<span class="sy">${esc(ex?exagere(x,+set.sx||4):x)}</span>`).join(' ');b.classList.add('on');
-  const el=[...b.querySelectorAll('.sy')],step=Math.max(0.25,dur)/el.length;
-  el.forEach((e,i)=>bulleT.push(setTimeout(()=>{el.forEach((x)=>x.classList.toggle('now',x===e))},i*step*1000)));
+  const sy=syllabes(word),ex=set.syl==='exa';
+  // une seule syllabe à la fois : celle qui se prononce
+  const step=Math.max(0.25,dur)/sy.length;b.classList.add('on');
+  sy.forEach((x,i)=>bulleT.push(setTimeout(()=>{b.innerHTML=`<span class="sy now">${esc(ex?exagere(x,3):x)}</span>`},i*step*1000)));
 }
 function bulleOff(){bulleT.forEach(clearTimeout);bulleT=[];$('bulle').classList.remove('on')}
 async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me=++run;$('signs').classList.add('on');
@@ -1150,8 +1148,7 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
       `<div class="etabs" style="margin-top:8px">${has||d?'<button data-s="play">Voir</button>':''}<button data-s="rec">${has?'Remplacer':'Filmer / importer'}</button>${has?'<button data-s="del">Supprimer</button>':''}</div>`+
       (d?`<p class="lab" style="margin-top:10px">Personnage de l'avatar</p><div class="seg" id="wperso"></div>`:'');
     if(d)seg('wperso',PERSO_OPTS,'perso',()=>{seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());
-const drawSx=()=>{$('sxrow').hidden=set.syl!=='exa'};
-seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl',drawSx);seg('sx',[[2,'2 fois'],[3,'3 fois'],[4,'4 fois'],[5,'5 fois']],'sx');drawSx();avatarOffline()})};
+seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl');avatarOffline()})};
   drawSign();
   $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||pick(b))return;const a=b.dataset.a;
     if(b.dataset.s){const k=b.dataset.s;
