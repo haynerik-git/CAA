@@ -87,6 +87,15 @@ export function elbowCircle(S, W, upper, fore, pole) {
   };
 }
 
+/** Le coude est-il dans le buste ? (ellipse vue de dessus : demi-largeur 0.13, de z = -0.08 à 0.11) */
+export const inTorso = (E) => E.y > -0.02 && E.y < 0.42 && (E.x / 0.13) ** 2 + ((E.z - 0.015) / 0.095) ** 2 < 1;
+/** Si le coude passe dans le buste (transition), la place la plus proche à côté. */
+export function outOfTorso(circ, phi) {
+  if (!inTorso(circ.at(phi).E)) return phi;
+  for (let k = 1; k <= 120; k++) for (const sgn of [1, -1]) { const p = phi + sgn * k * 1.5 * D; if (!inTorso(circ.at(p).E)) return p; }
+  return phi;
+}
+
 /** Direction « milieu du corps » perpendiculaire à l'avant-bras, pour un coude dans la direction e. */
 export function medial(e, n, side) {
   // normale au plan du bras (épaule, coude, poignet) ; côté extérieur pour le bras droit
@@ -111,6 +120,8 @@ export function bestElbow(S, W, q, side, upper, fore, pole, coude = 0, hint = nu
     if (coude > 0) c += coude * ((E.y - (S.y - 0.05)) * 600) ** 2; // coude levé demandé : vers la hauteur de l'épaule
     const top = hint ? S.y + 0.03 : S.y - 0.1 + coude * 0.1; // avec une capture, le coude peut monter comme celui de la personne
     if (E.y > top) c += ((E.y - top) * 1200) ** 2; // coude qui monte vers l'épaule : rare
+    // un coude bas fatigue moins : à confort égal du poignet, le corps garde le coude en bas (pas pour un coude levé demandé)
+    if (!hint) c += (1 - coude) * 1500 * Math.max(0, E.y - (S.y - 0.3));
     const out = -E.x * sideSign(side) - 0.36 - coude * 0.12; if (out > 0) c += (out * 1500) ** 2; // coude très écarté du corps
     const inward = E.x * sideSign(side); // > 0 : le coude passe vers le milieu du corps
     if (inward > -0.12 && E.z < 0.1 && E.y > S.y - 0.45) c += ((inward + 0.12) * 300) ** 2;

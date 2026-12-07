@@ -16,7 +16,7 @@ import {
   PerspectiveCamera, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, CircleGeometry, MeshBasicMaterial,
 } from 'three';
 import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
-import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
+import { bestElbow, clampWrist, elbowCircle, medial, outOfTorso } from './anatomie.js';
 import { loadRig } from './rig.js';
 
 export { parseSigns, VOCAB, norm, FORMES };
@@ -556,7 +556,7 @@ export class Avatar {
         const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
         phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
       }
-      circ = elbowCircle(S, W, R.upper, R.fore, POLE[side]); at = circ.at(phi);
+      circ = elbowCircle(S, W, R.upper, R.fore, POLE[side]); at = circ.at(outOfTorso(circ, phi));
       const q2 = clampWrist(W.clone().sub(at.E).normalize(), medial(at.e, circ.n, side), q, side);
       if (q2 === q) break; q = q2;
     }
@@ -582,7 +582,7 @@ export class Avatar {
         const target = p.elbowHint ? solve(p) : this.phiOf(side, p, solve);
         phi = sm(this.phi[side], target, p.elbowHint ? 0.09 : 0.03); this.phi[side] = phi;
       }
-      circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(phi);
+      circ = elbowCircle(S, W, UPPER, FORE, POLE[side]); at = circ.at(outOfTorso(circ, phi));
       const f = W.clone().sub(at.E).normalize();
       const q2 = clampWrist(f, medial(at.e, circ.n, side), q, side);
       if (q2 === q) break; q = q2;
