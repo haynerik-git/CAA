@@ -150,7 +150,7 @@ const DECALS = [['haut', 'plus haut'], ['bas', 'plus bas'], ['avant', 'plus en a
 const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en haut'], ['bas', 'en bas'], ['dedans', 'vers le milieu'], ['dehors', 'vers l\'extérieur'], ['gauche', 'vers sa gauche'], ['droite', 'vers sa droite']];
 /* familles de mouvements : un mouvement par famille, les familles se cumulent (doigts + trajet…) */
 const FAMILLES = [
-  ['doigts', 'Les doigts', ['agiter doigts', 'agiter doigts ensemble', 'agiter doigts leger', 'ouvrir fermer', 'ouvrir', 'fermer']],
+  ['doigts', 'Les doigts', ['agiter doigts', 'agiter doigts ensemble', 'ouvrir fermer', 'ouvrir', 'fermer']],
   ['poignet', 'Le poignet', ['tourner', 'balancer', 'secouer', 'hocher', 'basculer']],
   // le trajet en trois directions qui se cumulent (monter + vers sa droite = en diagonale), plus les formes de trajet
   ['vertical', 'Trajet : monter / descendre', ['haut', 'bas']],
@@ -164,7 +164,7 @@ const famOf = (m) => (m.startsWith('vers ') ? 'trajet' : m.startsWith('devient '
 /* ordre fixe : « aller vers » puis « changer en », puis les autres (le texte se relit dans cet ordre) */
 const mouvOrder = (list) => [...list.filter((m) => m.startsWith('vers ')), ...list.filter((m) => m.startsWith('devient ')), ...list.filter((m) => !m.startsWith('vers ') && !m.startsWith('devient '))];
 const MOUVS = [['tapoter', 'taper / toucher'], ['tourner', 'tourner comme une hélice'], ['cercle', 'faire un cercle'], ['balancer', 'pivoter d\'un côté à l\'autre'],
-  ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'bouger les doigts en vague'], ['agiter doigts ensemble', 'agiter les doigts ensemble'], ['agiter doigts leger', 'agiter les doigts ensemble sans fermer'], ['ouvrir fermer', 'ouvrir et fermer la main'], ['secouer haut bas', 'secouer de haut en bas'], ['gauche droite', 'de sa gauche à sa droite'], ['demi cercle haut', 'demi-cercle depuis le haut'], ['demi cercle milieu', 'demi-cercle depuis le milieu'], ['demi cercle bas', 'demi-cercle depuis le bas'], ['droite gauche', 'de sa droite à sa gauche'], ['alterne', 'les deux mains en alternance'],
+  ['secouer', 'tourner le poignet'], ['hocher', 'plier le poignet'], ['basculer', 'basculer vers le visage'], ['vibrer', 'trembler'], ['agiter doigts', 'agiter les doigts'], ['agiter doigts ensemble', 'bouger les doigts en vague'], ['ouvrir fermer', 'ouvrir et fermer la main'], ['secouer haut bas', 'secouer de haut en bas'], ['gauche droite', 'de sa gauche à sa droite'], ['demi cercle haut', 'demi-cercle depuis le haut'], ['demi cercle milieu', 'demi-cercle depuis le milieu'], ['demi cercle bas', 'demi-cercle depuis le bas'], ['droite gauche', 'de sa droite à sa gauche'], ['alterne', 'les deux mains en alternance'],
   ['zigzag', 'descendre en zigzag'], ['haut', 'monter'], ['bas', 'descendre'], ['avant', 'aller vers l\'avant'], ['soi', 'venir vers lui'],
   ['dedans', 'aller vers le milieu'], ['dehors', 'aller vers l\'extérieur'], ['gauche', 'aller vers sa gauche'], ['droite', 'aller vers sa droite'],
   ['ouvrir', 's\'ouvrir'], ['fermer', 'se fermer'], ['tracer j', 'dessiner un J'], ['tracer z', 'dessiner un Z']];
@@ -383,7 +383,7 @@ function dirField(o, k, title, pre) {
       <div class="forms" style="margin-top:6px">${DIRS.map(([d, l]) => `<button class="form${cur.includes(d) ? ' on' : ''}" data-k="${k}" data-v="${d}">${THUMBS[pre + d] ? `<img src="${THUMBS[pre + d]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>`;
 }
 /* nombre de fois de chaque mouvement choisi (sinon « fois » de l'étape) */
-const NB_MOUV = ['agiter doigts', 'agiter doigts ensemble', 'agiter doigts leger', 'ouvrir fermer', 'tourner', 'balancer', 'secouer', 'hocher', 'tapoter', 'cercle', 'zigzag', 'vibrer', 'secouer haut bas',
+const NB_MOUV = ['agiter doigts', 'agiter doigts ensemble', 'ouvrir fermer', 'tourner', 'balancer', 'secouer', 'hocher', 'tapoter', 'cercle', 'zigzag', 'vibrer', 'secouer haut bas',
   'avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'gauche droite', 'droite gauche', 'demi cercle haut', 'demi cercle milieu', 'demi cercle bas'];
 function nbHTML(o) {
   const sel = o.mouv.filter((m) => NB_MOUV.includes(m)); if (!sel.length) return '';

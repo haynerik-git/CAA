@@ -68,7 +68,7 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `balancer` : la main pivote d'un côté à l'autre ;
 - `secouer` : le poignet tourne ;
 - `tapoter` : toucher plusieurs fois ;
-- `cercle`, `zigzag`, `vibrer`, `agiter doigts` (« bouger les doigts en vague »), `agiter doigts ensemble` (tous en même temps), `agiter doigts leger` (tous en même temps, petit mouvement rapide, sans fermer), `ouvrir fermer` (les doigts tendus de la forme se plient et se redressent — V : index et majeur seulement ; une main fermée s'ouvre en entier — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (allers-retours verticaux rapides, autant que `repetitions`), `gauche droite` / `droite gauche`
+- `cercle`, `zigzag`, `vibrer`, `agiter doigts` (un doigt après l'autre), `agiter doigts ensemble` (« bouger les doigts en vague » : tous en même temps), `ouvrir fermer` (les doigts tendus de la forme se plient et se redressent — V : index et majeur seulement ; une main fermée s'ouvre en entier — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (allers-retours verticaux rapides, autant que `repetitions`), `gauche droite` / `droite gauche`
   (la main traverse tout l'espace devant le corps, de sa gauche à sa droite ou l'inverse ; 2 fois = aller et retour) ;
 - `demi cercle haut`, `demi cercle milieu`, `demi cercle bas` : demi-cercle de 12 cm devant le corps, par l'extérieur,
   en partant du haut (vers le bas), du milieu du corps (par le haut, comme un arc-en-ciel) ou du bas (vers le haut) ;
@@ -109,7 +109,7 @@ profil, connectés. On l'ouvre aussi depuis les réglages, rubrique « Langue de
   - l'endroit (bouche, poitrine, autre main…) et un décalage (plus haut, plus en avant…) ;
   - la direction de la paume et des doigts ;
   - le mouvement, le nombre de fois, la durée et le visage. Les mouvements sont rangés par famille : les doigts
-    (en vague, ensemble, ensemble sans fermer, ouvrir et fermer, s'ouvrir, se fermer, changer en), le poignet (tourner, pivoter, plier…), le trajet de la main
+    (agiter, bouger en vague, ouvrir et fermer, s'ouvrir, se fermer, changer en), le poignet (tourner, pivoter, plier…), le trajet de la main
     (en trois directions qui se cumulent : monter / descendre, gauche / droite, avant / vers lui — ex. monter + vers sa droite
     = en diagonale — et les formes de trajet : cercle, demi-cercles, aller vers…), toute la main (trembler, secouer de haut en bas). Un par famille, et les familles se cumulent :
     `agiter doigts + avant` avec 2 fois = les doigts remuent pendant que la main fait deux allers-retours ;
