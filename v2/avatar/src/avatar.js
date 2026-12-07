@@ -328,9 +328,9 @@ export class Avatar {
           pc.add(V(lerp(P[i][0], P[i + 1][0], f), lerp(P[i][1], P[i + 1][1], f), 0)); break;
         }
         case 'zigzag': { const n = hh.reps || 3; pc.add(V(0.04 * Math.sin(2 * Math.PI * n * u), -0.14 * ease(u), 0)); break; }
-        case 'agiter doigts': {
-          const n = (hh.reps || 1) * 3; const s = shape;
-          shape = { ...s, d: s.d.map((f, i) => { const k = 35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * n * u + i * 1.2 + P)); return [f[0] + k, f[1] + k * 0.6, f[2] + k * 0.3]; }) };
+        case 'agiter doigts': case 'agiter doigts ensemble': { // en vague (un doigt après l'autre) ou tous ensemble
+          const n = (hh.reps || 1) * 3; const s = shape, d = m.type === 'agiter doigts' ? 1.2 : 0;
+          shape = { ...s, d: s.d.map((f, i) => { const k = 35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * n * u + i * d + P)); return [f[0] + k, f[1] + k * 0.6, f[2] + k * 0.3]; }) };
           break;
         }
         case 'secouer haut bas': { // allers-retours verticaux rapides (4,5 cm), qui démarrent et s'arrêtent en douceur
