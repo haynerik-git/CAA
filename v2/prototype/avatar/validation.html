@@ -329,24 +329,44 @@ function drawList() {
 $('list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) guard(() => open(DATA.signs.find((s) => s.mot === b.dataset.m))); };
 
 /* ---------- miniatures des formes de main, dessinées par l'avatar ---------- */
-function makeThumbs() {
-  av.stop(); av.alive = false; const z = av.zoom, vw = av.view;
-  av.setZoom(3.6); av.view = 0;
+/* une main dessinée par l'avatar (main droite, devant lui, vue un peu de côté) : forme, paume, doigts */
+const SHOTS = {};
+function handShot(forme, paume, doigts) {
+  const key = `${forme}|${paume}|${doigts}`; if (SHOTS[key]) return SHOTS[key];
+  if (!av) return '';
+  const running = !!av.anim; av.stop(); av.alive = false; const z = av.zoom, vw = av.view, ph = { ...av.phi };
+  av.setZoom(3.6); av.view = 20;
+  const { signs } = parseSigns(`mot;etape;main;forme;lieu;paume;doigts\nx;1;droite;${forme || 'plate'};neutre centre haut avant;${paume};${doigts}`);
+  const A = av.compile(signs.get('x'), 1); A.memo = {};
+  for (let k = 0; k < 4; k++) av.apply(av.evaluate(A, A.t * 0.8), 1); av.renderer.render(av.scene, av.camera);
   const cv = document.createElement('canvas'); cv.width = cv.height = 144; const ctx = cv.getContext('2d');
-  for (const [f] of FORMES) {
-    const { signs } = parseSigns(`mot;etape;main;forme;lieu;paume;doigts\nx;1;droite;${f};neutre centre haut avant;avant;haut`);
-    const s = signs.get('x'); const A = av.compile(s, 1); A.memo = {};
-    av.apply(av.evaluate(A, A.t * 0.8), 1); av.renderer.render(av.scene, av.camera);
-    const src = av.renderer.domElement; const w = src.width, h = src.height, side = Math.min(w, h) * 0.62;
-    ctx.fillStyle = '#eaf1ff'; ctx.fillRect(0, 0, 144, 144);
-    ctx.drawImage(src, (w - side) / 2, h * 0.12, side, side, 0, 0, 144, 144);
-    THUMBS[f] = cv.toDataURL('image/png');
-  }
-  av.setZoom(z); av.view = vw; av.alive = true; av.wake();
+  const src = av.renderer.domElement, w = src.width, h = src.height, side = Math.min(w, h) * 0.62;
+  ctx.fillStyle = '#eaf1ff'; ctx.fillRect(0, 0, 144, 144); ctx.drawImage(src, (w - side) / 2, h * 0.12, side, side, 0, 0, 144, 144);
+  SHOTS[key] = cv.toDataURL('image/png');
+  av.setZoom(z); av.view = vw; Object.assign(av.phi, ph); av.alive = true; av.wake(); if (running) { clearTimeout(playTimer); playTimer = setTimeout(play, 300); }
+  return SHOTS[key];
+}
+/* doigts / paume « neutres » pour montrer une seule direction de l'autre */
+const doigtsPour = (p) => (p === 'haut' || p === 'bas' ? 'avant' : 'haut');
+const paumePour = (d) => (d === 'avant' || d === 'soi' ? 'bas' : d === 'haut' || d === 'bas' ? 'soi' : 'avant');
+function makeThumbs() {
+  for (const [f] of FORMES) THUMBS[f] = handShot(f, 'avant', 'haut');
+  for (const [d] of DIRS) { THUMBS['p:' + d] = handShot('plate', d, doigtsPour(d)); THUMBS['d:' + d] = handShot('plate', paumePour(d), d); }
 }
 
 /* ---------- l'éditeur ---------- */
 const opt = (key, val, label, on, cls = '') => `<button class="opt ${cls}${on ? ' on' : ''}" data-k="${key}" data-v="${esc(val)}">${esc(label)}</button>`;
+/* paume / doigts : comme la forme de la main, aperçu de la main telle qu'elle est + vignettes (une ou deux directions) */
+function dirField(o, k, title, pre) {
+  const open = o['_' + k], cur = o[k], ready = Object.keys(THUMBS).length > 0;
+  const prev = ready ? handShot(o.forme || 'plate', o.paume.join(' '), o.doigts.join(' ')) : '';
+  const txt = cur.length ? cur.map((d) => lab(DIRS, d)).join(' et ') : 'comme d\'habitude à cet endroit';
+  return `<div class="field"><span class="lab">${title}</span>
+      <div class="curform">${prev ? `<img src="${prev}" alt="">` : ''}<span>${esc(txt)}</span>
+      <button class="opt small" data-act="${k}s">${open ? 'Fermer' : 'Changer'}</button></div>
+      ${open ? `<p style="margin:6px 0 0;font-size:13px;color:#4a5670">Une direction, ou deux pour entre les deux (ex. « en haut » et « vers l'enfant »).</p>
+      <div class="forms" style="margin-top:6px">${DIRS.map(([d, l]) => `<button class="form${cur.includes(d) ? ' on' : ''}" data-k="${k}" data-v="${d}">${THUMBS[pre + d] ? `<img src="${THUMBS[pre + d]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>`;
+}
 function stepHTML(o, i) {
   const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : (o.forme ? o.forme : 'même forme qu\'avant');
   const vers = o.mouv.find((m) => m.startsWith('vers ')); const dev = o.mouv.find((m) => m.startsWith('devient '));
@@ -363,8 +383,8 @@ function stepHTML(o, i) {
       ${o._forms ? `<div class="forms" style="margin-top:8px">${FORMES.map(([k, l]) => `<button class="form${o.forme === k ? ' on' : ''}" data-k="forme" data-v="${k}">${THUMBS[k] ? `<img src="${THUMBS[k]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>
     <div class="field"><span class="lab">Où est la main ?</span><div class="opts">${LIEUX.map(([k, l]) => opt('lieu', k, l, o.lieu === k)).join('')}</div>
       <div class="opts" style="margin-top:6px">${DECALS.map(([k, l]) => opt('decal', k, l, o.decal.includes(k), 'small')).join('')}</div></div>
-    <div class="field"><span class="lab">La paume regarde…</span><div class="opts">${DIRS.map(([k, l]) => opt('paume', k, l, o.paume.includes(k))).join('')}</div></div>
-    <div class="field"><span class="lab">Les doigts pointent…</span><div class="opts">${DIRS.map(([k, l]) => opt('doigts', k, l, o.doigts.includes(k))).join('')}</div></div>
+    ${dirField(o, 'paume', 'La paume regarde…', 'p:')}
+    ${dirField(o, 'doigts', 'Les doigts pointent…', 'd:')}
     <div class="field"><span class="lab">Mouvement <small class="sub">un par famille : ils se font en même temps</small></span>
       <div class="opts">${opt('mouv', '', 'immobile', !o.mouv.length)}</div>
       ${FAMILLES.map(([fk, fl, keys]) => `<div class="fam"><span class="fl">${fl}</span><div class="opts" style="align-items:center">${keys.map((k) => opt('mouv', k, lab(MOUVS, k), o.mouv.includes(k))).join('')}
@@ -421,6 +441,8 @@ function onStepClick(e) {
   else if (!o) return;
   else if (act === 'del') { if (objs.length > 1) objs.splice(+sec.dataset.i, 1); }
   else if (act === 'forms') o._forms = !o._forms;
+  else if (act === 'paumes') o._paume = !o._paume;
+  else if (act === 'doigtss') o._doigts = !o._doigts;
   else if (act === 'rep+' || act === 'rep-') o.rep = String(Math.max(1, Math.min(10, (+o.rep || 1) + (act === 'rep+' ? 1 : -1)))).replace(/^1$/, '');
   else if (act === 'dur+' || act === 'dur-') { const d = Math.round(((+o.duree || 1) + (act === 'dur+' ? 0.2 : -0.2)) * 10) / 10; o.duree = d < 0.3 ? '' : String(Math.min(4, d)); }
   else if (k === 'main') { // droite <-> gauche : le même geste de l'autre côté (miroir)
@@ -507,7 +529,7 @@ function open(s) {
   $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;
   $('loop').onclick = () => { loop = !loop; $('loop').classList.toggle('on', loop); if (loop) play(); };
   $('replay').onclick = play;
-  $('perso').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === persoNow()) return; localStorage.setItem('avatar.perso', b.dataset.p); THUMBS = {}; const keep = objs, dirty = isDirty(); open(cur); if (dirty) { objs = keep; drawSteps(); $('desc').value = textOf(objs); changed(true); } };
+  $('perso').onclick = (e) => { const b = e.target.closest('[data-p]'); if (!b || b.dataset.p === persoNow()) return; localStorage.setItem('avatar.perso', b.dataset.p); THUMBS = {}; for (const k in SHOTS) delete SHOTS[k]; const keep = objs, dirty = isDirty(); open(cur); if (dirty) { objs = keep; drawSteps(); $('desc').value = textOf(objs); changed(true); } };
   $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };
