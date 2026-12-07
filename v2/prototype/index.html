@@ -220,9 +220,19 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 @keyframes pres{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .cap{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;font-size:clamp(24px,5vw,38px);color:#17181c;text-shadow:0 2px 0 #fff}
 .stage.vid .cap{color:#fff;text-shadow:0 2px 6px #000}
-.bulle{display:none;position:absolute;right:2%;top:14%;max-width:38%;background:#fff;border:3px solid #17181c;border-radius:22px;padding:10px 14px;font-weight:700;font-size:clamp(18px,3.6vw,30px);line-height:1.2;color:#17181c;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);word-break:break-word;z-index:2}
-.bulle::after{content:'';position:absolute;left:-16px;top:58%;border:9px solid transparent;border-right:14px solid #17181c}
-.bulle.on{display:block}.bulle .sy{opacity:.35;transition:opacity .15s,color .15s}.bulle .sy.now{opacity:1;color:var(--say)}.bulle .sep{opacity:.35;padding:0 .15em}
+.bulle{display:none;position:absolute;right:1%;top:8%;width:42%;aspect-ratio:5/3;z-index:2;pointer-events:none;--nf:#ffd6e8;--tx:#b23a73}
+.bulle.on{display:block;animation:flotte 2.4s ease-in-out infinite}
+.bulle .nuage{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 8px 14px rgba(80,90,140,.22))}
+.bulle .nuage g{fill:var(--nf);transition:fill .3s}
+.bulle .nuage .reflet{fill:#fff;opacity:.55}
+.bulle .p1,.bulle .p2{position:absolute;border-radius:50%;background:var(--nf);box-shadow:0 3px 8px rgba(80,90,140,.18);transition:background .3s}
+.bulle .p1{width:11%;aspect-ratio:1;left:2%;bottom:-6%}.bulle .p2{width:6%;aspect-ratio:1;left:-6%;bottom:-18%}
+.bulle .sy{position:absolute;inset:14% 8% 18%;display:grid;place-items:center;text-align:center;font-family:"Baloo 2","Varela Round","Arial Rounded MT Bold","Comic Sans MS","Chalkboard SE",system-ui,sans-serif;
+  font-weight:800;font-size:clamp(20px,4.6vw,40px);line-height:1;color:var(--tx);letter-spacing:.02em;word-break:break-all;text-shadow:0 2px 0 #fff}
+.bulle .sy.pop{animation:pop .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes flotte{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1deg)}}
+@keyframes pop{0%{transform:scale(.4) rotate(-8deg);opacity:0}70%{transform:scale(1.12) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.bulle.on,.bulle .sy.pop{animation:none}}
 .nosign{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:14px;color:#5b5f69}
 .seq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .seq .chip{opacity:.45;transition:opacity .2s}.seq .chip.now{opacity:1}.seq .chip.now img,.seq .chip.now .sym{outline:3px solid var(--say);outline-offset:2px}
@@ -827,9 +837,12 @@ let bulleT=[];
 function bulle(word,dur){const b=$('bulle');bulleT.forEach(clearTimeout);bulleT=[];
   if(set.syl==='non'||!word){b.classList.remove('on');return}
   const sy=syllabes(word),ex=set.syl==='exa';
-  // une seule syllabe à la fois : celle qui se prononce
-  const step=Math.max(0.25,dur)/sy.length;b.classList.add('on');
-  sy.forEach((x,i)=>bulleT.push(setTimeout(()=>{b.innerHTML=`<span class="sy now">${esc(ex?exagere(x,3):x)}</span>`},i*step*1000)));
+  // une seule syllabe à la fois, dans un nuage pastel qui change de couleur à chaque syllabe
+  const PASTEL=[['#ffd6e8','#b23a73'],['#c6f1ec','#1f7d74'],['#d4f5df','#2f8a52'],['#e6dcff','#6a4bb8'],['#ffe4c7','#b0631b'],['#fff3b8','#97750a']];
+  b.innerHTML=`<svg class="nuage" viewBox="0 0 200 120" aria-hidden="true"><g><circle cx="52" cy="70" r="34"/><circle cx="90" cy="46" r="38"/><circle cx="135" cy="50" r="34"/><circle cx="160" cy="76" r="28"/><circle cx="38" cy="86" r="22"/><ellipse cx="100" cy="86" rx="72" ry="28"/></g><ellipse class="reflet" cx="78" cy="34" rx="16" ry="7" transform="rotate(-20 78 34)"/></svg><i class="p1"></i><i class="p2"></i><span class="sy"></span>`;
+  const t=b.querySelector('.sy'),step=Math.max(0.25,dur)/sy.length;b.classList.add('on');
+  sy.forEach((x,i)=>bulleT.push(setTimeout(()=>{const [f,c]=PASTEL[i%PASTEL.length];b.style.setProperty('--nf',f);b.style.setProperty('--tx',c);
+    t.textContent=ex?exagere(x,3):x;t.classList.remove('pop');void t.offsetWidth;t.classList.add('pop')},i*step*1000)));
 }
 function bulleOff(){bulleT.forEach(clearTimeout);bulleT=[];$('bulle').classList.remove('on')}
 async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me=++run;$('signs').classList.add('on');
