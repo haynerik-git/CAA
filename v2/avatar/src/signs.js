@@ -93,8 +93,8 @@ const MOUV_ALIAS = { 'bouger doigts en vague': 'agiter doigts ensemble', 'bouger
   monter: 'haut', descendre: 'bas', avancer: 'avant', reculer: 'arriere', 'vers soi': 'soi' };
 
 export const VISAGES = ['neutre', 'sourire', 'sourcils leves', 'sourcils fronces', 'joues gonflees', 'bouche o', 'bouche ouverte',
-  'oui de la tete', 'non de la tete', 'tete penchee', 'yeux fermes'];
-const VIS_ALIAS = { content: 'sourire', joyeux: 'sourire', question: 'sourcils leves', surpris: 'sourcils leves', etonne: 'sourcils leves',
+  'oui de la tete', 'non de la tete', 'tete penchee', 'yeux fermes', 'langue'];
+const VIS_ALIAS = { 'langue tiree': 'langue', 'tirer la langue': 'langue', 'tire la langue': 'langue', content: 'sourire', joyeux: 'sourire', question: 'sourcils leves', surpris: 'sourcils leves', etonne: 'sourcils leves',
   fache: 'sourcils fronces', colere: 'sourcils fronces', triste: 'sourcils fronces', gonflees: 'joues gonflees', vrr: 'joues gonflees', souffle: 'joues gonflees',
   o: 'bouche o', ouverte: 'bouche ouverte', oui: 'oui de la tete', hocher: 'oui de la tete', non: 'non de la tete' };
 

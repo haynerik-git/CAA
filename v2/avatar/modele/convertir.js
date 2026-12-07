@@ -4,7 +4,7 @@ const [,,DIR,FBX,OUT,PFX0]=process.argv;const PFX=PFX0||'cm001';const TEX='/tmp/
 const KEEP=['AK_01_BrowDownLeft','AK_02_BrowDownRight','AK_03_BrowInnerUp','AK_04_BrowOuterUpLeft','AK_05_BrowOuterUpRight','AK_06_CheekPuff',
  'AK_07_CheekSquintLeft','AK_08_CheekSquintRight','AK_09_EyeBlinkLeft','AK_10_EyeBlinkRight','AK_19_EyeSquintLeft','AK_20_EyeSquintRight',
  'AK_21_EyeWideLeft','AK_22_EyeWideRight','AK_25_JawOpen','AK_30_MouthFrownLeft','AK_31_MouthFrownRight','AK_32_MouthFunnel','AK_38_MouthPucker',
- 'AK_44_MouthSmileLeft','AK_45_MouthSmileRight','AK_27_MouthClose','AU_45_Blink','SR_12_Eye_Right_Blink','SR_05_Eye_Left_Blink','AU_13_CheekPuffer','HB_07_MouthSmile','AU_12_LipCornerPuller'];
+ 'AK_44_MouthSmileLeft','AK_45_MouthSmileRight','AK_27_MouthClose','AU_45_Blink','SR_12_Eye_Right_Blink','SR_05_Eye_Left_Blink','AU_13_CheekPuffer','HB_07_MouthSmile','AU_12_LipCornerPuller','AK_52_TongueOut'];
 (async()=>{const b=await chromium.launch();const pg=await b.newPage();
 await pg.route('http://x/**',r=>{const u=decodeURIComponent(new URL(r.request().url()).pathname);let f;
   if(u==='/outils.js')f=path.join(__dirname,'outils.js');else if(u.startsWith('/tex/'))f=path.join(TEX,u.slice(5));else f=path.join(DIR,u);

@@ -141,7 +141,10 @@ function buildBody(scene) {
   const flat = new Mesh(new CapsuleGeometry(0.0045, 0.022, 4, 8), M.bouche); flat.rotation.z = Math.PI / 2; mouth.add(flat);
   const o = new Group(); o.add(new Mesh(new TorusGeometry(0.011, 0.0045, 8, 20), M.bouche)); const oin = new Mesh(new CircleGeometry(0.011, 16), M.bouche2); oin.position.z = -0.002; o.add(oin); mouth.add(o);
   const open = new Mesh(new SphereGeometry(0.02, 16, 10), M.bouche2); open.scale.set(1.1, 0.75, 0.3); open.position.y = -0.002; mouth.add(open);
-  face.mouth = { group: mouth, smile, flat, o, open };
+  // langue (tirée) : petite capsule rose qui sort de la bouche ouverte
+  const tongue = new Mesh(new CapsuleGeometry(0.0115, 0.016, 6, 12), new MeshStandardMaterial({ color: '#e86f86', roughness: 0.6 }));
+  tongue.rotation.x = Math.PI / 2; tongue.scale.set(1.25, 1, 0.55); tongue.position.set(0, -0.006, 0.004); tongue.visible = false; mouth.add(tongue);
+  face.mouth = { group: mouth, smile, flat, o, open, tongue };
   return { body, face };
 }
 
@@ -468,6 +471,7 @@ export class Avatar {
       if (v === 'neutre') f.mouth = 'flat'; if (v === 'sourire') f.mouth = 'smile';
       if (v === 'oui de la tete') f.nod = Math.sin(fu * Math.PI * 4) * 0.18; if (v === 'non de la tete') f.shake = Math.sin(fu * Math.PI * 4) * 0.3;
       if (v === 'tete penchee') f.tilt = 0.18; if (v === 'yeux fermes') f.closed = 1;
+      if (v === 'langue') { f.tongue = 1; f.mouth = 'open'; }
     }
     return res;
   }
@@ -542,6 +546,7 @@ export class Avatar {
     this.yaw = 0; this.body.rotation.y = 0;
     // visage (lissé)
     const f = this.face, cur = this.pose.face, tg = P.face, k = 0.25;
+    cur.tongue = lerp(cur.tongue || 0, tg.tongue || 0, 0.3);
     cur.brow = lerp(cur.brow, tg.brow, k); cur.frown = lerp(cur.frown, tg.frown, k); cur.puff = lerp(cur.puff, tg.puff, k);
     cur.nod = lerp(cur.nod, tg.nod, 0.5); cur.shake = lerp(cur.shake, tg.shake, 0.5); cur.tilt = lerp(cur.tilt, tg.tilt, k); cur.closed = lerp(cur.closed, tg.closed, k);
     // la tête compense la rotation du buste et regarde un peu la main qui signe (sauf main près du visage)
@@ -564,6 +569,7 @@ export class Avatar {
     f.puffs.forEach((p) => p.scale.setScalar(0.01 + cur.puff));
     f.cheeks.forEach((c) => { c.scale.setScalar(1 + cur.puff * 0.4); });
     const m = f.mouth; m.smile.visible = tg.mouth === 'smile'; m.flat.visible = tg.mouth === 'flat'; m.o.visible = tg.mouth === 'o'; m.open.visible = tg.mouth === 'open';
+    m.tongue.visible = cur.tongue > 0.05; m.tongue.position.z = 0.004 + 0.02 * cur.tongue; m.tongue.position.y = -0.006 - 0.008 * cur.tongue;
     // les yeux suivent un peu la main droite
     const hd = P.d.pc; f.eyes.forEach((e) => { e.rotation.y = Math.max(-0.3, Math.min(0.3, hd.x * 1.2)); });
   }

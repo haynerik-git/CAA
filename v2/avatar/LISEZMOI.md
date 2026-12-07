@@ -86,7 +86,7 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 
 **Visage** : `sourire`, `neutre`, `sourcils levés`, `sourcils froncés`, `joues gonflées`,
 `bouche o`, `bouche ouverte`, `oui de la tete`, `non de la tete`, `tete penchee`,
-`yeux fermes`.
+`yeux fermes`, `langue` (tirer la langue : la langue sort sur le personnage dessiné ; les personnages réalistes ne font qu'entrouvrir la bouche).
 
 ## Exemple : hélicoptère
 

@@ -173,7 +173,9 @@ export class Rig {
     set('BrowDownLeft', f.frown); set('BrowDownRight', f.frown);
     set('CheekPuff', f.puff); set('CheekPuffer', f.puff * 0.8);
     set('MouthFunnel', f.mouth === 'o' ? 0.7 : 0); set('MouthPucker', f.mouth === 'o' ? 0.3 : 0);
-    set('JawOpen', f.mouth === 'open' ? 0.45 : f.mouth === 'o' ? 0.12 : 0);
+    const tg = f.tongue || 0; // langue tirée : la bouche s'ouvre un peu, la langue sort
+    set('JawOpen', Math.max(f.mouth === 'open' ? 0.45 * (1 - tg) : f.mouth === 'o' ? 0.12 : 0, 0.3 * tg));
+    set('TongueOut', tg); // bout de langue visible seulement (le modèle n'en a pas plus)
     const shut = Math.max(1 - blink, f.closed * 0.95); set('EyeBlinkLeft', shut); set('EyeBlinkRight', shut);
     // buste (rotation autour de l'axe vertical), tête qui compense et regarde un peu la main
     const sp = this.bones.Bip01_Spine1 || this.bones.Bip01_Spine;
