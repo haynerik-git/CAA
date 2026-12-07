@@ -17,7 +17,7 @@ import {
 } from 'three';
 import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
 import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
-import { armHits, pushOut, volumes } from './corps.js';
+import { armHits, armsOverlap, pushOut, volumes } from './corps.js';
 import { loadRig } from './rig.js';
 
 export { parseSigns, VOCAB, norm, FORMES };
@@ -611,10 +611,36 @@ export class Avatar {
         for (let k = -R2; k <= R2; k++) { const w = Math.exp(-0.5 * (k / sg) ** 2); d.addScaledVector(del[Math.max(0, Math.min(n - 1, i + k))], w); sw += w; }
         return pushOut(this.body3().vol, r.clone().add(d.divideScalar(sw)), 0.004); });
     }
-    for (let i = 0; i < n; i++) {
-      const P = Ps[i], fr = { face: P.face };
-      for (const s of ['d', 'g']) { const f = this.solveArm(s, P[s], prev[s], pcs[s][i]); prev[s] = f.phi; fr[s] = f; }
-      frames.push(fr);
+    const prev0 = { ...prev };
+    const solveAll = () => {
+      frames.length = 0; Object.assign(prev, prev0);
+      for (let i = 0; i < n; i++) {
+        const P = Ps[i], fr = { face: P.face };
+        for (const s of ['d', 'g']) { const f = this.solveArm(s, P[s], prev[s], pcs[s][i]); prev[s] = f.phi; fr[s] = f; }
+        frames.push(fr);
+      }
+    };
+    solveAll();
+    // les deux bras ne se traversent pas : quand avant-bras ou mains se croisent, celui qui doit passer devant
+    // (la main la plus en avant, sinon la droite) est avancé juste assez ; décalage lissé (~80 ms), puis bras recalculés
+    for (let pass = 0; pass < 3; pass++) {
+      const off = frames.map((fr) => {
+        const front = fr.d.pc.z >= fr.g.pc.z - 0.005 ? 'd' : 'g';
+        const o = armsOverlap(fr.d, fr.g, front);
+        return o.need > 0 ? { front, v: o.dir.multiplyScalar(o.need + 0.004) } : null;
+      });
+      if (!off.some(Boolean)) break;
+      for (const s of ['d', 'g']) {
+        // bras de devant : avance des deux tiers ; bras de derrière : recule d'un tiers (sans entrer dans le corps)
+        const raw0 = off.map((o) => (!o ? V() : o.front === s ? o.v.clone().multiplyScalar(0.67) : o.v.clone().multiplyScalar(-0.33)));
+        // élargi un peu dans le temps (le plus grand besoin à ±4 images), puis lissé (~50 ms) : couvre le besoin, sans à-coup
+        const raw = raw0.map((_, i) => { let b = raw0[i]; for (let k = -4; k <= 4; k++) { const c = raw0[Math.max(0, Math.min(n - 1, i + k))]; if (c.lengthSq() > b.lengthSq()) b = c; } return b; });
+        const R2 = 9, sg = 3;
+        pcs[s] = pcs[s].map((pc, i) => { const d = V(); let sw = 0;
+          for (let k = -R2; k <= R2; k++) { const w = Math.exp(-0.5 * (k / sg) ** 2); d.addScaledVector(raw[Math.max(0, Math.min(n - 1, i + k))], w); sw += w; }
+          return pushOut(this.body3().vol, pc.clone().add(d.divideScalar(sw)), 0.012); });
+      }
+      solveAll();
     }
     // lissage gaussien (sans décalage dans le temps) des positions, de l'orientation et des doigts
     const sig = 1.8, R = 8, wts = [], wtE = []; for (let k = -R; k <= R; k++) { wts.push(Math.exp(-0.5 * (k / sig) ** 2)); wtE.push(Math.exp(-0.5 * (k / 3.2) ** 2)); }

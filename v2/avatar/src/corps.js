@@ -84,3 +84,47 @@ export function armHits(vol, S, E, W) {
   for (const t of [0.3, 0.6]) s += penetration(vol, at(E, W, t), 0.018);
   return s;
 }
+
+/** Points les plus proches entre deux segments [p1,q1] et [p2,q2] : { d, a, b } (distance, point sur chacun). */
+export function segSeg(p1, q1, p2, q2) {
+  const d1 = q1.clone().sub(p1), d2 = q2.clone().sub(p2), r = p1.clone().sub(p2);
+  const a = d1.dot(d1), e = d2.dot(d2), f = d2.dot(r);
+  let s = 0, t = 0;
+  if (a <= 1e-9 && e <= 1e-9) { s = t = 0; } else if (a <= 1e-9) { t = Math.min(1, Math.max(0, f / e)); } else {
+    const c = d1.dot(r);
+    if (e <= 1e-9) { s = Math.min(1, Math.max(0, -c / a)); } else {
+      const b = d1.dot(d2), den = a * e - b * b;
+      s = den > 1e-9 ? Math.min(1, Math.max(0, (b * f - c * e) / den)) : 0;
+      t = (b * s + f) / e;
+      if (t < 0) { t = 0; s = Math.min(1, Math.max(0, -c / a)); } else if (t > 1) { t = 1; s = Math.min(1, Math.max(0, (b - c) / a)); }
+    }
+  }
+  const A = p1.clone().addScaledVector(d1, s), B = p2.clone().addScaledVector(d2, t);
+  return { d: A.distanceTo(B), a: A, b: B };
+}
+
+/**
+ * Les deux bras se traversent-ils ? Avant-bras (coude -> poignet) et mains (poignet -> bout des doigts, ~15 cm),
+ * chacun épais d'environ 3,5 cm. Renvoie le plus fort recouvrement (mètres) et la direction pour écarter le bras « devant ».
+ */
+export function armsOverlap(fd, fg, front) {
+  const tip = (f) => f.W.clone().add(new Vector3(0, 1, 0).applyQuaternion(f.q).multiplyScalar(0.15));
+  // distances minimales entre axes : deux avant-bras ne se traversent pas ; une main peut toucher un avant-bras
+  // ou l'autre main (paume contre paume, doigts croisés : beaucoup de signes), sans passer au travers
+  const A = (f) => ({ avb: [f.E, f.W], main: [f.W, tip(f)] });
+  const MIN = { 'avb-avb': 0.052, 'avb-main': 0.036, 'main-avb': 0.036, 'main-main': 0.024 };
+  const a = A(fd), b = A(fg);
+  let worst = 0, dir = new Vector3(0, 0, 1);
+  for (const k1 of ['avb', 'main']) for (const k2 of ['avb', 'main']) {
+    const r = segSeg(a[k1][0], a[k1][1], b[k2][0], b[k2][1]), need = MIN[k1 + '-' + k2] - r.d;
+    if (need > worst) {
+      worst = need;
+      // écarter dans la direction qui sépare les deux, sans jamais reculer vers le corps (on avance le bras de devant)
+      const v = front === 'd' ? r.a.clone().sub(r.b) : r.b.clone().sub(r.a);
+      if (v.lengthSq() < 1e-8) v.set(0, 0, 1);
+      v.normalize(); if (v.z < 0.3) { v.z = 0.3; v.normalize(); }
+      dir = v;
+    }
+  }
+  return { need: worst, dir };
+}

@@ -139,6 +139,9 @@ dans les réglages. `new Avatar(el, { modele: '/avatar/garcon.glb' })`. Pour cha
 - **Anticollision** (`src/corps.js`) : tête (ellipsoïde), cou et buste (sections elliptiques). Le milieu de la paume
   reste hors du corps (le contour est lissé, la main glisse autour au lieu de faire un angle) ; le coude, le haut
   du bras et l'avant-bras ne traversent ni le buste ni la tête ; le coude ne passe pas devant le milieu du corps.
+- **Les deux bras** : avant-bras et mains ne se traversent pas. Quand ils se croisent (signes en X), le bras qui
+  passe devant (la main la plus en avant, sinon la droite) avance un peu et l'autre recule un peu, en douceur. Les
+  mains peuvent se toucher (paume contre paume, doigts croisés, une main sur l'autre) mais pas passer au travers.
 - **Continuité** : le coude change de place d'au plus 8° par image, avec un peu d'inertie ; pendant un mouvement
   (tapoter, monter-descendre…) il reste près de sa place et c'est l'avant-bras qui pivote ; lissage final d'environ
   30 ms (main) et 50 ms (coude), sans retard.
@@ -146,6 +149,7 @@ dans les réglages. `new Avatar(el, { modele: '/avatar/garcon.glb' })`. Pour cha
 - Le buste et les épaules ne bougent plus : les endroits des gestes restent exacts.
 - Le visage du personnage réaliste est recalé par une déformation continue (exacte sur chaque repère).
 - Mesures sur les 1020 signes (avant -> après) : bras dans le corps 302 -> 16, paume dans le corps 36 -> 0,
+  bras qui se traversent 215 -> 52 (avant-bras) ,
   signes avec des à-coups du coude 844 -> 62 (surtout des mains très hautes, où l'avant-bras court de l'enfant
   oblige le coude à monter).
 
