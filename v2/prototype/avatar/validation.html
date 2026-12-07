@@ -152,7 +152,11 @@ const DIRS = [['avant', 'vers l\'enfant'], ['soi', 'vers lui'], ['haut', 'en hau
 const FAMILLES = [
   ['doigts', 'Les doigts', ['agiter doigts', 'ouvrir fermer', 'ouvrir', 'fermer']],
   ['poignet', 'Le poignet', ['tourner', 'balancer', 'secouer', 'hocher', 'basculer']],
-  ['trajet', 'Le trajet de la main', ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite', 'gauche droite', 'droite gauche', 'tapoter', 'cercle', 'demi cercle haut', 'demi cercle milieu', 'demi cercle bas', 'zigzag', 'tracer j', 'tracer z']],
+  // le trajet en trois directions qui se cumulent (monter + vers sa droite = en diagonale), plus les formes de trajet
+  ['vertical', 'Trajet : monter / descendre', ['haut', 'bas']],
+  ['horizontal', 'Trajet : gauche / droite', ['gauche', 'droite', 'dedans', 'dehors', 'gauche droite', 'droite gauche']],
+  ['profondeur', 'Trajet : avant / vers lui', ['avant', 'soi']],
+  ['trajet', 'Formes du trajet', ['tapoter', 'cercle', 'demi cercle haut', 'demi cercle milieu', 'demi cercle bas', 'zigzag', 'tracer j', 'tracer z']],
   ['tremble', 'Toute la main', ['vibrer', 'secouer haut bas']],
 ];
 const DIR_MOUV = ['avant', 'soi', 'haut', 'bas', 'dedans', 'dehors', 'gauche', 'droite'];

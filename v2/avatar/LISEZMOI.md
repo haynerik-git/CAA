@@ -110,7 +110,8 @@ profil, connectés. On l'ouvre aussi depuis les réglages, rubrique « Langue de
   - la direction de la paume et des doigts ;
   - le mouvement, le nombre de fois, la durée et le visage. Les mouvements sont rangés par famille : les doigts
     (agiter, ouvrir et fermer, s'ouvrir, se fermer, changer en), le poignet (tourner, pivoter, plier…), le trajet de la main
-    (avant, monter, cercle, aller vers…), toute la main (trembler, secouer de haut en bas). Un par famille, et les familles se cumulent :
+    (en trois directions qui se cumulent : monter / descendre, gauche / droite, avant / vers lui — ex. monter + vers sa droite
+    = en diagonale — et les formes de trajet : cercle, demi-cercles, aller vers…), toute la main (trembler, secouer de haut en bas). Un par famille, et les familles se cumulent :
     `agiter doigts + avant` avec 2 fois = les doigts remuent pendant que la main fait deux allers-retours ;
   - « + Ajouter une étape » et « + Une autre main en même temps ».
 - **Proposer un geste en quelques mots** : par exemple « main plate qui tape deux fois sur la
