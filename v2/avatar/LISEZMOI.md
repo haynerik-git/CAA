@@ -68,7 +68,7 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
 - `balancer` : la main pivote d'un côté à l'autre ;
 - `secouer` : le poignet tourne ;
 - `tapoter` : toucher plusieurs fois ;
-- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (la main s'ouvre et se referme — ou se ferme et se rouvre si elle est ouverte — autant de fois que `repetitions`, et revient à sa forme) ;
+- `cercle`, `zigzag`, `vibrer`, `agiter doigts`, `ouvrir fermer` (la main s'ouvre et se referme — ou se ferme et se rouvre si elle est ouverte — autant de fois que `repetitions`, et revient à sa forme), `secouer haut bas` (petits allers-retours verticaux rapides, autant que `repetitions`) ;
 - `hocher` : le poignet se plie vers le bas et revient ;
 - `basculer` : la main penche vers le visage, comme un verre qu'on boit ;
 - `tracer j`, `tracer z` : dessiner la lettre ;
@@ -103,7 +103,7 @@ profil, connectés. On l'ouvre aussi depuis les réglages, rubrique « Langue de
   - la direction de la paume et des doigts ;
   - le mouvement, le nombre de fois, la durée et le visage. Les mouvements sont rangés par famille : les doigts
     (agiter, ouvrir et fermer, s'ouvrir, se fermer, changer en), le poignet (tourner, pivoter, plier…), le trajet de la main
-    (avant, monter, cercle, aller vers…), toute la main (trembler). Un par famille, et les familles se cumulent :
+    (avant, monter, cercle, aller vers…), toute la main (trembler, secouer de haut en bas). Un par famille, et les familles se cumulent :
     `agiter doigts + avant` avec 2 fois = les doigts remuent pendant que la main fait deux allers-retours ;
   - « + Ajouter une étape » et « + Une autre main en même temps ».
 - **Proposer un geste en quelques mots** : par exemple « main plate qui tape deux fois sur la

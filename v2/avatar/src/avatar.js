@@ -329,6 +329,10 @@ export class Avatar {
           shape = { ...s, d: s.d.map((f, i) => { const k = 35 * (0.5 + 0.5 * Math.sin(2 * Math.PI * n * u + i * 1.2)); return [f[0] + k, f[1] + k * 0.6, f[2] + k * 0.3]; }) };
           break;
         }
+        case 'secouer haut bas': { // allers-retours verticaux rapides (4,5 cm), qui démarrent et s'arrêtent en douceur
+          const n = h.reps || 3, k = Math.min(1, u * 6, (1 - u) * 6);
+          pc.y += 0.045 * Math.sin(2 * Math.PI * n * u) * k; break;
+        }
         case 'ouvrir fermer': { // la main s'ouvre et se referme (ou l'inverse si elle est ouverte), N fois, et revient à sa forme
           const n = h.reps || 2, open = shape.d.reduce((a, f) => a + f[0] + f[1], 0) < 120;
           const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * n * u);
