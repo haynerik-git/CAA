@@ -141,8 +141,8 @@ granota / grenouille;3;droite;poing;autre main;bas;avant;;;0.5;;Et retombe
 salamandra / salamandre;1;gauche;cinq;neutre centre haut;dedans;haut;;;1.4;;Mira què dic : deux mains doigts écartés, la droite croise devant la gauche et monte. À vérifier
 salamandra / salamandre;1;droite;cinq;neutre gauche avant;dedans;haut;haut;1;1.4;;
 tauró / requin;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Mira què dic : main gauche à plat, paume vers le bas
-tauró / requin;1;droite;pouce;bout autre main;gauche;avant;;;0.4;;Le poing droit, pouce levé, au bout des doigts gauches : l'aileron
-tauró / requin;2;droite;pouce;neutre droite dehors;gauche;avant;;;0.9;;Il glisse vers la droite. À vérifier
+tauró / requin;1;droite;bravo;bout autre main;gauche;avant;;;0.4;;Le poing droit, pouce levé, au bout des doigts gauches : l'aileron
+tauró / requin;2;droite;bravo;neutre droite dehors;gauche;avant;;;0.9;;Il glisse vers la droite. À vérifier
 salmó / saumon;1;gauche;plate;neutre centre;bas;droite;;;0.4;;Mira què dic : avant-bras gauche à l'horizontale, l'eau
 salmó / saumon;1;droite;plate;neutre droite dehors;gauche;haut;;;0.4;;Main droite verticale à côté
 salmó / saumon;2;droite;plate;neutre haut gauche;bas;gauche haut;;;0.9;;Elle saute par-dessus le bras gauche, comme le saumon qui remonte. À vérifier
@@ -169,7 +169,7 @@ mosquit / moustique;1;droite;pince;tempe haut dehors loin;avant;haut;zigzag;2;0.
 mosquit / moustique;1;gauche;plate;neutre centre;bas;droite;;;0.8;;
 mosquit / moustique;2;droite;pince;poignet autre main;bas;bas;hocher;2;0.9;;Ils se posent sur le poignet gauche et piquent
 riure / rire;1;droite;griffe;joue bas avant dehors;soi;haut;agiter doigts;3;1.4;sourire;Mira què dic : doigts pliés près de la joue qui bougent, grand sourire. À vérifier
-beure / boire;1;droite;pouce;joue bas dehors;dedans soi;haut;basculer;;1.3;;Mira què dic : poing, pouce tendu vers la bouche, avant-bras presque vertical, coude en bas : le poignet bascule comme une gourde
+beure / boire;1;droite;bravo;joue bas dehors;dedans soi;haut;basculer;;1.3;;Mira què dic : poing, pouce tendu vers la bouche, avant-bras presque vertical, coude en bas : le poignet bascule comme une gourde
 escoltar / écouter;1;droite;c;oreille;avant;haut;;;1.3;tete penchee;Mira què dic : main en creux derrière l'oreille
 pentinar / coiffer;1;droite;a;tempe dehors;dedans;haut;bas;3;1.4;;Mira què dic : poing à côté de la tête qui descend plusieurs fois, comme un peigne dans les cheveux
 vestir / habiller;1;deux;cinq;poitrine haut;soi;dedans;bas;3;1.4;;Mira què dic : deux mains ouvertes sur la poitrine qui descendent plusieurs fois, comme on lisse un vêtement
@@ -178,7 +178,7 @@ comptar / compter;1;droite;index;bout autre main;bas;gauche;tapoter;3;1.4;;L'ind
 Cantar / chanter;1;droite;cinq;epaule haut dehors;avant;haut;balancer;3;1.6;bouche ouverte;Mira què dic : main ouverte levée à côté de la tête, qui se balance en mesure
 ballar / danser;1;deux;plate;neutre haut;soi;dedans;balancer;3;1.4;sourire;Mira què dic : deux mains devant la poitrine qui se balancent en rythme. À vérifier
 cuinar / cuisiner;1;deux;cinq;neutre;haut;avant;haut;3;1.4;;Mira què dic : deux mains ouvertes paume vers le haut, qui montent et descendent : on fait sauter dans la poêle. À vérifier
-regar / arroser;1;droite;pouce;neutre haut dehors loin;droite;avant;dedans;2;1.6;;Mira què dic : bras tendu, poing pouce vers le bas qui se promène : l'eau qui coule de l'arrosoir
+regar / arroser;1;droite;bravo;neutre haut dehors loin;droite;avant;dedans;2;1.6;;Mira què dic : bras tendu, poing pouce vers le bas qui se promène : l'eau qui coule de l'arrosoir
 Treballar / travailler;1;gauche;poing;neutre;soi;droite;;;0.4;;Mira què dic : poing gauche devant la poitrine
 Treballar / travailler;1;droite;poing;dos autre main haut;dedans;avant;tapoter;3;1.2;;Le poing droit tape plusieurs fois dessus, comme un marteau
 netejar / nettoyer;1;droite;bec;joue;soi;haut;dehors;2;1.2;;Mira què dic : doigts pliés qui frottent la joue vers l'extérieur. À vérifier
@@ -439,7 +439,7 @@ canell / poignet;1;droite;pince;poignet autre main;bas;bas;tapoter;3;1.4;;La mai
 llengua / langue;1;droite;crochet;bouche avant droite;soi;dedans;tapoter;2;1;bouche ouverte;Mira què dic : l'index plié touche la langue
 pastanaga / carotte;1;droite;poing;menton avant;soi;dedans;soi;2;1.2;;Mira què dic : poing levé devant la bouche, comme si on croquait une carotte. À vérifier
 pèsols / petits pois;1;gauche;pince;neutre;dedans;avant;;;1.6;;Mira què dic : la main gauche tient la cosse
-pèsols / petits pois;1;droite;pouce;bout autre main;bas;avant;droite;3;1.6;;Le pouce droit pousse les petits pois le long de la cosse. À vérifier
+pèsols / petits pois;1;droite;bravo;bout autre main;bas;avant;droite;3;1.6;;Le pouce droit pousse les petits pois le long de la cosse. À vérifier
 pa / pain;1;gauche;plate;neutre;haut;dedans;;;1.3;;Mira què dic : main gauche à plat, paume vers le haut
 pa / pain;1;droite;plate;autre main;dedans;avant;tapoter;2;1.3;;La tranche de la main droite coupe deux fois sur la paume gauche
 coliflor / chou-fleur;1;deux;griffe;neutre dehors;dedans;haut;;;0.6;;Mira què dic : deux mains en griffe face à face : le chou
@@ -592,7 +592,7 @@ bar de tapes / bar à tapas;1;droite;f;menton droite;avant;haut;dehors;2;1;;Mira
 4 / quatre;1;droite;quatre;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : quatre doigts levés et écartés, pouce replié.
 5 / cinc;1;droite;cinq;epaule avant;soi;haut;;;1.0;;Mira què dic : main droite levée devant l'épaule, dos de la main vers l'avant : main ouverte, cinq doigts écartés.
 6 / sis;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
-6 / sis;1;droite;pouce;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)
+6 / sis;1;droite;bravo;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)
 7 / set;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
 7 / set;1;droite;l;epaule avant;avant;haut;;;1.1;;la main droite fait 2 : pouce et index levés
 8 / vuit;1;gauche;cinq;neutre haut;avant;haut;;;1.1;;Mira què dic : deux mains, paumes vers l'avant : la main gauche ouverte fait 5
@@ -613,4 +613,4 @@ bar de tapes / bar à tapas;1;droite;f;menton droite;avant;haut;dehors;2;1;;Mira
 15 / quinze;2;droite;cinq;epaule avant;soi;haut;;;0.9;;puis la main s'éloigne et montre 5 (main ouverte, cinq doigts écartés), dos de la main vers l'avant.
 16 / setze;1;droite;index;menton dehors;dedans;haut;;;0.45;;Mira què dic : l'index touche le coin de la bouche, puis on fait 6 à deux mains
 16 / setze;2;gauche;cinq;neutre haut;avant;haut;;;1.1;;la main gauche ouverte fait 5
-16 / setze;2;droite;pouce;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)
+16 / setze;2;droite;bravo;epaule avant;dedans;avant haut;;;1.1;;la main droite fait 1 : le pouce levé (dans la vidéo, paume vers l’avant et pouce vers le milieu ; ici orienté en pouce levé pour qu’il se voie)

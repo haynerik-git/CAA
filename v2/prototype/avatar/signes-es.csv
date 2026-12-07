@@ -326,8 +326,8 @@ buscar / chercher;1;droite;v;poitrine avant;avant;haut;haut;2;1.3;;Spread the Si
 buscar / chercher;1;gauche;v;poitrine avant;avant;haut;bas;2;1.3;;
 parque / parc;1;gauche;l;neutre centre;soi;droite haut;;;0.4;;Spread the Sign : main gauche, index tendu à l'horizontale. À vérifier
 parque / parc;1;droite;c;autre main dessus;bas;avant;cercle;2;1.2;;La main droite creusée tourne au-dessus
-hospital / hôpital;1;droite;pouce;epaule haut;dedans;bas;bas;;0.6;;Spread the Sign : pouce sur l'épaule droite, trait vertical de la croix
-hospital / hôpital;2;droite;pouce;epaule haut;soi;dedans;dehors;;0.6;;Puis trait horizontal : la croix. À vérifier
+hospital / hôpital;1;droite;bravo;epaule haut;dedans;bas;bas;;0.6;;Spread the Sign : pouce sur l'épaule droite, trait vertical de la croix
+hospital / hôpital;2;droite;bravo;epaule haut;soi;dedans;dehors;;0.6;;Puis trait horizontal : la croix. À vérifier
 peluquero / coiffeur;1;deux;v;oreille dehors;dedans;haut;vibrer;3;1.2;;Spread the Sign : deux mains en V près des tempes, comme des ciseaux
 arroz / riz;1;gauche;plate;neutre;droite;haut;;;1.3;;Spread the Sign : main gauche à plat, paume vers la droite
 arroz / riz;1;droite;index;autre main;gauche;haut gauche;bas;2;1.3;;L'index droit frotte la paume gauche en descendant. À vérifier
@@ -455,7 +455,7 @@ aguacate / avocat;1;deux;c;neutre centre;dedans;haut;dehors;;1.4;;Spread the Sig
 zumo de naranja / jus d'orange;1;deux;griffe;neutre haut dehors;dedans;avant;;;0.8;;Spread the Sign : deux mains en griffe tiennent l'orange
 zumo de naranja / jus d'orange;2;gauche;cinq;neutre centre;soi;bas;;;1.4;;Main gauche ouverte en dessous
 zumo de naranja / jus d'orange;2;droite;griffe;neutre centre haut;bas;avant;tourner;2;1.4;;La main droite en griffe au-dessus tourne : presser l'orange. À vérifier
-leche / lait;1;deux;pouce;neutre haut dehors;dedans;avant;bas;3;1.3;;Spread the Sign : les deux poings, pouces levés, montent et descendent (traire)
+leche / lait;1;deux;bravo;neutre haut dehors;dedans;avant;bas;3;1.3;;Spread the Sign : les deux poings, pouces levés, montent et descendent (traire)
 agua / eau;1;droite;plate;bouche;dedans;haut;tapoter;2;1;;Spread the Sign : la main à plat, doigts en haut, touche le côté de la bouche. À vérifier
 coco / noix de coco;1;droite;c;epaule haut avant;dedans;haut;secouer;3;1.3;;Spread the Sign : la main en C à hauteur du visage secoue la noix de coco. À vérifier
 melón / melon jaune;1;gauche;plate;neutre centre haut;bas;droite;;;0.6;;Spread the Sign : les deux mains à plat, paumes en bas, l'une au-dessus de l'autre

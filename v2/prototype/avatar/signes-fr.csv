@@ -155,8 +155,8 @@ se lever;1;droite;v;neutre haut;bas;gauche;;;0.4;;Deux doigts couchés au-dessus
 se lever;2;droite;v;autre main;soi;bas;;;0.8;;Les deux doigts se redressent et se posent debout sur la paume
 danser;1;gauche;plate;neutre avant;haut;droite;;;0.4;;Elix : main gauche à plat, paume vers le haut : la piste
 danser;1;droite;v;autre main haut;soi;bas;balancer;3;1.6;sourire;Deux doigts debout au-dessus de la paume qui se balancent : les jambes qui dansent
-arroser;1;droite;pouce;neutre haut;gauche;avant;;;0.4;;Elix : poing, pouce levé : l'arrosoir
-arroser;2;droite;pouce;neutre haut dehors;droite;avant;dehors;2;1.2;;Le poing bascule, pouce vers le bas, et va vers le côté : on verse l'eau. À vérifier
+arroser;1;droite;bravo;neutre haut;gauche;avant;;;0.4;;Elix : poing, pouce levé : l'arrosoir
+arroser;2;droite;bravo;neutre haut dehors;droite;avant;dehors;2;1.2;;Le poing bascule, pouce vers le bas, et va vers le côté : on verse l'eau. À vérifier
 nettoyer;1;deux;cinq;epaule haut dehors;avant;haut;;;0.4;;Elix : deux mains ouvertes levées de chaque côté. À vérifier
 nettoyer;2;deux;poing;neutre haut dehors;avant;haut;devient poing + bas;;1;;Elles descendent devant la poitrine en se fermant
 ranger;1;droite;plate;neutre haut;bas;gauche;;;0.5;;Elix : deux mains à plat l'une au-dessus de l'autre
@@ -424,15 +424,15 @@ dépanneuse;1;droite;crochet;dos autre main haut;bas;bas;;;0.4;;Index droit en c
 dépanneuse;2;droite;crochet;neutre haut;bas;bas;haut;2;1.2;;Il remonte deux fois : on soulève la voiture. À vérifier
 aujourd'hui;1;deux;plate;neutre haut dehors;haut;avant;;;0.4;;Elix : deux mains à plat, paumes vers le haut, devant le corps
 aujourd'hui;2;deux;plate;neutre dehors;haut;avant;;;0.6;;Elles descendent un peu, d'un coup
-demain;1;droite;pouce;joue dehors;dedans;haut;;;0.4;;Elix : poing près de la joue, pouce levé
-demain;2;droite;pouce;epaule haut avant dehors;dedans;haut;;;0.7;;Le pouce part vers l'avant
+demain;1;droite;bravo;joue dehors;dedans;haut;;;0.4;;Elix : poing près de la joue, pouce levé
+demain;2;droite;bravo;epaule haut avant dehors;dedans;haut;;;0.7;;Le pouce part vers l'avant
 fini;1;deux;cinq;poitrine avant dehors;soi;haut dedans;;;0.4;;Elix : deux mains ouvertes devant la poitrine, paumes vers soi
 fini;2;deux;cinq;neutre avant dehors;bas;avant;;;0.5;;Elles se retournent, paumes vers le bas, et s'écartent vers l'avant
 ne pas aimer;1;droite;plate;poitrine proche;soi;dedans;;;0.5;sourcils froncés;Elix : main à plat sur la poitrine
 ne pas aimer;2;droite;plate;neutre avant dehors;haut;avant dedans;;;0.7;sourcils froncés;Elle s'éloigne et se retourne, paume vers le haut, en rejetant
 mer;1;deux;plate;neutre centre;bas;avant dedans;;;0.4;;Elix : deux mains à plat, paumes vers le bas, côte à côte
 mer;2;deux;plate;neutre dehors;bas;avant dedans;dehors + balancer;;1.2;;Elles s'écartent en ondulant : la surface de l'eau
-kinésithérapie;1;gauche;pouce;neutre centre;dedans;haut;;;;;Elix : pouce gauche levé, fin d'un signe composé. À vérifier
+kinésithérapie;1;gauche;bravo;neutre centre;dedans;avant;;;;;Elix : pouce gauche levé, fin d'un signe composé. À vérifier
 kinésithérapie;1;droite;plate;dos autre main;bas;dedans;cercle;3;1.4;;La main droite masse le dos de la main gauche
 qui;1;droite;index;epaule haut avant;avant;haut;balancer;2;1;sourcils froncés;Elix : index levé à hauteur d'épaule, petit balancement, sourcils froncés
 dentiste;1;droite;crochet;joue bas dehors;soi;dedans;tapoter;2;1.1;;Elix : index crochu au coin de la bouche, comme pour écarter la joue. À vérifier
@@ -490,17 +490,17 @@ salle de bain;1;gauche;poing;poitrine bas;soi;dedans;haut;2;1.4;;
 chambre;1;droite;cinq;joue dehors loin;dedans;haut;;;0.4;;Elix : main ouverte, doigts écartés, à côté de la joue. À vérifier (mouvement)
 chambre;2;droite;cinq;joue dehors loin bas;dedans;haut;;;0.6;;Elle descend un peu
 musée;1;droite;pince;front;soi;haut;;;0.4;;Elix : doigts pincés devant le front. À vérifier
-musée;2;droite;pouce;menton bas avant;soi;haut;;;0.5;;Puis le pouce levé sous le menton
-musée;3;droite;pouce;poitrine haut avant;dedans;haut;;;0.5;;Qui descend vers la poitrine
-garage;1;droite;pouce;cou dehors;soi;haut;;;0.4;;Elix : poing, pouce levé, contre le côté du cou. À vérifier
-garage;2;droite;pouce;poitrine haut dehors;soi;haut;;;0.6;;Il descend un peu
+musée;2;droite;bravo;menton bas avant;soi;haut;;;0.5;;Puis le pouce levé sous le menton
+musée;3;droite;bravo;poitrine haut avant;dedans;haut;;;0.5;;Qui descend vers la poitrine
+garage;1;droite;bravo;cou dehors;dedans;avant;;;0.4;;Elix : poing, pouce levé, contre le côté du cou. À vérifier
+garage;2;droite;bravo;poitrine haut dehors;dedans;avant;;;0.6;;Il descend un peu
 vétérinaire;1;droite;pince;cou;soi;haut;;;0.4;;Elix : doigts pincés sur le cou. À vérifier
 vétérinaire;2;droite;plate;tempe dehors;avant;haut;;;0.5;;Puis main plate levée à côté de la tête, paume en avant
 vétérinaire;3;droite;plate;tempe dehors;avant;haut;devient poing;;0.6;;Elle se ferme
-argenté;1;gauche;pouce;neutre centre;dedans;avant;;;0.3;;Elix : deux mains pouce levé, l'une sur l'autre
-argenté;1;droite;pouce;dos autre main haut;dedans;avant;tapoter;3;1.3;;La main droite frappe plusieurs fois sur la gauche. À vérifier
+argenté;1;gauche;bravo;neutre centre;dedans;avant;;;0.3;;Elix : deux mains pouce levé, l'une sur l'autre
+argenté;1;droite;bravo;dos autre main haut;dedans;avant;tapoter;3;1.3;;La main droite frappe plusieurs fois sur la gauche. À vérifier
 beige;1;droite;plate;menton dessous;bas;gauche;;;0.4;;Elix : main plate sous le menton. À vérifier
-beige;2;droite;pouce;epaule avant;dedans;haut;secouer;2;0.9;;Puis pouce levé devant l'épaule, le poignet tourne
+beige;2;droite;bravo;epaule avant;dedans;haut;secouer;2;0.9;;Puis pouce levé devant l'épaule, le poignet tourne
 confiture;1;gauche;plate;neutre centre;haut;droite;;;1.4;;Elix : main gauche à plat, paume vers le haut
 confiture;1;droite;plate;autre main;bas;avant;soi;2;1.4;;La main droite à plat frotte la paume gauche, comme pour étaler la confiture
 chocolat chaud;1;deux;pince;neutre centre haut;bas;avant;dehors + secouer;;1.2;;Elix : les deux mains en pince se touchent puis s'écartent en tournant (casser la tablette). À vérifier
@@ -768,13 +768,13 @@ kiwi;1;gauche;poing;neutre centre;bas;droite;;;0.4;;Spread the Sign : « kiwi »
 kiwi;1;droite;index;dos autre main;bas;dedans;dedans;2;1.0;;L'index droit glisse sur le dos du poing, en aller-retour. À vérifier
 abricot;1;deux;griffe;neutre centre;dedans;avant;;;0.5;;Spread the Sign : « abricot », les deux mains en griffe se touchent par le bout des doigts : le fruit rond
 abricot;2;deux;griffe;neutre dehors haut;haut;avant;;;0.8;;Les mains tournent et s'écartent : on ouvre le fruit en deux. À vérifier
-1 / un;1;droite;pouce;epaule avant;dedans;bas;;;1.2;;Spread the Sign : poing, pouce levé, devant l'épaule
+1 / un;1;droite;bravo;epaule avant;dedans;bas;;;1.2;;Spread the Sign : poing, pouce levé, devant l'épaule
 2 / deux;1;droite;l;epaule avant;avant;haut;;;1.2;;Spread the Sign : pouce et index tendus (le pouce compte), paume vers l'avant
 3 / trois;1;droite;troisp;epaule avant;avant;haut;;;1.2;;Spread the Sign : pouce, index et majeur tendus, paume vers l'avant
 4 / quatre;1;droite;quatre;epaule avant;avant;haut;;;1.2;;Spread the Sign : quatre doigts écartés, pouce replié, paume vers l'avant
 5 / cinq;1;droite;cinq;epaule avant;avant;haut;;;1.2;;Spread the Sign : main ouverte, cinq doigts écartés, paume vers l'avant
 6 / six;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et poing droit pouce levé (un)
-6 / six;1;droite;pouce;neutre haut droite droite;dedans;bas;;;1.4;;
+6 / six;1;droite;bravo;neutre haut droite droite;dedans;bas;;;1.4;;
 7 / sept;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite pouce + index (deux)
 7 / sept;1;droite;l;neutre haut droite droite;avant;haut;;;1.4;;
 8 / huit;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite pouce + index + majeur (trois)
@@ -782,8 +782,8 @@ abricot;2;deux;griffe;neutre dehors haut;haut;avant;;;0.8;;Les mains tournent et
 9 / neuf;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;1.4;;Spread the Sign : deux mains levées : main gauche ouverte (cinq) et main droite quatre doigts, pouce replié (quatre)
 9 / neuf;1;droite;quatre;neutre haut droite droite;avant;haut;;;1.4;;
 10 / dix;1;deux;f;neutre haut dehors;avant;haut;;;1.4;;Spread the Sign : deux mains levées côte à côte, pouce et index en anneau, trois autres doigts tendus. À vérifier
-11 / onze;1;droite;pouce;neutre haut;bas;dehors;;;0.4;;Spread the Sign : poing pouce tendu, d'abord à plat devant soi
-11 / onze;2;droite;pouce;epaule haut avant;dedans;bas;;;1;;puis la main pivote et monte à côté du menton, pouce levé. À vérifier
+11 / onze;1;droite;bravo;neutre haut;dehors;avant;;;0.4;;Spread the Sign : poing pouce tendu, d'abord à plat devant soi
+11 / onze;2;droite;bravo;epaule haut avant;dedans;avant;;;1;;puis la main pivote et monte à côté du menton, pouce levé. À vérifier
 12 / douze;1;droite;l;neutre haut;bas;dedans;;;0.4;;Spread the Sign : pouce et index tendus, d'abord à plat devant soi
 12 / douze;2;droite;l;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, index levé. À vérifier
 13 / treize;1;droite;troisp;neutre haut;bas;dedans;;;0.4;;Spread the Sign : pouce, index et majeur tendus, d'abord à plat devant soi
@@ -793,6 +793,6 @@ abricot;2;deux;griffe;neutre dehors haut;haut;avant;;;0.8;;Les mains tournent et
 15 / quinze;1;droite;cinq;neutre haut;bas;dedans;;;0.4;;Spread the Sign : main ouverte doigts écartés, d'abord à plat devant soi
 15 / quinze;2;droite;cinq;epaule haut avant;soi;haut;;;1;;puis la main pivote et monte à côté du menton, doigts levés. À vérifier
 16 / seize;1;gauche;cinq;neutre haut gauche gauche;avant;haut;;;0.8;;Spread the Sign : la forme de six (main gauche ouverte, poing droit pouce levé)
-16 / seize;1;droite;pouce;neutre haut droite droite;dedans;bas;;;0.8;;
+16 / seize;1;droite;bravo;neutre haut droite droite;dedans;bas;;;0.8;;
 16 / seize;2;gauche;cinq;neutre haut gauche gauche;avant;haut;hocher;2;1.2;;puis les deux mains basculent deux fois vers l'avant et le bas. À vérifier
-16 / seize;2;droite;pouce;neutre haut droite droite;dedans;bas;hocher;2;1.2;;
+16 / seize;2;droite;bravo;neutre haut droite droite;dedans;bas;hocher;2;1.2;;
