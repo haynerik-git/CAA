@@ -20,6 +20,8 @@ export const FORMES = {
   poing: { d: [C, C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
   a: { d: [C, C, C, C], ecart: 0, pouce: [12, 5, -70, 0, 0] },
   pouce: { d: [C, C, C, C], ecart: 0, pouce: [12, -5, -70, 0, 0] },
+  // main à plat, doigts serrés, pouce tendu à l'écart (à angle droit des doigts)
+  platep: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0, pouce: [-52, 0, -70, 0, 0] },
   // pouce levé comme l'émoticône 👍 : poing bien fermé, pouce tendu à angle droit des doigts
   bravo: { d: [[90, 105, 70], [90, 105, 70], [90, 105, 70], [90, 105, 70]], ecart: 0, pouce: [-52, 0, -70, 0, 0] },
   index: { d: [[0, 0, 0], C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
@@ -55,7 +57,7 @@ export const FORMES = {
 const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
   '1': 'index', doigt: 'index', deux: 'v', '2': 'v', paix: 'v', 'deux serres': 'u', '3': 'trois', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
   pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet',
-  telephone: 'y', 'pouce leve': 'pouce', super: 'bravo', like: 'bravo', pouce_en_l_air: 'bravo', 'pouce en l air': 'bravo', 'poing pouce leve': 'bravo', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', '4': 'quatre', 'trois avec pouce': 'troisp', 'pouce index majeur': 'troisp', 'l crochu': 'lcrochet', 'l crochet': 'lcrochet', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
+  telephone: 'y', 'pouce leve': 'pouce', super: 'bravo', 'plate pouce': 'platep', 'plate pouce leve': 'platep', 'main plate pouce leve': 'platep', 'plate pouce ecarte': 'platep', 'pouce ecarte': 'platep', like: 'bravo', pouce_en_l_air: 'bravo', 'pouce en l air': 'bravo', 'poing pouce leve': 'bravo', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', '4': 'quatre', 'trois avec pouce': 'troisp', 'pouce index majeur': 'troisp', 'l crochu': 'lcrochet', 'l crochet': 'lcrochet', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
 
 /** Lieux : position du milieu de la paume, pour la main droite (la gauche est symétrique).
  *  x vers la gauche du personnage, y vers le haut, z vers l'avant (vers l'enfant qui regarde). */
