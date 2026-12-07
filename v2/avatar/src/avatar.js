@@ -373,7 +373,9 @@ export class Avatar {
     const back = 0.45 / sp;
     // enchaînements : des étapes sans mouvement propre qui se suivent sont des points de passage d'une
     // même trajectoire, la main ne s'arrête qu'au début et à la fin (comme un signeur qui enchaîne)
-    const runs = []; const still = (g) => !Object.values(g.st.hands).some((h) => h.mouvement && h.mouvement.length);
+    // seules les étapes courtes (durée < 0,3 s) sont des points de passage : une étape plus longue est une pose
+    // où la main arrive et reste (précision : main posée sur la bouche, sur la poitrine…)
+    const runs = []; const still = (g) => !Object.values(g.st.hands).some((h) => h.mouvement && h.mouvement.length) && g.st.duree && g.st.duree < 0.3;
     for (let a = 0; a < segs.length;) {
       let b = a; while (b + 1 < segs.length && still(segs[b]) && still(segs[b + 1])) b++;
       if (b > a) {

@@ -124,7 +124,7 @@ export function bestElbow(S, W, q, side, upper, fore, pole, coude = 0, hint = nu
     const top = hint ? S.y + 0.03 : Math.max(S.y - 0.1 + coude * 0.1, minY + 0.04);
     if (E.y > top) c += ((E.y - top) * 1200) ** 2;
     // un coude bas fatigue moins : à confort égal du poignet, le corps garde le coude en bas (pas pour un coude levé demandé)
-    if (!hint) c += (1 - coude) * 1500 * Math.max(0, E.y - Math.max(S.y - 0.3, minY));
+    if (!hint) c += (1 - coude) * 2600 * Math.max(0, E.y - Math.max(S.y - 0.3, minY));
     // le coude ne passe pas devant le milieu du corps (devant le cou, le visage)
     const mid = E.x * sideSign(side); if (mid > -0.07) c += ((mid + 0.07) * 900) ** 2;
     const out = -E.x * sideSign(side) - 0.36 - coude * 0.12; if (out > 0) c += (out * 1500) ** 2; // coude très écarté du corps

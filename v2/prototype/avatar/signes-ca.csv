@@ -3,20 +3,32 @@ voler / vouloir;1;droite;plate;poitrine proche;soi;haut gauche;;;0.35;;Mira què
 voler / vouloir;2;droite;c;ventre proche;soi;haut gauche;;;0.7;bouche o;Elle glisse vers le bas en se refermant un peu
 jugar / jouer;1;droite;plate;poitrine bas centre gauche avant;soi;haut gauche;vibrer;2;1.3;;Mira què dic : avant-bras croisés en X devant le bas de la poitrine, mains ouvertes vers le haut, la droite devant
 jugar / jouer;1;gauche;plate;poitrine bas centre droite;soi;haut droite;vibrer;2;1.3;;
-escola / école;1;gauche;plate;neutre centre;haut;avant;;;0.3;;Mira què dic : main gauche à plat, paume vers le haut
-escola / école;1;droite;plate;neutre haut centre;gauche;haut;;;0.3;;Main droite verticale au-dessus
-escola / école;2;droite;plate;autre main;bas;gauche;tapoter;2;1.2;;Elle descend et tape deux fois dans la paume gauche
+escola / école;1;deux;plate;poitrine haut avant centre dehors;bas dedans;haut dedans;;;0.35;;Mira què dic : les deux mains font un toit (maison)
+escola / école;2;deux;plate;poitrine avant dehors;dedans;haut;bas;;0.4;;Puis descendent comme des murs
+escola / école;3;deux;c;neutre;haut;avant;haut;2;1.1;;Puis les mains en coupe, paumes vers le haut, devant le corps, rebondissent deux fois
 casa / maison;1;deux;plate;poitrine haut avant centre dehors;bas dedans;haut dedans;;;1.2;;Mira què dic : les deux mains font un toit, tenu sans bouger
-cotxe / voiture;1;droite;poing;neutre haut;dedans;avant;haut;2;1.4;;Mira què dic : deux poings tiennent un volant
-cotxe / voiture;1;gauche;poing;neutre haut;dedans;avant;bas;2;1.4;;Ils montent et descendent en alternance
+cotxe / voiture;1;droite;poing;poitrine avant dehors haut;dedans;haut avant;;;0.2;;Mira què dic : deux poings sur le volant, qui montent et descendent un peu, en alternance
+cotxe / voiture;1;gauche;poing;poitrine avant dehors;dedans;haut avant;;;0.2;;
+cotxe / voiture;2;droite;poing;poitrine avant dehors;dedans;haut avant;;;0.2;;
+cotxe / voiture;2;gauche;poing;poitrine avant dehors haut;dedans;haut avant;;;0.2;;
+cotxe / voiture;3;droite;poing;poitrine avant dehors haut;dedans;haut avant;;;0.2;;
+cotxe / voiture;3;gauche;poing;poitrine avant dehors;dedans;haut avant;;;0.2;;
+cotxe / voiture;4;droite;poing;poitrine avant dehors;dedans;haut avant;;;0.2;;
+cotxe / voiture;4;gauche;poing;poitrine avant dehors haut;dedans;haut avant;;;0.2;;
 autobús / bus;1;deux;plate;poitrine haut loin centre dehors;dedans avant;haut dedans;;;1.2;;Mira què dic : les deux mains à plat jointes en pointe devant le visage
-tren / train;1;droite;poing;neutre;dedans;avant;cercle;2;1.3;;Mira què dic : poing qui tourne comme une roue
+tren / train;1;droite;poing;poitrine avant dehors dehors;dedans;avant;cercle;3;1.6;;Mira què dic : poing sur le côté, à hauteur de poitrine, qui tourne comme une roue
 avió / avion;1;droite;y;tempe haut dehors;avant;haut;avant;1;1;;Mira què dic : main en Y levée, qui avance
-bicicleta / vélo;1;deux;a;neutre haut dehors;dedans;avant;cercle;2;1.4;;Mira què dic : deux mains qui pédalent
-vaixell / bateau;1;deux;plate;neutre centre dehors;dedans haut;avant;avant + balancer;2;1.4;;Mira què dic : la coque qui avance sur les vagues
-camió / camion;1;droite;plate;bouche avant;soi;haut;;;0.4;;Mira què dic : main près de la bouche
-camió / camion;2;droite;poing;neutre haut;dedans;avant;haut;2;1.2;;puis les deux poings tiennent le volant
-camió / camion;2;gauche;poing;neutre haut;dedans;avant;bas;2;1.2;;
+bicicleta / vélo;1;droite;l;poitrine avant;dedans;avant dedans;cercle;2;1.6;;Mira què dic : deux mains en L (pouce levé, index devant), l'une juste au-dessus de l'autre, qui pédalent
+bicicleta / vélo;1;gauche;l;poitrine bas avant;dedans;avant dedans;cercle;2;1.6;;
+vaixell / bateau;1;droite;plate;poitrine haut avant;bas;dedans avant;avant + balancer;2;1.4;;Mira què dic : mains à plat devant la poitrine, doigts vers le milieu, l'une sur l'autre, qui avancent en ondulant
+vaixell / bateau;1;gauche;plate;poitrine haut avant dessous;bas;dedans avant;avant + balancer;2;1.4;;
+camió / camion;1;droite;plate;bouche bas;soi;haut;;;0.4;;Mira què dic : main à plat sur la bouche
+camió / camion;2;droite;c;epaule avant dehors haut;avant dedans;haut;;;0.25;;Puis les deux mains en C tiennent un grand volant, qui tourne un peu
+camió / camion;2;gauche;c;epaule avant dehors;avant dedans;haut;;;0.25;;
+camió / camion;3;droite;c;epaule avant dehors;avant dedans;haut;;;0.25;;
+camió / camion;3;gauche;c;epaule avant dehors haut;avant dedans;haut;;;0.25;;
+camió / camion;4;droite;c;epaule avant dehors haut;avant dedans;haut;;;0.25;;
+camió / camion;4;gauche;c;epaule avant dehors;avant dedans;haut;;;0.25;;
 moto;1;deux;poing;neutre haut dehors;bas;avant;;;0.3;;Mira què dic : deux poings sur le guidon
 moto;2;droite;poing;neutre haut dehors;bas;avant;secouer;3;1.2;;La main droite tourne la poignée
 helicòpter / hélicoptère;1;gauche;index;neutre centre haut;dedans;haut;;;;;Mira què dic : comme en LSF, plus haut
@@ -28,8 +40,8 @@ ajudar / aider;1;gauche;plate;neutre haut centre;haut;avant;;;0.3;;Mira què dic
 ajudar / aider;1;droite;plate;autre main dessous;haut;avant;;;0.3;;
 ajudar / aider;2;gauche;plate;neutre haut centre loin;haut;avant;;;0.7;;Elles avancent ensemble
 ajudar / aider;2;droite;plate;autre main dessous;haut;avant;;;0.7;;
-donar / donner;1;droite;pince;epaule avant;haut;avant;;;0.3;;Mira què dic : main en pince près de l'épaule
-donar / donner;2;droite;pince;neutre loin dehors;haut;avant;;;0.6;;Elle s'avance pour donner
+donar / donner;1;droite;pince;poitrine avant;haut;avant;;;0.35;;Mira què dic : main en pince près de la poitrine
+donar / donner;2;droite;pince;neutre loin dehors;haut;avant;;;0.6;;Elle part vers l'avant et vers l'extérieur
 obrir / ouvrir;1;deux;plate;neutre;avant;haut;;;0.35;;Mira què dic : deux mains à plat côte à côte
 obrir / ouvrir;2;droite;plate;neutre dehors loin;dedans;haut;;;0.6;;La main droite s'ouvre comme une porte
 rentar / laver;1;droite;cinq;joue;soi;haut;cercle;2;1.2;;Mira què dic : main ouverte qui frotte la joue
