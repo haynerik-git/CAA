@@ -340,6 +340,14 @@ export class Avatar {
           const k = 0.5 - 0.5 * Math.cos(2 * Math.PI * n * u + P);
           shape = mixShape(shape, shapeOf(open ? 'poing' : 'cinq'), k); break;
         }
+        case 'demi cercle haut': case 'demi cercle milieu': case 'demi cercle bas': { // demi-cercle devant le corps (rayon 12 cm), par l'extérieur
+          // angle dans le plan face à l'enfant : 0 = côté extérieur, 90° = en haut, 180° = vers le milieu du corps, -90° = en bas
+          const [a0, a1] = { 'demi cercle haut': [90, -90], 'demi cercle milieu': [180, 0], 'demi cercle bas': [-90, 90] }[m.type];
+          const k = reps > 1 ? 0.5 - 0.5 * Math.cos(Math.PI * reps * u + P) : ease(u), a = lerp(a0, a1, k) * D2R, R = 0.12;
+          // depuis le milieu : le cercle est décalé vers l'extérieur pour que la main parte du milieu du corps sans le dépasser
+          const shift = m.type === 'demi cercle milieu' ? Math.max(0, R + 0.012 - Math.abs(pc.x)) : 0;
+          pc.add(V(-sideSign(side) * (R * Math.cos(a) + shift), R * Math.sin(a), 0)); break;
+        }
         case 'gauche droite': case 'droite gauche': { // traverser tout l'espace devant le corps (gauche / droite du personnage)
           let t = m.type; if (h.miroir) t = t === 'gauche droite' ? 'droite gauche' : 'gauche droite';
           const from = t === 'gauche droite' ? 0.2 : -0.2, k = reps > 1 ? 0.5 - 0.5 * Math.cos(Math.PI * reps * u + P) : ease(u);
