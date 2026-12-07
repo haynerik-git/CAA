@@ -190,6 +190,8 @@ export function parseSigns(text) {
       if (w === 'aucun' || w === 'rien' || w === 'immobile') continue;
       // nombre de fois propre à ce mouvement : « ouvrir fermer x3 » (sinon la colonne repetitions)
       let n = null; const nm = w.match(/^(.+?)\s+x\s*(\d+)$/); if (nm) { w = nm[1]; n = Math.min(20, Math.max(1, +nm[2])); }
+      // sens du premier mouvement inversé : « hocher inverse »
+      let inv = false; const im = w.match(/^(.+?)\s+(inverse|inverser|a l envers)$/); if (im) { w = im[1]; inv = true; }
       const before = mv.length;
       let m;
       if ((m = w.match(/^(?:vers|jusqu a|jusqu au) (.+)$/))) {
@@ -207,6 +209,7 @@ export function parseSigns(text) {
       const k = MOUVEMENTS.includes(w) ? w : MOUV_ALIAS[w];
       if (k) mv.push({ type: k }); else bad(`mouvement inconnu « ${w} »`);
       if (n && mv.length > before) mv[mv.length - 1].n = n;
+      if (inv && mv.length > before) mv[mv.length - 1].inv = true;
     }
     h.mouvement = mv;
     const rep = get(r, 'repetitions').replace(',', '.'); if (rep) { const n = parseFloat(rep); if (n > 0 && n <= 20) h.reps = n; else bad(`répétitions « ${rep} » : un nombre de 1 à 20`); }

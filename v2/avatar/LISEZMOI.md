@@ -75,6 +75,8 @@ regarde), `soi` (vers le personnage), `gauche`, `droite` (celles du personnage),
   2 fois = aller et retour ;
 - nombre de fois propre à un mouvement : `x` et le nombre après lui, ex. `ouvrir fermer x4 + gauche droite` = la main
   s'ouvre et se ferme 4 fois pendant une seule traversée (sinon la colonne `repetitions` vaut pour tous) ;
+- sens du premier mouvement du poignet inversé : `inverse` après lui, ex. `hocher inverse` (plier le poignet vers le haut
+  d'abord), `secouer inverse x2` ;
 - `alterne` (avec `deux`) : la seconde main fait le même mouvement décalé d'un demi-cycle (« en alternance ») ;
 - `hocher` : le poignet se plie vers le bas et revient ;
 - `basculer` : la main penche vers le visage, comme un verre qu'on boit ;

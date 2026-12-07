@@ -303,23 +303,23 @@ export class Avatar {
     for (const m of h.mouvement || []) {
       const ax = axes(q);
       // nombre de fois propre au mouvement (m.n), sinon celui de l'étape
-      const hh = m.n ? { ...h, reps: m.n } : h, reps = hh.reps || 1;
+      const hh = m.n ? { ...h, reps: m.n } : h, reps = hh.reps || 1, S = m.inv ? -1 : 1; // S : sens inversé
       switch (m.type) {
         case 'tourner': { // les pales : un poignet ne fait pas de tours complets ; la main pivote à plat
           // d'un côté à l'autre pendant que la paume décrit un petit cercle (ce que font les signeurs)
           const n = hh.reps || 3; const a = 2 * Math.PI * n * u + P, k = Math.min(1, u * 6, (1 - u) * 6);
-          q = new Quaternion().setFromAxisAngle(ax.z, 0.95 * Math.sin(a) * k).multiply(q);
-          pc.add(ax.x.clone().multiplyScalar(0.03 * Math.cos(a) * k)).add(ax.y.clone().multiplyScalar(0.03 * Math.sin(a) * k)); break;
+          q = new Quaternion().setFromAxisAngle(ax.z, S * 0.95 * Math.sin(a) * k).multiply(q);
+          pc.add(ax.x.clone().multiplyScalar(0.03 * Math.cos(a) * k)).add(ax.y.clone().multiplyScalar(S * 0.03 * Math.sin(a) * k)); break;
         }
-        case 'balancer': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.z, 0.6 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
-        case 'secouer': { const n = hh.reps || 3; q = new Quaternion().setFromAxisAngle(ax.y, 0.7 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
+        case 'balancer': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.z, S * 0.6 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
+        case 'secouer': { const n = hh.reps || 3; q = new Quaternion().setFromAxisAngle(ax.y, S * 0.7 * Math.sin(2 * Math.PI * n * u + P)).multiply(q); break; }
         case 'vibrer': { const n = (hh.reps || 1) * 8; pc.add(ax.x.clone().multiplyScalar(0.008 * Math.sin(2 * Math.PI * n * u + P))); break; }
         case 'tapoter': { const n = hh.reps || 2; pc.add(ax.z.clone().multiplyScalar(-0.045 * Math.abs(Math.sin(Math.PI * n * u + P / 2)))); break; }
         case 'cercle': { const n = hh.reps || 1; const a = 2 * Math.PI * n * u + P; pc.add(V(0.05 * Math.sin(a) * (side === 'd' ? -1 : 1), 0.05 * (Math.cos(a) - 1), 0)); break; }
         case 'basculer': { // comme un verre qu'on penche vers la bouche : le haut de la main part vers le visage
-          q = new Quaternion().setFromAxisAngle(V(1, 0, 0), -1.0 * ease(Math.max(0, (u - 0.25) / 0.75))).multiply(q); break;
+          q = new Quaternion().setFromAxisAngle(V(1, 0, 0), -S * 1.0 * ease(Math.max(0, (u - 0.25) / 0.75))).multiply(q); break;
         }
-        case 'hocher': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.x, 0.45 * Math.sin(Math.PI * n * u + P / 2) ** 2).multiply(q); break; }
+        case 'hocher': { const n = hh.reps || 2; q = new Quaternion().setFromAxisAngle(ax.x, S * 0.45 * Math.sin(Math.PI * n * u + P / 2) ** 2).multiply(q); break; }
         case 'tracer j': { // le petit doigt dessine un J : descente puis crochet vers le milieu du corps, la main tourne
           const a = ease(Math.min(1, u * 1.8)), b = ease(Math.max(0, (u - 0.45) / 0.55));
           pc.add(V(0.045 * b * sideSign(side), -0.07 * a + 0.03 * b, 0));
