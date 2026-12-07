@@ -220,6 +220,9 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 @keyframes pres{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .cap{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;font-size:clamp(24px,5vw,38px);color:#17181c;text-shadow:0 2px 0 #fff}
 .stage.vid .cap{color:#fff;text-shadow:0 2px 6px #000}
+.bulle{display:none;position:absolute;right:2%;top:14%;max-width:38%;background:#fff;border:3px solid #17181c;border-radius:22px;padding:10px 14px;font-weight:700;font-size:clamp(18px,3.6vw,30px);line-height:1.2;color:#17181c;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.12);word-break:break-word;z-index:2}
+.bulle::after{content:'';position:absolute;left:-16px;top:58%;border:9px solid transparent;border-right:14px solid #17181c}
+.bulle.on{display:block}.bulle .sy{opacity:.35;transition:opacity .15s,color .15s}.bulle .sy.now{opacity:1;color:var(--say)}.bulle .sep{opacity:.35;padding:0 .15em}
 .nosign{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:14px;color:#5b5f69}
 .seq{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .seq .chip{opacity:.45;transition:opacity .2s}.seq .chip.now{opacity:1}.seq .chip.now img,.seq .chip.now .sym{outline:3px solid var(--say);outline-offset:2px}
@@ -395,6 +398,7 @@ details.trad label{margin-top:8px}
         <div class="card" id="card"></div>
       </div>
       <div class="cap" id="cap"></div>
+      <div class="bulle" id="bulle" aria-hidden="true"></div>
       <div class="nosign" id="nosign"></div>
     </div>
     <div class="seq" id="seq"></div>
@@ -434,6 +438,8 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
     <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
+    <div class="row"><label>Bulle des syllabes (avatar dessiné) : va - che, ou exagérée vvvvaaaa ---- cccchhhheeee</label><div class="seg" id="syl"></div></div>
+    <div class="row" id="sxrow"><label>Syllabes exagérées : chaque lettre répétée</label><div class="seg" id="sx"></div></div>
     <div class="row"><label>Personnage de l'avatar 3D (un personnage réaliste se télécharge une fois, 5 Mo)</label><div class="seg" id="perso"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
@@ -468,7 +474,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'reel',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'reel',syl:'non',sx:4,lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -746,6 +752,8 @@ seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
 seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
 const PERSO_OPTS=[['reel','Garçon, pull bleu'],['garcon2','Garçon, t-shirt orange'],['fille','Fille, t-shirt rose'],['fille2','Fille, foulard'],['dessin','Dessiné (sans modèle 3D, plus léger)']];
 seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());
+const drawSx=()=>{$('sxrow').hidden=set.syl!=='exa'};
+seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl',drawSx);seg('sx',[[2,'2 fois'],[3,'3 fois'],[4,'4 fois'],[5,'5 fois']],'sx');drawSx();
 /* langues : celles de la base de données (table lang), envoyées avec le tableau */
 function drawLangs(ls){const N={fr:'Français',es:'Español',ca:'Català',en:'English',de:'Deutsch',it:'Italiano',pt:'Português',eu:'Euskara',gl:'Galego'};
   seg('lg',ls.map(l=>[l,N[l]||l]),'lg',()=>{set.voice='';loadVoices();drawSignCount();drawVoice();warm()})}
@@ -792,23 +800,59 @@ function avatarLib(){const lg=set.lg;
 let GL=null;const canGL=()=>{if(GL===null)try{const c=document.createElement('canvas');GL=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){GL=false}return GL};
 const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of [L(w),w[set.lg]])if(k){const s=AVS.signs.get(AVS.m.norm(k));if(s)return s}return null};
 let run=0,vurl=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
+/* ---------- bulle des syllabes (avatar dessiné) ----------
+   Découpage simple, à l'écrit : groupes de voyelles séparés par les consonnes ; une consonne seule va avec la
+   syllabe suivante, deux consonnes se partagent (sauf ch, ph, gn, qu, gu, th, ll, ny et bl, br, cr, dr, fl, fr, gl,
+   gr, pl, pr, tr, vr qui restent ensemble). vache -> va-che, papillon -> pa-pi-llon, voiture -> voi-tu-re. */
+const SYL_V='aeiouyàâäáéèêëíìîïóòôöúùûüœæ',SYL_KEEP=/^(ch|ph|gn|qu|gu|th|ll|ny|rr|tx|[bcdfgkptv][lr])$/;
+function syllabes(word){
+  const out=[];
+  for(const w of String(word).split(/(\s+|-)/)){if(!w.trim()||w==='-'){continue}
+    const lo=w.toLowerCase(),isV=(i)=>SYL_V.includes(lo[i])&&!(lo[i]==='u'&&i>0&&(lo[i-1]==='q'||(lo[i-1]==='g'&&'eéèêiî'.includes(lo[i+1]||''))));
+    const groups=[];let i=0;
+    while(i<lo.length){let j=i;while(j<lo.length&&!isV(j))j++;const cons=w.slice(i,j);let k=j;while(k<lo.length&&isV(k))k++;groups.push([cons,w.slice(j,k)]);i=k}
+    // groups : [consonnes avant, voyelles] ; le dernier peut n'avoir que des consonnes (fin de mot)
+    const syl=[];let pend='';
+    groups.forEach(([c,v],n)=>{
+      if(!v){if(syl.length)syl[syl.length-1]+=c;else syl.push(c);return}
+      if(n===0||!syl.length){syl.push(pend+c+v);pend='';return}
+      let keep=c.length;
+      if(c.length===1)keep=0;else if(c.length>=2){const last2=c.slice(-2).toLowerCase();keep=SYL_KEEP.test(last2)?c.length-2:c.length-1}
+      syl[syl.length-1]+=c.slice(0,keep);syl.push(c.slice(keep)+v)});
+    if(syl.length)out.push(...syl)}
+  return out.length?out:[String(word)];
+}
+/* chaque son étiré : une lettre (ou une lettre doublée, « ll ») répétée n fois */
+const exagere=(sy,n)=>sy.replace(/(\p{L})\1*/gu,(m,ch)=>ch.repeat(n));
+/* affiche la bulle pour un mot ; les syllabes s'allument l'une après l'autre pendant dur secondes */
+let bulleT=[];
+function bulle(word,dur){const b=$('bulle');bulleT.forEach(clearTimeout);bulleT=[];
+  if(set.syl==='non'||!word){b.classList.remove('on');return}
+  const sy=syllabes(word),ex=set.syl==='exa',sep=ex?'----':'-';
+  b.innerHTML=sy.map((x,i)=>`${i?`<span class="sep">${sep}</span>`:''}<span class="sy">${esc(ex?exagere(x,+set.sx||4):x)}</span>`).join(' ');b.classList.add('on');
+  const el=[...b.querySelectorAll('.sy')],step=Math.max(0.25,dur)/el.length;
+  el.forEach((e,i)=>bulleT.push(setTimeout(()=>{el.forEach((x)=>x.classList.toggle('now',x===e))},i*step*1000)));
+}
+function bulleOff(){bulleT.forEach(clearTimeout);bulleT=[];$('bulle').classList.remove('on')}
 async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me=++run;$('signs').classList.add('on');
   try{await avatarLib()}catch(e){}if(me!==run)return;
   $('seq').innerHTML=seq.map(chipHTML).join('');const chips=[...$('seq').children],stage=$('stage'),v=$('sv');
   for(let i=0;i<seq.length&&me===run;i++){const w=seq[i];chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
-    $('cap').textContent=words[i]||L(w);const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
+    $('cap').textContent=words[i]||L(w);bulleOff();const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
     const voice=speakWord(words[i],w);
     /* un mot qui a les deux : l'avatar ou la vidéo filmée d'abord, selon le réglage */
     if(b&&!(a&&set.sgo!=='video')){stage.classList.add('vid');$('nosign').textContent='';
       if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;v.playbackRate=set.sv;
       try{await v.play();await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){await Promise.all([voice,wait(1500)])}}
     else if(a){stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';
-      try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);await Promise.all([voice,av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
+      try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);
+        if(set.perso==='dessin'){const C=av.compile(a,set.sv);bulle(words[i]||L(w),C.end*0.85)}else bulleOff();
+        await Promise.all([voice,av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
     await wait(80)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
-function closeSigns(){run++;if(AVS.av)AVS.av.stop();try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
+function closeSigns(){run++;bulleOff();if(AVS.av)AVS.av.stop();try{syn&&syn.cancel()}catch(e){}$('signs').classList.remove('on');$('sv').pause();if(set.scan&&!EDIT)startScan()}
 $('replay').onclick=()=>showSigns();$('sclose').onclick=closeSigns;
 $('signs').addEventListener('click',e=>{if(e.target.id==='signs')closeSigns()});
 let WORDS=[];
@@ -1105,7 +1149,9 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
     box.innerHTML=`<p class="muted">${has?'Signe filmé, gardé sur cette tablette.':'Pas encore filmé : 2 à 3 secondes, cadré buste et mains, fond uni.'}${d?' L\'avatar 3D connaît ce signe.':''}</p>`+
       `<div class="etabs" style="margin-top:8px">${has||d?'<button data-s="play">Voir</button>':''}<button data-s="rec">${has?'Remplacer':'Filmer / importer'}</button>${has?'<button data-s="del">Supprimer</button>':''}</div>`+
       (d?`<p class="lab" style="margin-top:10px">Personnage de l'avatar</p><div class="seg" id="wperso"></div>`:'');
-    if(d)seg('wperso',PERSO_OPTS,'perso',()=>{seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());avatarOffline()})};
+    if(d)seg('wperso',PERSO_OPTS,'perso',()=>{seg('perso',PERSO_OPTS,'perso',()=>avatarOffline());
+const drawSx=()=>{$('sxrow').hidden=set.syl!=='exa'};
+seg('syl',[['non','Non'],['syl','Syllabes'],['exa','Exagérées']],'syl',drawSx);seg('sx',[[2,'2 fois'],[3,'3 fois'],[4,'4 fois'],[5,'5 fois']],'sx');drawSx();avatarOffline()})};
   drawSign();
   $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||pick(b))return;const a=b.dataset.a;
     if(b.dataset.s){const k=b.dataset.s;
