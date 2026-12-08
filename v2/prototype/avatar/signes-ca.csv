@@ -205,8 +205,23 @@ samarreta / tee-shirt;1;deux;pince;poitrine haut dehors proche;bas;avant;;;0.4;;
 samarreta / tee-shirt;2;deux;pince;poitrine haut dehors avant;bas;avant;;;0.8;;et le tirent un peu vers l'avant
 estel / cerf-volant;1;deux;l;tete avant;avant;haut;;;0.6;;Mira què dic : deux mains en L au-dessus du visage, les index se touchent : la pointe du cerf-volant
 estel / cerf-volant;2;deux;l;neutre haut dehors;avant;haut;;;0.8;;Elles descendent en s'écartant : elles dessinent le losange. À vérifier
-gris / gris;1;droite;v;poitrine haut;soi;haut;balancer;2;1.2;;Mira què dic : main en V contre le haut de la poitrine, qui pivote un peu. À vérifier
-lila / lilas;1;droite;bec;poitrine haut gauche;soi;haut;tapoter;2;1.2;;Mira què dic : main en bec sur le haut de la poitrine, à gauche. À vérifier
+vermell / rouge;1;droite;index;menton;dedans;haut;ouvrir fermer x3;;1.1;;Mira què dic, revu image par image (0,08 s) : index sur les lèvres, il se replie en poing contre le menton et se redresse, trois fois
+blau / bleu;1;droite;bec;joue bas;dedans;haut;;;0.4;;Mira què dic, revu image par image (0,08 s) : bout des doigts pliés contre la joue
+blau / bleu;2;droite;cinq;neutre haut avant;avant;bas;agiter doigts;;0.8;;La main descend devant l'épaule, doigts vers le bas qui remuent
+groc / jaune;1;droite;l;tempe dehors bas;dedans;haut;ouvrir fermer x3;;1.1;;Mira què dic, revu image par image (0,08 s) : L à côté de la tempe, l'index se plie vers la tempe et se redresse
+verd / vert;1;droite;v;poitrine haut gauche avant;soi;haut gauche;;;1;;Mira què dic, revu image par image (0,08 s) : V tenu devant le haut de la poitrine, sans la toucher
+gris / gris;1;droite;v;poitrine haut gauche;soi;haut gauche;agiter doigts x3;;1.1;;Mira què dic, revu image par image (0,08 s) : V contre le haut de la poitrine, les doigts se plient tour à tour (surtout le majeur)
+blanc / blanc;1;droite;griffe;poitrine;haut;gauche;;;0.4;;Mira què dic, revu image par image (0,08 s) : doigts pliés devant la poitrine
+blanc / blanc;2;droite;cinq;epaule haut avant;avant;haut;;;0.7;;La main monte à côté du visage en s'ouvrant
+negre / noir;1;droite;v;poitrine haut gauche;soi;gauche;;;0.4;;Mira què dic, revu image par image (0,08 s) : V vers la gauche contre le haut de la poitrine
+negre / noir;2;droite;vcrochet;poitrine haut gauche;soi;gauche;secouer haut bas x2;;0.7;;Les deux doigts se plient en crochet et grattent un peu
+lila / lilas;1;droite;bec;poitrine gauche avant;bas;gauche;;;0.4;;Mira què dic, revu image par image (0,08 s) : la main arrive paume vers le bas
+lila / lilas;2;droite;bec;poitrine haut gauche;soi;haut;tapoter;2;0.8;;Bout des doigts sur le haut de la poitrine, à gauche
+marró / marron;1;droite;index;menton;dedans;haut;;;0.4;;Mira què dic, revu image par image (0,08 s) : index le long du nez
+marró / marron;2;gauche;index;neutre centre;soi;droite;;;0.9;;Index gauche à l'horizontale
+marró / marron;2;droite;index;autre main;dedans;haut;secouer haut bas x3;;0.9;;L'index droit, en croix sur l'index gauche, frotte de haut en bas
+taronja / orange;1;gauche;plate;ventre avant;bas;droite;;;1.2;;Mira què dic, revu image par image (0,08 s) : main gauche à plat devant le ventre
+taronja / orange;1;droite;griffe;dos autre main haut;bas;avant;ouvrir fermer x2;;1.2;;La main droite en griffe sur la gauche se ferme et s'ouvre, comme pour presser une orange
 pala / pelle;1;droite;poing;neutre droite avant;soi;gauche;;;0.5;;Mira què dic : deux poings qui tiennent le manche, la main droite en avant
 pala / pelle;1;gauche;poing;neutre centre;soi;droite;;;0.5;;
 pala / pelle;2;droite;poing;neutre droite avant haut;soi;gauche;;;0.8;;Les deux mains se soulèvent ensemble : on soulève la pelle
@@ -222,19 +237,6 @@ davantal / tablier;1;deux;poing;ventre haut avant centre;soi;dedans;;;0.4;;Mira 
 davantal / tablier;2;deux;poing;ventre haut dehors dehors;soi;bas;;;0.7;;Ils s'écartent jusqu'aux hanches
 abric / manteau;1;deux;poing;epaule avant;soi;haut;;;0.45;;Mira què dic : deux poings tiennent les revers du manteau près des épaules
 abric / manteau;2;deux;poing;poitrine avant centre;soi;haut;;;0.6;;Ils se rejoignent devant la poitrine
-negre / noir;1;droite;v;poitrine haut gauche;soi;gauche;;;0.4;;Mira què dic : main en V posée en haut de la poitrine. À vérifier
-negre / noir;2;droite;crochet;poitrine gauche;soi;gauche;bas;;0.6;;Les doigts se plient en descendant un peu
-blau / bleu;1;droite;bec;joue;soi;haut;;;0.4;;Mira què dic : doigts pliés posés sur la joue
-blau / bleu;2;droite;bec;neutre haut loin;bas;avant bas;;;0.7;;La main part vers l'avant, doigts vers le bas. À vérifier
-taronja / orange;1;gauche;poing;neutre centre;bas;droite;;;1.3;;Mira què dic : poing gauche, paume vers le bas
-taronja / orange;1;droite;griffe;dos autre main;bas;avant;tourner;2;1.3;;La main droite en griffe dessus tourne, comme un presse-agrumes. À vérifier
-verd / vert;1;droite;v;poitrine haut gauche;soi;haut gauche;tapoter;2;1;;Mira què dic : main en V contre le haut de la poitrine, petit mouvement répété. À vérifier
-groc / jaune;1;droite;index;tempe;avant;haut;;;0.4;;Mira què dic : index sur la tempe
-groc / jaune;2;droite;c;joue dehors;avant;haut;;;0.7;;Puis pouce et index en C à côté de la joue. À vérifier
-vermell / rouge;1;droite;index;bouche;soi;haut;bas;;0.8;;Mira què dic : index sur les lèvres qui descend vers le menton
-marró / marron;1;droite;index;nez;dedans;haut;;;0.4;;Mira què dic : index sur le nez
-marró / marron;2;gauche;u;neutre centre;soi;droite;;;0.9;;Main gauche, deux doigts tendus à l'horizontale
-marró / marron;2;droite;index;bout autre main;soi;haut;tapoter;2;0.9;;L'index droit frotte sur les doigts gauches. À vérifier
 platja / plage;1;gauche;plate;neutre haut centre;haut;avant;;;1.4;;Mira què dic : main gauche ouverte, paume vers le haut
 platja / plage;1;droite;plate;neutre haut droite;bas;avant;droite;2;1.4;;La main droite à plat s'étend vers le côté et revient, comme le bord de mer
 bou / bœuf;1;droite;index;tempe;avant;dedans;;;0.4;;Mira què dic : l'index touche la tempe, puis la main en corne se lève à côté de la tête

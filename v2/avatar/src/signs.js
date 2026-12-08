@@ -52,6 +52,8 @@ export const FORMES = {
   quatre: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0.8, pouce: [10, 45, -90, 50, 35] },
   troisp: { d: [[0, 0, 0], [0, 0, 0], C, C], ecart: 0.6, pouce: [-50, 0, -70, 0, 0] },
   lcrochet: { d: [[0, 80, 70], C, C, C], ecart: 0, pouce: [-65, 0, -70, 0, 0] },
+  // V aux deux doigts crochus (noir en LSC)
+  vcrochet: { d: [[0, 80, 70], [0, 80, 70], C, C], ecart: 0.7, pouce: [10, 40, -90, 45, 35] },
   repos: { d: [[12, 18, 10], [14, 20, 10], [16, 22, 12], [18, 24, 12]], ecart: 0.2, pouce: [0, 15, -70, 10, 10] },
 };
 const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',

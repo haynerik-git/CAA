@@ -46,7 +46,7 @@ Les accents et les majuscules sont facultatifs. Une main absente d'une étape re
 **Formes** : `plate`, `platep` (main à plat, pouce levé à l'écart), `cinq` (doigts écartés), `poing`, `a` (poing, pouce le long), `pouce` (poing, pouce sorti), `bravo` (pouce levé poing fermé, comme 👍 : à orienter paume `dedans`, doigts `avant` ; aussi `super`),
 `index`, `v`, `l`, `y`, `c`, `o`, `pince`, `griffe`, `crochet`, `bec` (doigts pliés à
 angle droit), `corne`, `repos`. Celles de l'alphabet : `b`, `d`, `e`, `f`, `g`, `i`, `k`,
-`r` (doigts croisés), `t`, `u` (deux doigts serrés), `w`, `trois` (trois doigts serrés). Pour compter : `quatre` (quatre doigts écartés, pouce replié), `troisp` (pouce, index et majeur).
+`r` (doigts croisés), `t`, `u` (deux doigts serrés), `w`, `trois` (trois doigts serrés). Pour compter : `quatre` (quatre doigts écartés, pouce replié), `troisp` (pouce, index et majeur). Crochues : `crochet` (index), `lcrochet` (L), `vcrochet` (V).
 
 **Lieux** : `neutre` (devant la poitrine), `poitrine`, `ventre`, `epaule`, `cou`, `menton`,
 `bouche`, `nez`, `joue`, `yeux`, `tempe`, `front`, `tete` (dessus), `oreille`, `cote`,
