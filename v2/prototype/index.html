@@ -584,7 +584,12 @@ async function playUrl(u){
     try{syn&&syn.cancel()}catch(e){}player.onended=()=>fin(true);player.onerror=()=>fin(false);player.src=url;
     /* vitesse sans changer la hauteur de la voix (src remet la vitesse à défaut : on la fixe après) */
     player.preservesPitch=player.webkitPreservesPitch=true;player.defaultPlaybackRate=player.playbackRate=set.rate;
-    player.play().catch(()=>fin(false));setTimeout(()=>fin(true),20000/set.rate)})}
+    /* fin du son : l'évènement « ended » ne vient pas toujours (Android) ; on surveille aussi la position de lecture,
+       et le plafond suit la vraie durée du son (au lieu de 20 s, ce qui faisait des pauses de 30 s à 1 min) */
+    let cap=setTimeout(()=>fin(true),8000/set.rate);
+    player.onloadedmetadata=()=>{if(isFinite(player.duration)&&player.duration>0){clearTimeout(cap);cap=setTimeout(()=>fin(true),(player.duration/set.rate)*1000+1200)}};
+    const tick=setInterval(()=>{if(done){clearInterval(tick);clearTimeout(cap);return}if(player.ended||(player.duration>0&&player.currentTime>=player.duration-0.03)){clearInterval(tick);fin(true)}},150);
+    player.play().catch(()=>fin(false))})}
 async function cached(u){try{return!!(await caches.match(u))}catch(e){return false}}
 /* Les voix de plusieurs mots en un seul appel (début des signes d'une phrase) : celles qui manquent sur l'appareil
    sont demandées ensemble et rangées dans la même copie locale que les voix une par une (même adresse). */
@@ -886,10 +891,11 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     else if(a){stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';miniPicto(w,false);
       try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);
         const Cc=av.compile(a,set.sv);bulle(words[i]||L(w),Cc.end*0.85);
-        await Promise.all([voice,av.play(a,set.sv)])}catch(e){GL=false;stage.classList.remove('av3');await voice}}
+        // plafond par mot : jamais plus que l'animation + 6 s, même si la voix ne signale pas sa fin
+        await Promise.race([Promise.all([voice,av.play(a,set.sv)]),wait((Cc.end+6)*1000)])}catch(e){GL=false;stage.classList.remove('av3');await Promise.race([voice,wait(6000)])}}
     else if(GL!==false&&canGL()&&AVS.m){ // pas de signe : l'avatar reste là, au repos, avec le picto et une petite pastille rouge
       stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';miniPicto(w,true);
-      try{const av=avatar3d();av.stop();bulle(words[i]||L(w),1.1/set.sv);await Promise.all([voice,wait(1100/set.sv)])}catch(e){await voice}}
+      try{const av=avatar3d();av.stop();bulle(words[i]||L(w),1.1/set.sv);await Promise.race([Promise.all([voice,wait(1100/set.sv)]),wait(7000)])}catch(e){await Promise.race([voice,wait(6000)])}}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
     }catch(e){console.warn('signes : mot',L(w),e);try{await speakWord(words[i],w)}catch(e2){}}

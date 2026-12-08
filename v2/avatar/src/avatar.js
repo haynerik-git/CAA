@@ -533,7 +533,10 @@ export class Avatar {
     this.stop();
     if (!sign || !sign.steps || !sign.steps.length) return Promise.resolve();
     const A = this.compile(sign, speed); A.memo = {}; A.start = performance.now() / 1000;
-    return new Promise((res) => { A.done = res; this.anim = A; this.wake(); });
+    // filet de sécurité : si les images ne sont plus dessinées (onglet en arrière-plan, appareil lent…), la promesse
+    // se résout quand même à la fin prévue du signe
+    return new Promise((res) => { A.done = res; this.anim = A; this.wake();
+      setTimeout(() => { if (this.anim === A) { this.anim = null; res(); this.wake(); } }, (A.end + 0.6) * 1000); });
   }
   stop() { if (this.anim) { const d = this.anim.done; this.anim = null; d && d(); } }
   wake() { this.idleUntil = performance.now() + 800; clearTimeout(this.idleTimer); this.idleTimer = 0; if (!this.raf && this.alive) this.raf = requestAnimationFrame(() => this.frame()); }
@@ -541,13 +544,19 @@ export class Avatar {
   frame() {
     this.raf = 0; if (!this.alive) return;
     const now = performance.now(); const T = now / 1000;
-    let target;
-    if (this.anim) {
-      const t = T - this.anim.start; target = this.sample(this.anim, t);
-      if (t >= this.anim.end) { const d = this.anim.done; this.anim = null; d && d(); this.wake(); }
-    } else target = { d: this.rest.d, g: this.rest.g, face: { brow: 0, frown: 0, mouth: 'smile', puff: 0, nod: 0, shake: 0, tilt: 0, closed: 0 } };
-    this.apply(target, T);
-    this.renderer.render(this.scene, this.camera);
+    // une erreur de dessin ne doit jamais figer l'animation : la fin du signe est toujours signalée, la boucle continue
+    try {
+      let target;
+      if (this.anim) {
+        const t = T - this.anim.start; target = this.sample(this.anim, t);
+        if (t >= this.anim.end) { const d = this.anim.done; this.anim = null; d && d(); this.wake(); }
+      } else target = { d: this.rest.d, g: this.rest.g, face: { brow: 0, frown: 0, mouth: 'smile', puff: 0, nod: 0, shake: 0, tilt: 0, closed: 0 } };
+      this.apply(target, T);
+      this.renderer.render(this.scene, this.camera);
+    } catch (e) {
+      console.warn('avatar : image non dessinée', e);
+      if (this.anim && T - this.anim.start >= this.anim.end) { const d = this.anim.done; this.anim = null; d && d(); }
+    }
     if (this.anim || now < this.idleUntil) this.raf = requestAnimationFrame(() => this.frame());
     // au repos : quelques images par seconde (respiration, clignement des yeux), rien si l'avatar est caché
     else if (this.el.offsetParent) this.idleTimer = setTimeout(() => { this.idleTimer = 0; if (!this.raf) this.raf = requestAnimationFrame(() => this.frame()); }, 120);
