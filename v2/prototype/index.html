@@ -443,6 +443,7 @@ details.trad label{margin-top:8px}
     <p>Accessible seulement en maintenant le bouton appuyé, pour éviter les changements par erreur.</p>
     <div id="editwrap"></div>
     <button class="ubtn" id="uopen"><b>👤 Configuration de l'utilisateur</b><span id="usum">Langue, garçon ou fille, voix, hors connexion</span></button>
+    <button class="ubtn" id="sopen"><b>🤟 Langue des signes</b><span id="ssum">Signes au « Dire », vitesse, avatar ou vidéo, syllabes</span></button>
     <h3>Affichage</h3>
     <div class="row" style="display:block"><label>Forme de l'écran</label><div class="seg" id="ecr" style="margin-top:6px"></div></div>
     <div class="row" style="display:block"><label>Modèle de picto</label><div class="seg" id="pt" style="margin-top:6px"></div></div>
@@ -457,14 +458,6 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="inf">Enchaîner les pages (défilement infini) : après la dernière feuille, passer à la page suivante de la liste, en boucle</label><input type="checkbox" id="inf"></div>
     <div class="row"><label for="home">Revenir à la page d'avant après un mot pris dans une sous-page</label><input type="checkbox" id="home"></div>
     <div class="row"><label>Ignorer les touches répétées</label><div class="seg" id="db"></div></div>
-    <h3>Langue des signes</h3>
-    <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
-    <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
-    <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
-    <div class="row"><label>Bulle des syllabes : va, puis che ; ou exagérées vvvaaa, puis ccchhheee</label><div class="seg" id="syl"></div></div>
-    <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
-    <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
-    <input type="file" id="vf" accept="video/*" capture="user" hidden>
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
     <div class="row"><label>Vitesse du défilement</label><div class="seg" id="ss"></div></div>
@@ -491,6 +484,19 @@ details.trad label{margin-top:8px}
     <div class="row"><label>Copie locale</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
     <p id="cmsg" role="status"></p>
     <button class="close" id="uclose">Fermer</button>
+  </div>
+  <div class="pane" id="spane" role="dialog" aria-modal="true" aria-labelledby="sgt" hidden>
+    <button class="back" id="sback">← Réglages</button>
+    <h2 id="sgt">Langue des signes</h2>
+    <p>L'avatar dessiné et les vidéos filmées des signes, montrés quand on appuie sur « Dire ».</p>
+    <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
+    <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
+    <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
+    <div class="row"><label>Bulle des syllabes : va, puis che ; ou exagérées vvvaaa, puis ccchhheee</label><div class="seg" id="syl"></div></div>
+    <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
+    <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
+    <input type="file" id="vf" accept="video/*" capture="user" hidden>
+    <button class="close" id="sgclose">Fermer</button>
   </div>
 </div>
 
@@ -798,12 +804,18 @@ let ht=null;const gear=$('gear');
 gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');aide()},1500)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{if(ht){clearTimeout(ht);ht=null;if(gear.classList.contains('hold')){$('tip').classList.add('on');setTimeout(()=>$('tip').classList.remove('on'),1800)}}gear.classList.remove('hold')}));
 gear.addEventListener('click',e=>e.preventDefault());
-function openSet(){ht=null;stopScan();$('sheet').classList.add('on');uPane(false);drawSignCount();drawAcct();drawOff();drawVoice();$('close').focus()}
+function openSet(){ht=null;stopScan();$('sheet').classList.add('on');redrawSegs();uPane(false);drawSignCount();drawAcct();drawOff();drawVoice();$('close').focus()}
 function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);syncOut();apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
 $('close').onclick=closeSet;
 /* sous-menu « Configuration de l'utilisateur » : langue, garçon / fille, voix, hors connexion */
-function uPane(on){$('upane').hidden=!on;$('sheet').querySelector('.pane:not(#upane)').hidden=on;
-  if(on){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}else drawUsum()}
+/* sous-menus du panneau des réglages : 'upane' (utilisateur), 'spane' (langue des signes), ou aucun (menu) */
+function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(const p of panes)p.hidden=id?p.id!==id:!!p.id;
+  if(id==='upane'){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}
+  else if(id==='spane'){drawSignCount();$('sback').focus()}else{drawUsum();drawSsum()}}
+const uPane=on=>subPane(on?'upane':null);
+function drawSsum(){const V={0.75:'lent',1:'normal',1.25:'rapide'};
+  $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · vitesse ${V[set.sv]||set.sv} · ${set.sgo==='video'?'vidéo d\'abord':'avatar d\'abord'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
+$('sopen').onclick=()=>subPane('spane');$('sback').onclick=()=>subPane(null);$('sgclose').onclick=()=>closeSet();
 function drawUsum(){const N={fr:'Français',es:'Español',ca:'Català',en:'English'};
   $('usum').textContent=`${N[set.lg]||set.lg} · ${set.sexe==='fille'?'fille':'garçon'} · ${set.tts==='appareil'||!(TTS&&TTS.enabled)?'voix de l\'appareil':'voix d\'enfant'} · hors connexion`}
 $('uopen').onclick=()=>uPane(true);$('uback').onclick=()=>uPane(false);$('uclose').onclick=closeSet;
@@ -814,7 +826,9 @@ $('cclear').onclick=async e=>{const b=e.target;if(!navigator.onLine){$('cmsg').t
   $('cmsg').textContent=navigator.onLine?'Copie locale vidée. Elle se refait toute seule (images, voix, signes).':'Copie locale vidée. Elle se refera à la prochaine connexion.';
   drawOff();if(navigator.onLine)warm()};$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
-function seg(id,opts,key,cb){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
+/* chaque groupe de boutons est retenu pour être redessiné à l'ouverture des réglages (valeurs reçues du serveur entre-temps) */
+const SEGS={};function redrawSegs(){for(const[id,[o,k,cb]]of Object.entries(SEGS))if($(id))seg(id,o,k,cb);for(const k of ['hc','spk','home','scan','sg','inf'])if($(k))$(k).checked=!!set[k]}
+function seg(id,opts,key,cb){SEGS[id]=[opts,key,cb];const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(id,opts,key,cb);apply();if(cb)cb()}}
 seg('sz',[['S','S'],['M','M'],['L','L'],['XL','XL']],'size');
 seg('tts',[['enfant',"Voix d'enfant"],['appareil',"Voix de l'appareil"]],'tts',()=>{drawVoice();warm()});
