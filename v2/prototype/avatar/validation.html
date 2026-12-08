@@ -530,9 +530,8 @@ async function play() {
 }
 
 /* personnages de l'avatar (comme dans les réglages de l'application), choix gardé sur cet appareil */
-const PERSOS = { reel: ['/avatar/garcon.glb', 'Garçon, pull bleu'], garcon2: ['/avatar/garcon2.glb', 'Garçon, t-shirt orange'],
-  fille: ['/avatar/fille.glb', 'Fille, t-shirt rose'], fille2: ['/avatar/fille2.glb', 'Fille, foulard'], dessin: [null, 'Dessiné (sans modèle 3D)'] };
-const persoNow = () => { const v = localStorage.getItem('avatar.perso'); return PERSOS[v] ? v : 'reel'; };
+const PERSOS = { dessin: ['garcon', 'Garçon'], 'fille-dessin': ['fille', 'Fille'] }; // personnages réalistes retirés pour le moment
+const persoNow = () => { const v = localStorage.getItem('avatar.perso'); return PERSOS[v] ? v : 'dessin'; };
 /* ---------- ouvrir un signe ---------- */
 function open(s) {
   cur = s; objs = rowsOf(s).map(rowToObj); if (!objs.length) objs = [rowToObj(`${s.mot};1;droite;plate;neutre;avant;haut;;;;;`)];
@@ -567,7 +566,7 @@ function open(s) {
     <div class="pbs" id="pbs"></div>
     <div id="steps"></div></div></div>`;
   if (av) av.dispose();
-  const pm = PERSOS[persoNow()][0]; av = new Avatar($('stage'), pm ? { modele: pm } : {});
+  av = new Avatar($('stage'), { style: PERSOS[persoNow()][0] });
   // miniatures des formes : dessinées avec le personnage réaliste une fois chargé
   const me = av; (av.ready || Promise.resolve()).then(() => { if (av === me && !Object.keys(THUMBS).length) { makeThumbs(); drawSteps(); } });
   $('steps').onclick = onStepClick; $('steps').oninput = onStepInput; $('steps').onchange = onStepInput;

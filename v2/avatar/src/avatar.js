@@ -148,6 +148,29 @@ function buildBody(scene) {
   return { body, face };
 }
 
+/* ---------- petite fille : pull rose pastel, cheveux plus clairs, mèches longues, deux couettes et un nœud ---------- */
+function dressFille(scene, head) {
+  const pull = mat('#f49ac1'), pull2 = mat('#e57fab'), cheveux = mat('#8a4b2a', { roughness: 0.9 }), col = mat('#fff4f8'), noeud = mat('#7fd3c3', { roughness: 0.5 });
+  const swap = new Map([[M.pull, pull], [M.pull2, pull2], [M.cheveux, cheveux], [M.col, col]]);
+  scene.traverse((o) => { if (o.isMesh && swap.has(o.material)) o.material = swap.get(o.material); });
+  // cheveux longs derrière la tête, jusqu'aux épaules
+  const back = new Mesh(new SphereGeometry(0.14, 32, 20), cheveux); back.scale.set(1.02, 1.05, 0.68); back.position.set(0, -0.02, -0.075); head.add(back);
+  // mèches de côté qui encadrent le visage
+  for (const x of [-1, 1]) {
+    const m = new Mesh(new CapsuleGeometry(0.026, 0.06, 6, 12), cheveux); m.position.set(x * 0.122, 0.0, 0.01); m.rotation.z = x * 0.12; head.add(m);
+    // couettes : une boule de cheveux de chaque côté, attachée par un élastique
+    const c = new Group(); c.position.set(x * 0.13, 0.0, -0.05); c.rotation.z = x * 0.45; head.add(c);
+    const q = new Mesh(new CapsuleGeometry(0.042, 0.08, 6, 14), cheveux); q.position.set(0, -0.075, 0); c.add(q);
+    const el = new Mesh(new TorusGeometry(0.024, 0.009, 8, 18), noeud); el.rotation.x = Math.PI / 2; el.position.set(0, -0.012, 0); c.add(el);
+  }
+  // frange plus large
+  const fr = new Mesh(new SphereGeometry(0.07, 22, 12), cheveux); fr.scale.set(1.6, 0.42, 0.55); fr.position.set(0, 0.09, 0.085); head.add(fr);
+  // nœud sur le dessus de la tête
+  const n = new Group(); n.position.set(0.06, 0.12, 0.04); n.rotation.z = -0.35; head.add(n);
+  for (const x of [-1, 1]) { const a = new Mesh(new SphereGeometry(0.022, 14, 10), noeud); a.scale.set(1.4, 0.8, 0.5); a.position.x = x * 0.024; n.add(a); }
+  const k = new Mesh(new SphereGeometry(0.011, 10, 8), noeud); n.add(k);
+}
+
 /* ---------- résolution d'une étape en pose de main ---------- */
 const sideSign = (s) => (s === 'd' ? 1 : -1); // dedans = vers +x pour la main droite
 function dirVec(list, side, mirror) {
@@ -198,7 +221,7 @@ function defaultDirs(h, side) {
 
 /* ---------- l'avatar ---------- */
 export class Avatar {
-  constructor(el, { background = null, modele = null } = {}) {
+  constructor(el, { background = null, modele = null, style = 'garcon' } = {}) {
     this.el = el;
     this.renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     this.renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
@@ -221,6 +244,7 @@ export class Avatar {
       for (const m of [up, fo, cuff, elbow, wrist]) this.scene.add(m);
       this.arms[s] = { up, fo, cuff, elbow, wrist };
     }
+    if (style === 'fille') dressFille(this.scene, this.face.head);
     // main « fantôme » pour calculer où se trouve l'autre main (bout des doigts…) sans toucher l'affichage
     this.scratch = { d: new Hand(false), g: new Hand(true) };
     this.rest = { d: this.restPose('d'), g: this.restPose('g') };
