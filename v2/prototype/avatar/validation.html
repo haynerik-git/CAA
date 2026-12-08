@@ -58,6 +58,10 @@ h2{margin:0;font-size:24px}
 .form img{width:72px;height:72px;object-fit:cover;border-radius:8px;background:#eaf1ff}
 .form.on{border-color:#e0b93a;background:#fff7d6;font-weight:700}
 .curform{display:flex;gap:10px;align-items:center}
+.doigts{margin-top:10px;padding:8px 10px;border:2px dashed #c9d4ea;border-radius:12px}
+.dgrid{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:6px;align-items:end}
+.dgrid label{display:flex;flex-direction:column;font-size:13px;gap:2px}
+.dgrid label.chk{flex-direction:row;align-items:center;gap:6px}
 .curform img{width:64px;height:64px;border-radius:10px;background:#eaf1ff}
 .num{display:inline-flex;align-items:center;gap:6px}.num button{width:40px;height:40px;border:1px solid #c9d3e6;border-radius:10px;background:#fff;font-size:20px}
 .note input{width:100%;font:inherit;border:1px solid #c9d3e6;border-radius:10px;padding:8px 10px}
@@ -124,7 +128,7 @@ dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;borde
   <div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" formnovalidate>Annuler</button><button value="ok" class="chip on" style="border-radius:10px">Créer</button></div>
 </form></dialog>
 <script type="module">
-import { Avatar, parseSigns, VOCAB, norm } from './avatar.js';
+import { Avatar, parseSigns, VOCAB, norm, FORMES as FORMES_AV, DOIGT_POS, POUCE_POS } from './avatar.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -136,9 +140,28 @@ const FORMES = [
   ['c', 'main en C'], ['o', 'main en O'], ['pince', 'pince pouce-index'], ['f', 'rond pouce-index et 3 doigts levés'], ['griffe', 'griffe'],
   ['crochet', 'index en crochet'], ['bec', 'main en bec (pliée à angle droit)'], ['b', 'main plate et pouce replié'], ['d', 'index levé et autres en rond'],
   ['e', 'repliés sur le pouce'], ['g', 'index et pouce parallèles'], ['k', 'index levé et majeur en avant'], ['r', 'index et majeur croisés'],
-  ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L avec l\'index crochu'], ['vcrochet', 'V aux doigts crochus'], ['repos', 'main détendue'],
+  ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L avec l\'index crochu'], ['vcrochet', 'V aux doigts crochus'], ['majeur', 'main à plat, majeur plié'], ['cinqmaj', 'doigts écartés, majeur plié'], ['petitc', 'petit C pouce-index'], ['ily', 'pouce, index et petit doigt (je t\'aime)'], ['repos', 'main détendue'],
 ];
 const FORME_TXT = Object.fromEntries(FORMES);
+/* forme réglée doigt par doigt : « doigts » + 5 lettres (pouce, index, majeur, annulaire, petit doigt) + « e » si écartés */
+const DOIGT_NOMS = ['pouce', 'index', 'majeur', 'annulaire', 'petit doigt'];
+const DOIGT_ETATS = [['t', 'tendu'], ['p', 'plié à la base'], ['m', 'arrondi'], ['c', 'crochu'], ['f', 'replié']];
+const POUCE_ETATS = [['t', 'écarté'], ['p', 'le long de la main'], ['m', 'arrondi (vers les doigts)'], ['f', 'replié']];
+const isDoigts = (k) => /^doigts [tpmcf]{5}( e)?$/.test(k || '');
+/* lettres d'une forme : celles écrites, ou les plus proches d'une forme nommée (point de départ du réglage) */
+function codeOf(k) {
+  if (isDoigts(k)) { const c = k.slice(7, 12); return { c: c.split(''), e: k.endsWith(' e') }; }
+  const sh = FORMES_AV[k] || FORMES_AV.plate, near = (v, P) => Object.entries(P).reduce((b, [l, p]) => { const d = p.reduce((a, x, i) => a + Math.abs(x - v[i]), 0); return d < b[1] ? [l, d] : b; }, ['t', 1e9])[0];
+  return { c: [near(sh.pouce, { t: POUCE_POS.t, p: POUCE_POS.p, m: POUCE_POS.m, f: POUCE_POS.f }), ...sh.d.map((f) => near(f, DOIGT_POS))], e: (sh.ecart || 0) > 0.5 };
+}
+const doigtsTxt = (k) => { const { c, e } = codeOf(k);
+  return 'doigt par doigt : ' + c.map((l, i) => `${DOIGT_NOMS[i]} ${lab(i ? DOIGT_ETATS : POUCE_ETATS, l)}`).join(', ') + (e ? ', écartés' : ''); };
+function doigtsHTML(o) {
+  const { c, e } = codeOf(o.forme);
+  return `<div class="doigts"><b>Ou régler doigt par doigt</b> <small class="sub">(ex. main à plat et majeur plié)</small>
+    <div class="dgrid">${c.map((l, i) => `<label>${DOIGT_NOMS[i]}<select data-k="doigt" data-f="${i}">${(i ? DOIGT_ETATS : POUCE_ETATS).map(([v, t]) => `<option value="${v}"${v === l ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}
+    <label class="chk"><input type="checkbox" data-k="doigt" data-f="e"${e ? ' checked' : ''}> doigts écartés</label></div></div>`;
+}
 const LIEUX = [
   ['neutre', 'devant le corps'], ['poitrine', 'poitrine'], ['ventre', 'ventre'], ['epaule', 'épaule'], ['cou', 'cou'], ['menton', 'menton'],
   ['bouche', 'bouche'], ['nez', 'nez'], ['joue', 'joue'], ['yeux', 'yeux'], ['tempe', 'tempe'], ['front', 'front'], ['tete', 'dessus de la tête'],
@@ -201,7 +224,7 @@ function objToRow(mot, o) {
 
 /* ---------- le geste en texte : une ligne par main et par étape, relue exactement ---------- */
 const MAIN_TXT = { droite: 'main droite', gauche: 'main gauche', deux: 'les deux mains' };
-const lab = (list, k) => (list.find((x) => x[0] === k) || [k, k])[1];
+const lab = (list, k) => (list === FORMES && isDoigts(k) ? doigtsTxt(k) : (list.find((x) => x[0] === k) || [k, k])[1]);
 function lineOf(o) {
   let t = `Étape ${o.etape}, ${MAIN_TXT[o.main] || o.main} : ${o.forme ? lab(FORMES, o.forme) : 'même forme'}`;
   t += `, ${lab(LIEUX, o.lieu || 'neutre')}${o.decal.length ? ' ' + o.decal.map((d) => lab(DECALS, d)).join(' ') : ''}`;
@@ -405,7 +428,8 @@ function nbHTML(o) {
   }).join('')}</div></div>`;
 }
 function stepHTML(o, i) {
-  const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : (o.forme ? o.forme : 'même forme qu\'avant');
+  const formeLabel = FORME_TXT[o.forme] ? `${FORME_TXT[o.forme]}` : isDoigts(o.forme) ? doigtsTxt(o.forme) : (o.forme ? o.forme : 'même forme qu\'avant');
+  if (isDoigts(o.forme) && !THUMBS[o.forme] && Object.keys(THUMBS).length) THUMBS[o.forme] = handShot(o.forme, 'avant', 'haut');
   const vers = o.mouv.find((m) => m.startsWith('vers ')); const dev = o.mouv.find((m) => m.startsWith('devient '));
   const others = objs.filter((x, j) => j !== i && x.etape === o.etape).map((x) => x.main);
   const taken = (k) => others.includes(k) || (k === 'deux' && others.length) || (others.includes('deux'));
@@ -417,7 +441,7 @@ function stepHTML(o, i) {
     <div class="field"><span class="lab">Forme de la main</span>
       <div class="curform">${THUMBS[o.forme] ? `<img src="${THUMBS[o.forme]}" alt="">` : ''}<span>${esc(formeLabel)}</span>
       <button class="opt small" data-act="forms">${o._forms ? 'Fermer' : 'Changer la forme'}</button></div>
-      ${o._forms ? `<div class="forms" style="margin-top:8px">${FORMES.map(([k, l]) => `<button class="form${o.forme === k ? ' on' : ''}" data-k="forme" data-v="${k}">${THUMBS[k] ? `<img src="${THUMBS[k]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>` : ''}</div>
+      ${o._forms ? `<div class="forms" style="margin-top:8px">${FORMES.map(([k, l]) => `<button class="form${o.forme === k ? ' on' : ''}" data-k="forme" data-v="${k}">${THUMBS[k] ? `<img src="${THUMBS[k]}" alt="">` : ''}${esc(l)}</button>`).join('')}</div>${doigtsHTML(o)}` : ''}</div>
     <div class="field"><span class="lab">Où est la main ?</span><div class="opts">${LIEUX.map(([k, l]) => opt('lieu', k, l, o.lieu === k)).join('')}</div>
       <div class="opts" style="margin-top:6px">${DECALS.map(([k, l]) => opt('decal', k, l, o.decal.includes(k), 'small')).join('')}</div></div>
     ${dirField(o, 'paume', 'La paume regarde…', 'p:')}
@@ -505,6 +529,12 @@ function onStepInput(e) {
   const el = e.target; const sec = el.closest('.step'); if (!sec) return; const o = objs[+sec.dataset.i];
   if (el.dataset.k === 'note') { o.note = el.value; changed(false); return; }
   if (el.dataset.k === 'vers') { o.mouv = o.mouv.filter((m) => famOf(m) !== 'trajet'); if (el.value) o.mouv = mouvOrder(['vers ' + el.value, ...o.mouv]); }
+  if (el.dataset.k === 'doigt') { // réglage doigt par doigt : la forme devient « doigts xxxxx [e] »
+    if ((e.type === 'input') === (el.type === 'checkbox')) return; // une seule fois : liste à « input », case à « change »
+    const { c, e: ec } = codeOf(o.forme); let sp = ec;
+    if (el.dataset.f === 'e') sp = el.checked; else c[+el.dataset.f] = el.value;
+    o.forme = `doigts ${c.join('')}${sp ? ' e' : ''}`; changed(); return;
+  }
   if (el.dataset.k === 'devient') { o.mouv = o.mouv.filter((m) => famOf(m) !== 'doigts'); if (el.value) o.mouv = mouvOrder([...o.mouv, 'devient ' + el.value]); }
   changed();
 }

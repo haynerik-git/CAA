@@ -15,12 +15,12 @@ import {
   CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Matrix4, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, CircleGeometry, MeshBasicMaterial,
 } from 'three';
-import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB } from './signs.js';
+import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB, doigtsForme, DOIGT_POS, POUCE_POS } from './signs.js';
 import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
 import { armHits, armsOverlap, pushOut, volumes } from './corps.js';
 import { loadRig } from './rig.js';
 
-export { parseSigns, VOCAB, norm, FORMES };
+export { parseSigns, VOCAB, norm, FORMES, DOIGT_POS, POUCE_POS };
 
 const V = (a = 0, b = 0, c = 0) => new Vector3(a, b, c);
 /** départ et arrivée en douceur (« minimum jerk », comme un geste humain) */
@@ -95,7 +95,7 @@ class Hand {
 }
 
 /* ---------- formes : interpolation ---------- */
-const shapeOf = (k) => FORMES[k] || FORMES.plate;
+const shapeOf = (k) => FORMES[k] || doigtsForme(k) || FORMES.plate;
 function mixShape(a, b, t) {
   return { d: a.d.map((f, i) => f.map((v, j) => lerp(v, b.d[i][j], t))), ecart: lerp(a.ecart, b.ecart, t),
     sp: a.sp || b.sp ? [0, 1, 2, 3].map((i) => lerp(splay(a, i), splay(b, i), t)) : undefined, pouce: a.pouce.map((v, i) => lerp(v, b.pouce[i], t)) };

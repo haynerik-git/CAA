@@ -47,6 +47,10 @@ Les accents et les majuscules sont facultatifs. Une main absente d'une étape re
 `index`, `v`, `l`, `y`, `c`, `o`, `pince`, `griffe`, `crochet`, `bec` (doigts pliés à
 angle droit), `corne`, `repos`. Celles de l'alphabet : `b`, `d`, `e`, `f`, `g`, `i`, `k`,
 `r` (doigts croisés), `t`, `u` (deux doigts serrés), `w`, `trois` (trois doigts serrés). Pour compter : `quatre` (quatre doigts écartés, pouce replié), `troisp` (pouce, index et majeur). Crochues : `crochet` (index), `lcrochet` (L), `vcrochet` (V).
+Autres : `majeur` (main à plat, majeur plié), `cinqmaj` (doigts écartés, majeur plié), `petitc` (petit C pouce-index), `ily` (pouce, index et petit doigt).
+**Forme réglée doigt par doigt** : `doigts` puis 5 lettres pour pouce, index, majeur, annulaire, petit doigt, et `e` si les doigts
+sont écartés. Doigts : `t` tendu, `p` plié à la base, `m` arrondi, `c` crochu, `f` replié. Pouce : `t` écarté, `p` le long de la main,
+`m` arrondi vers les doigts, `f` replié. Ex. `doigts ptptt` = main à plat, majeur plié ; `doigts tttff e`. Aussi après `devient`.
 
 **Lieux** : `neutre` (devant la poitrine), `poitrine`, `ventre`, `epaule`, `cou`, `menton`,
 `bouche`, `nez`, `joue`, `yeux`, `tempe`, `front`, `tete` (dessus), `oreille`, `cote`,

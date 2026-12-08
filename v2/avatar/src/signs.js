@@ -52,11 +52,36 @@ export const FORMES = {
   quatre: { d: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], ecart: 0.8, pouce: [10, 45, -90, 50, 35] },
   troisp: { d: [[0, 0, 0], [0, 0, 0], C, C], ecart: 0.6, pouce: [-50, 0, -70, 0, 0] },
   lcrochet: { d: [[0, 80, 70], C, C, C], ecart: 0, pouce: [-65, 0, -70, 0, 0] },
+  // main à plat, le majeur plié vers l'avant (sentir, malade, toucher…) ; et la même doigts écartés
+  majeur: { d: [[0, 0, 0], [75, 10, 5], [0, 0, 0], [0, 0, 0]], ecart: 0, pouce: [8, 5, -70, 5, 5] },
+  cinqmaj: { d: [[0, 0, 0], [75, 10, 5], [0, 0, 0], [0, 0, 0]], ecart: 1, pouce: [-40, 5, -70, 0, 0] },
+  // petit C entre le pouce et l'index, les autres doigts repliés
+  petitc: { d: [[35, 45, 30], C, C, C], ecart: 0, pouce: [-15, 55, -90, 10, 10] },
+  // pouce, index et petit doigt tendus (« je t'aime »)
+  ily: { d: [[0, 0, 0], C, C, [0, 0, 0]], ecart: 0.6, pouce: [-50, 0, -70, 0, 0] },
   // V aux deux doigts crochus (noir en LSC)
   vcrochet: { d: [[0, 80, 70], [0, 80, 70], C, C], ecart: 0.7, pouce: [10, 40, -90, 45, 35] },
   repos: { d: [[12, 18, 10], [14, 20, 10], [16, 22, 12], [18, 24, 12]], ecart: 0.2, pouce: [0, 15, -70, 10, 10] },
 };
-const FORME_ALIAS = { ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
+/**
+ * Forme réglée doigt par doigt : « doigts » puis 5 lettres (pouce, index, majeur, annulaire, petit doigt),
+ * et « e » pour des doigts écartés. Ex. « doigts ttptt » = main à plat, majeur plié.
+ * Doigts : t tendu, p plié à la base, m arrondi, c crochu, f replié. Pouce : t écarté, p le long, m arrondi, f replié.
+ */
+export const DOIGT_POS = { t: [0, 0, 0], p: [80, 5, 5], m: [35, 45, 30], c: [0, 80, 70], f: [85, 100, 65] };
+export const POUCE_POS = { t: [-55, 0, -70, 0, 0], p: [8, 5, -70, 5, 5], m: [-10, 50, -90, 15, 10], c: [-10, 50, -90, 15, 10], f: [10, 40, -90, 45, 35] };
+const DOIGTS_RE = /^doigts ([tpmcf])([tpmcf])([tpmcf])([tpmcf])([tpmcf])(?: ?(e))?$/;
+const doigtsCache = {};
+export function doigtsForme(k) {
+  const m = DOIGTS_RE.exec(String(k || '')); if (!m) return null;
+  return (doigtsCache[k] ||= { d: [2, 3, 4, 5].map((i) => [...DOIGT_POS[m[i]]]), ecart: m[6] ? 1 : 0, pouce: [...POUCE_POS[m[1]]] });
+}
+function formeKey(f) {
+  if (FORMES[f]) return f; if (FORME_ALIAS[f]) return FORME_ALIAS[f];
+  const m = DOIGTS_RE.exec(f); return m ? `doigts ${m.slice(1, 6).join('')}${m[6] ? ' e' : ''}` : null;
+}
+
+const FORME_ALIAS = { 'je t aime': 'ily', 'majeur plie': 'majeur', 'plate majeur plie': 'majeur', 'cinq majeur plie': 'cinqmaj', 'petit c': 'petitc', ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
   '1': 'index', doigt: 'index', deux: 'v', '2': 'v', paix: 'v', 'deux serres': 'u', '3': 'trois', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
   pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet',
   telephone: 'y', 'pouce leve': 'pouce', super: 'bravo', 'plate pouce': 'platep', 'plate pouce leve': 'platep', 'main plate pouce leve': 'platep', 'plate pouce ecarte': 'platep', 'pouce ecarte': 'platep', like: 'bravo', pouce_en_l_air: 'bravo', 'pouce en l air': 'bravo', 'poing pouce leve': 'bravo', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', '4': 'quatre', 'trois avec pouce': 'troisp', 'pouce index majeur': 'troisp', 'l crochu': 'lcrochet', 'l crochet': 'lcrochet', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
@@ -164,7 +189,7 @@ export function parseSigns(text) {
 
     const h = {};
     const f = norm(get(r, 'forme'));
-    if (f) { const k = FORMES[f] ? f : FORME_ALIAS[f]; if (k) h.forme = k; else bad(`forme inconnue « ${get(r, 'forme')} »`); }
+    if (f) { const k = formeKey(f); if (k) h.forme = k; else bad(`forme inconnue « ${get(r, 'forme')} »`); }
 
     const lieu = norm(get(r, 'lieu'));
     if (lieu) {
@@ -202,7 +227,7 @@ export function parseSigns(text) {
         continue;
       }
       if ((m = w.match(/^(?:devient|devenir|change en|puis) (.+)$/))) {
-        const k = FORMES[m[1]] ? m[1] : FORME_ALIAS[m[1]]; if (k) mv.push({ type: 'devient', forme: k }); else bad(`mouvement : forme « ${m[1]} » inconnue`);
+        const k = formeKey(m[1]); if (k) mv.push({ type: 'devient', forme: k }); else bad(`mouvement : forme « ${m[1]} » inconnue`);
         continue;
       }
       if (['alterne', 'en alternance', 'alternance', 'desynchronise', 'decale'].includes(w)) { h.alterne = true; continue; }
