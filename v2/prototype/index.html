@@ -223,6 +223,7 @@ select{font:inherit;font-size:16px;width:100%;height:44px;border-radius:10px;bor
 @keyframes pres{from{transform:translateY(0)}to{transform:translateY(-6px)}}
 .cap{position:absolute;left:0;right:0;top:10px;text-align:center;font-weight:700;font-size:clamp(24px,5vw,38px);color:#17181c;text-shadow:0 2px 0 #fff}
 .stage.vid .cap{color:#fff;text-shadow:0 2px 6px #000}
+.stage.vid .mini{width:17%;left:2%;top:3%;bottom:auto;border-width:3px;border-radius:12px}
 .bulle{display:none;position:absolute;right:2%;top:-3%;width:40%;aspect-ratio:5/3;z-index:2;pointer-events:none;--nf:#ffd6e8;--tx:#b23a73}
 .mini{display:none;position:absolute;left:4%;bottom:12%;width:26%;aspect-ratio:1;background:#fff;border-radius:18px;border:4px solid var(--c,#8a8f99);place-items:center;padding:6px;box-shadow:0 6px 16px rgba(80,90,140,.2);z-index:2}
 .mini .manque{position:absolute;left:50%;bottom:-16px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:#e5484d;opacity:.75;box-shadow:0 0 0 2px #fff}
@@ -491,7 +492,8 @@ details.trad label{margin-top:8px}
     <p>L'avatar dessiné et les vidéos filmées des signes, montrés quand on appuie sur « Dire ».</p>
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
     <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
-    <div class="row"><label>Quand un mot a un signe de l'avatar 3D et une vidéo filmée, montrer d'abord</label><div class="seg" id="sgo"></div></div>
+    <div class="row"><label>Montrer le signe avec</label><div class="seg" id="sgo"></div></div>
+    <p>« La vidéo source » : la vidéo du dictionnaire (Mira què dic, LSF…) d'où vient le signe de l'avatar. Il faut une connexion ; sans elle, ou pour un mot sans vidéo source, c'est l'avatar qui signe.</p>
     <div class="row"><label>Bulle des syllabes : va, puis che ; ou exagérées vvvaaa, puis ccchhheee</label><div class="seg" id="syl"></div></div>
     <p>Pour filmer le signe d'un mot (LSF ou Makaton) : « ✎ Modifier les pages », toucher le mot, puis « Modifier ce mot ». Les vidéos sont gardées sur cette tablette. <b id="scount"></b></p>
     <p>L'avatar 3D signe les mots décrits dans le fichier des signes de la langue choisie (<code>avatar/signes-fr.csv</code> pour la LSF, <code>signes-ca.csv</code> pour la LSC…). <a href="/avatar/atelier.html" target="_blank" rel="noopener">Atelier des signes</a> : essayer et régler un geste. <a href="/avatar/validation.html" target="_blank" rel="noopener">Validation des signes</a> : comparer chaque signe à sa vidéo, le corriger et le valider.</p>
@@ -791,7 +793,7 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.back){cur=stack.pop();drawCats();drawGrid()}else go(b.dataset.cat==='hist'||b.dataset.cat==='home'?b.dataset.cat:+b.dataset.cat,false)});
 /* « Dire » : la phrase d'un seul tenant (intonation naturelle). Les signes, mot par mot, seulement
    si au moins un mot de la phrase a un signe (filmé ou de démonstration). */
-async function hasSigns(seq){try{await avatarLib()}catch(e){}for(const w of seq){if(avatarOf(w))return true;if(await getSign('w'+w.id))return true}return false}
+async function hasSigns(seq){try{await avatarLib()}catch(e){}for(const w of seq){if(avatarOf(w)||(set.sgo==='video'&&srcOf(w)))return true;if(await getSign('w'+w.id))return true}return false}
 function say(){const s=phrase();if(!s)return;addHist(s);const seq=toks.slice();
   (async()=>{if(set.sg&&await hasSigns(seq))showSigns();else speak(s,seq)})();if(cur==='hist')drawGrid()}
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
@@ -814,7 +816,7 @@ function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(c
   else if(id==='spane'){drawSignCount();$('sback').focus()}else{drawUsum();drawSsum()}}
 const uPane=on=>subPane(on?'upane':null);
 function drawSsum(){const V={0.75:'lent',1:'normal',1.25:'rapide'};
-  $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · vitesse ${V[set.sv]||set.sv} · ${set.sgo==='video'?'vidéo d\'abord':'avatar d\'abord'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
+  $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · vitesse ${V[set.sv]||set.sv} · ${set.sgo==='video'?'vidéo source':'avatar'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
 $('sopen').onclick=()=>subPane('spane');$('sback').onclick=()=>subPane(null);$('sgclose').onclick=()=>closeSet();
 function drawUsum(){const N={fr:'Français',es:'Español',ca:'Català',en:'English'};
   $('usum').textContent=`${N[set.lg]||set.lg} · ${set.sexe==='fille'?'fille':'garçon'} · ${set.tts==='appareil'||!(TTS&&TTS.enabled)?'voix de l\'appareil':'voix d\'enfant'} · hors connexion`}
@@ -837,7 +839,7 @@ seg('pt',[['brillant','Brillant'],['bord','Bordure'],['bandeau','Bandeau'],['hau
 seg('db',[[0,'Non'],[300,'0,3 s'],[800,'0,8 s'],[1500,'1,5 s']],'db');
 seg('ss',[[2500,'Lent'],[1500,'Moyen'],[900,'Rapide']],'ss');
 seg('sv2',[[0.75,'Lent'],[1,'Normal'],[1.25,'Rapide']],'sv');
-seg('sgo',[['avatar','L\'avatar 3D'],['video','La vidéo filmée']],'sgo');
+seg('sgo',[['avatar','L\'avatar'],['video','La vidéo source du signe']],'sgo');
 const PERSO_OPTS=[['dessin','Garçon'],['fille-dessin','Fille']];
 if(!PERSO_OPTS.some(([k])=>k===set.perso))set.perso='dessin'; // les personnages réalistes sont retirés pour le moment
 /* la voix et le personnage de l'avatar vont ensemble : garçon -> voix de garçon et petit garçon dessiné, fille -> voix et dessin de fille.
@@ -880,17 +882,22 @@ async function tx(mode,fn){try{const d=await db();return await new Promise((res,
 const getSign=id=>tx('readonly',s=>s.get(id)),putSign=(id,b)=>tx('readwrite',s=>s.put(b,id)),delSign=id=>tx('readwrite',s=>s.delete(id)),signKeys=()=>tx('readonly',s=>s.getAllKeys());
 /* avatar 3D : les gestes de chaque mot sont décrits dans /avatar/signes-<langue>.csv (voir l'atelier des signes) */
 /* une langue des signes par langue : signes-fr.csv (LSF), signes-es.csv (LSE), signes-ca.csv (LSC)… */
-const AVS={p:null,m:null,signs:null,lg:null,byLg:{},av:null};
+const AVS={p:null,m:null,signs:null,lg:null,byLg:{},srcByLg:{},av:null};
 function avatarLib(){const lg=set.lg;
   if(!AVS.p)AVS.p=import(window.AVATAR_URL||'/avatar/avatar.js').then(m=>(AVS.m=m)).catch(e=>{AVS.p=null;throw e});
   if(!AVS.byLg[lg])AVS.byLg[lg]=AVS.p.then(async m=>{
       /* les signes du serveur, corrections de la page « Validation des signes » comprises ; sinon le fichier du projet */
       const t=window.AVATAR_CSV?(window.AVATAR_CSV[lg]||''):await fetch(`/api/signs/${lg}`).then(r=>r.ok?r.text():Promise.reject()).catch(()=>fetch(`/avatar/signes-${lg}.csv`).then(r=>r.ok?r.text():''));
+      /* vidéos source (dictionnaire) : « mot / traduction » -> adresse, chaque écriture retrouvée comme pour l'avatar */
+      const src=window.AVATAR_CSV?{}:await fetch(`/api/signs/${lg}/sources`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+      AVS.srcByLg[lg]=new Map();for(const[k,u]of Object.entries(src))for(const p of k.split('/'))if(p.trim())AVS.srcByLg[lg].set(m.norm(p),u);
       return m.parseSigns(t).signs}).catch(e=>{delete AVS.byLg[lg];throw e});
   return AVS.byLg[lg].then(signs=>{if(set.lg===lg){AVS.signs=signs;AVS.lg=lg}return AVS})}
 /* sans 3D (WebGL) sur l'appareil : pas d'avatar, le picto est montré comme avant */
 let GL=null;const canGL=()=>{if(GL===null)try{const c=document.createElement('canvas');GL=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){GL=false}return GL};
 const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of [L(w),w[set.lg]])if(k){const s=AVS.signs.get(AVS.m.norm(k));if(s)return s}return null};
+/* vidéo source du signe (dictionnaire), seulement en ligne */
+const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of [L(w),w[set.lg]])if(k){const u=m.get(AVS.m.norm(k));if(u)return u}return null};
 let run=0,vurl=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- bulle des syllabes (avatar dessiné) ----------
    Découpage simple, à l'écrit : groupes de voyelles séparés par les consonnes ; une consonne seule va avec la
@@ -939,9 +946,16 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     try{chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
     $('cap').textContent=words[i]||L(w);bulleOff();const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
     const voice=speakWord(words[i],w);
-    /* un mot qui a les deux : l'avatar ou la vidéo filmée d'abord, selon le réglage */
-    if(b&&!(a&&set.sgo!=='video')){stage.classList.add('vid');$('nosign').textContent='';$('mini').classList.remove('on');bulleOff();
-      if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;v.playbackRate=set.sv;
+    /* réglage « vidéo source » : la vidéo du dictionnaire d'où vient le signe ; si elle ne se lit pas, l'avatar prend le relais */
+    const su=set.sgo==='video'?srcOf(w):null;let srcOk=false;
+    if(su){stage.classList.remove('av3');stage.classList.add('vid');$('nosign').textContent='';miniPicto(w,false);bulleOff();
+      if(vurl){URL.revokeObjectURL(vurl);vurl=null}v.muted=true;v.src=su;v.playbackRate=set.sv;
+      try{await Promise.race([v.play(),wait(5000).then(()=>{throw new Error('lent')})]);srcOk=true;
+        await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){v.pause();v.removeAttribute('src');stage.classList.remove('vid')}}
+    if(srcOk){}
+    /* vidéo filmée sur la tablette : quand l'avatar ne connaît pas le mot */
+    else if(b&&!a){stage.classList.add('vid');$('nosign').textContent='';$('mini').classList.remove('on');bulleOff();
+      v.muted=false;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;v.playbackRate=set.sv;
       try{await v.play();await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){await Promise.all([voice,wait(1500)])}}
     else if(a){stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';miniPicto(w,false);
       try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);

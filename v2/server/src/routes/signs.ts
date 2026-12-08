@@ -97,6 +97,16 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     return reply.type('text/csv; charset=utf-8').header('cache-control', 'no-cache').send([HEAD, ...rows].join('\n') + '\n');
   });
 
+  /** Vidéo source (dictionnaire) de chaque mot : { mot: adresse }, pour montrer la vraie vidéo au lieu de l'avatar. */
+  app.get('/api/signs/:lg/sources', async (req, reply) => {
+    await requireAuth(req);
+    const lg = LG.parse((req.params as { lg: string }).lg);
+    const s = await readSources(lg);
+    const out: Record<string, string> = {};
+    for (const [mot, v] of Object.entries(s)) if (v?.video && /^https:\/\//.test(v.video)) out[mot] = v.video;
+    return reply.header('cache-control', 'no-cache').send(out);
+  });
+
   app.get('/api/signs/:lg/revue', async (req) => {
     await requireSignEditor(req);
     const lg = LG.parse((req.params as { lg: string }).lg);
