@@ -55,6 +55,8 @@ export const FORMES = {
   // main à plat, le majeur plié vers l'avant (sentir, malade, toucher…) ; et la même doigts écartés
   majeur: { d: [[0, 0, 0], [75, 10, 5], [0, 0, 0], [0, 0, 0]], ecart: 0, pouce: [8, 5, -70, 5, 5] },
   cinqmaj: { d: [[0, 0, 0], [75, 10, 5], [0, 0, 0], [0, 0, 0]], ecart: 1, pouce: [-40, 5, -70, 0, 0] },
+  // index courbé en C (comme le crochet, mais en arc régulier), les autres doigts et le pouce repliés
+  indexc: { d: [[35, 45, 35], C, C, C], ecart: 0, pouce: [10, 40, -90, 45, 35] },
   // petit C entre le pouce et l'index, les autres doigts repliés
   petitc: { d: [[35, 45, 30], C, C, C], ecart: 0, pouce: [-15, 55, -90, 10, 10] },
   // pouce, index et petit doigt tendus (« je t'aime »)
@@ -81,7 +83,7 @@ function formeKey(f) {
   const m = DOIGTS_RE.exec(f); return m ? `doigts ${m.slice(1, 6).join('')}${m[6] ? ' e' : ''}` : null;
 }
 
-const FORME_ALIAS = { 'je t aime': 'ily', 'majeur plie': 'majeur', 'plate majeur plie': 'majeur', 'cinq majeur plie': 'cinqmaj', 'petit c': 'petitc', ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
+const FORME_ALIAS = { 'je t aime': 'ily', 'majeur plie': 'majeur', 'plate majeur plie': 'majeur', 'cinq majeur plie': 'cinqmaj', 'petit c': 'petitc', 'index c': 'indexc', 'index en c': 'indexc', 'index courbe': 'indexc', ouverte: 'cinq', '5': 'cinq', ecartee: 'cinq', ferme: 'poing', fermee: 'poing', b: 'plate', main: 'plate', droite: 'plate',
   '1': 'index', doigt: 'index', deux: 'v', '2': 'v', paix: 'v', 'deux serres': 'u', '3': 'trois', courbe: 'c', rond: 'o', bouche: 'o', cercle: 'o',
   pincee: 'pince', pointe: 'pince', bec: 'bec', pliee: 'bec', 'plate pliee': 'bec', crochue: 'crochet',
   telephone: 'y', 'pouce leve': 'pouce', super: 'bravo', 'plate pouce': 'platep', 'plate pouce leve': 'platep', 'main plate pouce leve': 'platep', 'plate pouce ecarte': 'platep', 'pouce ecarte': 'platep', like: 'bravo', pouce_en_l_air: 'bravo', 'pouce en l air': 'bravo', 'poing pouce leve': 'bravo', s: 'poing', x: 'crochet', h: 'corne', cornes: 'corne', '4': 'quatre', 'trois avec pouce': 'troisp', 'pouce index majeur': 'troisp', 'l crochu': 'lcrochet', 'l crochet': 'lcrochet', m: 'trois', n: 'u', p: 'k', q: 'g', j: 'i', z: 'index' };
