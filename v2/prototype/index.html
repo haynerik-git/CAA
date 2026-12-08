@@ -1063,9 +1063,9 @@ function drawEbar(){const p=PAGES[cur],u=UNDO[UNDO.length-1];
   if(MOVE){$('etxt').innerHTML=`<b>Déplacer « ${esc(MOVE.label)} »</b><br>Touchez la case où le mettre. Les onglets « Suite » et « Avant » changent de feuille.`;
     $('ebtn').innerHTML='<button data-e="nomove" class="s2">Annuler le déplacement</button>';return}
   $('etxt').innerHTML=`<b>✎ ${p?esc(L(p)):'Modification'}</b><br>Touchez une case pour la changer, faites-la glisser sur une autre pour les échanger.`;
-  $('ebtn').innerHTML=`<button data-e="undo" class="s2"${u?` title="Annuler : ${esc(u.label)}"`:' disabled'}>↶ Annuler</button>${p?'<button data-e="page" class="s2">Réglages de la page</button>':''}<button data-e="done">Terminé</button>`}
+  $('ebtn').innerHTML=`<button data-e="undo" class="s2"${u?` title="Annuler : ${esc(u.label)}"`:' disabled'}>↶ Annuler</button>${p?'<button data-e="page" class="s2">Réglages de la page</button>':''}<button data-e="newpage" class="s2">＋ Nouvelle page</button><button data-e="done">Terminé</button>`}
 $('ebar').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b||b.disabled)return;const a=b.dataset.e;
-  if(a==='done')endEdit();else if(a==='undo')undo();else if(a==='page')pageForm(PAGES[cur].id);else if(a==='nomove'){MOVE=null;drawEbar();drawGrid(true)}});
+  if(a==='done')endEdit();else if(a==='undo')undo();else if(a==='page')pageForm(PAGES[cur].id);else if(a==='newpage')pageForm(null);else if(a==='nomove'){MOVE=null;drawEbar();drawGrid(true)}});
 let msgT=null;function showMsg(t){$('etxt').innerHTML=`<span class="err">${esc(t)}</span>`;clearTimeout(msgT);msgT=setTimeout(drawEbar,5000)}
 /* fenêtre de modification */
 function dlg(h){const b=$('ebox');b.onclick=null;b.innerHTML=h;$('edlg').classList.add('on');$('edlg').scrollTop=0}
