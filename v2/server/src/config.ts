@@ -75,6 +75,12 @@ export const config = {
     ) as Record<string, { locale: string; fille: { voice: string; pitch: number }; garcon: { voice: string; pitch: number } }>,
   },
 
+  /**
+   * Administrateurs de l'application (page « Utilisateurs ») : e-mails ou identifiants séparés
+   * par des virgules, dans le .env du serveur (jamais dans le dépôt). Vide : personne.
+   */
+  admins: (process.env.ADMINS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean),
+
   /** Durée d'une session adulte */
   userSessionDays: 30,
   /** Durée d'une tablette reliée à un profil */

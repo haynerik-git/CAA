@@ -192,3 +192,14 @@ export async function requireEditor(req: FastifyRequest, profileId: number): Pro
   }
   return r;
 }
+
+/** Administrateur de l'application : compte adulte dont l'e-mail ou l'identifiant est dans ADMINS. */
+export function isAdmin(auth: Auth | null): boolean {
+  if (!auth?.user) return false;
+  return config.admins.includes(auth.user.email.toLowerCase()) || config.admins.includes(auth.user.login.toLowerCase());
+}
+export async function requireAdmin(req: FastifyRequest): Promise<Auth> {
+  const auth = await requireAuth(req);
+  if (!isAdmin(auth)) throw new HttpError(403, 'Réservé à l\'administrateur');
+  return auth;
+}

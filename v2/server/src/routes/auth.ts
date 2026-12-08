@@ -2,7 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import {
   clearFailures, createSession, destroySession, hashSecret, HttpError,
-  readAuth, recordFailure, requireAuth, tooManyAttempts, verifySecret,
+  isAdmin, readAuth, recordFailure, requireAuth, tooManyAttempts, verifySecret,
 } from '../auth.js';
 import { execute, query } from '../db.js';
 
@@ -60,7 +60,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       [auth.user!.id],
     );
     const profiles = rows.map((r) => ({ ...r, pinSet: !!Number(r.pinSet) }));
-    return { authenticated: true, kind: 'user', user: auth.user, profiles };
+    return { authenticated: true, kind: 'user', user: auth.user, profiles, admin: isAdmin(auth) };
   });
 
   /** Changement de mot de passe par l'adulte connecté. */

@@ -11,6 +11,7 @@ import { profileRoutes } from './routes/profiles.js';
 import { ttsRoutes } from './routes/tts.js';
 import { mediaRoutes } from './media.js';
 import { signsRoutes } from './routes/signs.js';
+import { userRoutes } from './routes/users.js';
 
 const app = Fastify({ logger: { level: config.production ? 'info' : 'debug' }, trustProxy: true });
 
@@ -43,6 +44,7 @@ await app.register(profileRoutes);
 await app.register(editRoutes);
 await app.register(ttsRoutes);
 await app.register(signsRoutes);
+await app.register(userRoutes);
 
 // Lien entre le site et l'application Android (v2/android) : sans ce fichier, l'application
 // affiche une barre d'adresse en haut de l'écran.
