@@ -143,6 +143,9 @@ button{--pc:var(--c,var(--say))}
 .sheet.on{display:block}
 .pane{position:absolute;right:0;top:0;bottom:0;width:min(440px,100%);background:var(--bg);overflow-y:auto;padding:20px 22px 40px;box-shadow:-8px 0 30px rgba(0,0,0,.2);-webkit-user-select:text;user-select:text}
 .pane h2{font-size:26px;margin:0 0 4px}
+.ubtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:14px 0 4px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:17px;text-align:left}
+.ubtn span{font-size:14px;color:var(--mute)}
+.back{border:0;background:none;color:var(--say);font:inherit;font-weight:700;font-size:16px;padding:4px 0;margin-bottom:6px}
 .pane h3{font-size:17px;margin:22px 0 8px}
 .pane p{margin:4px 0;color:var(--mute);font-size:15px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -439,22 +442,14 @@ details.trad label{margin-top:8px}
     <h2 id="st">Réglages aidant</h2>
     <p>Accessible seulement en maintenant le bouton appuyé, pour éviter les changements par erreur.</p>
     <div id="editwrap"></div>
+    <button class="ubtn" id="uopen"><b>👤 Configuration de l'utilisateur</b><span id="usum">Langue, garçon ou fille, voix, hors connexion</span></button>
     <h3>Affichage</h3>
     <div class="row" style="display:block"><label>Forme de l'écran</label><div class="seg" id="ecr" style="margin-top:6px"></div></div>
     <div class="row" style="display:block"><label>Modèle de picto</label><div class="seg" id="pt" style="margin-top:6px"></div></div>
     <div class="row"><label>Taille des pictos</label><div class="seg" id="sz"></div></div>
     <div class="row"><label for="hc">Contraste élevé</label><input type="checkbox" id="hc"></div>
-    <h3>Voix</h3>
-    <div class="row"><label><span id="sexl">L'enfant</span> est <small class="muted">(voix et personnage de l'avatar)</small></label><div class="seg" id="sexe"></div></div>
-    <div class="row" id="ttsrow" hidden><label>Voix</label><div class="seg" id="tts"></div></div>
-    <div id="devrows"><div class="row" style="display:block"><label for="voice">Voix de l'appareil</label><select id="voice"></select></div>
-    <div class="row" style="display:block"><label for="pitch">Hauteur (plus aigu = plus enfantin) : <b id="pv"></b></label><input type="range" id="pitch" min="0.5" max="2" step="0.1"></div></div>
-    <div class="row" style="display:block"><label for="rate">Vitesse : <b id="rv"></b></label><input type="range" id="rate" min="0.6" max="1.6" step="0.05"></div>
-    <div class="row"><label>Tester la voix</label><button class="test" id="test">Écouter</button></div>
-    <p id="vnote">Voix de l'appareil (navigateur).</p>
     <h3>Comportement</h3>
     <div class="row"><label for="spk">Dire chaque mot au toucher</label><input type="checkbox" id="spk"></div>
-    <div class="row"><label>Langue des pictos et de la voix</label><div class="seg" id="lg"></div></div>
     <div class="row"><label>Disposition des pages</label><div class="seg" id="lay"></div></div>
     <div class="row"><label>En disposition automatique, changer de page</label><div class="seg" id="adir"></div></div>
     <p>« Comme avant » applique les colonnes et lignes de chaque page (nb_col × nb_row) : chaque picto reste à sa place, et les pages plus longues sont découpées en feuilles.</p>
@@ -473,10 +468,29 @@ details.trad label{margin-top:8px}
     <h3>Accès par contacteur</h3>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
     <div class="row"><label>Vitesse du défilement</label><div class="seg" id="ss"></div></div>
-    <div id="offl"></div>
     <div id="acct"></div>
     <button class="close" id="close">Fermer</button>
     <p class="credit">Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), Gouvernement d'Aragon – licence CC BY-NC-SA.</p>
+  </div>
+  <div class="pane" id="upane" role="dialog" aria-modal="true" aria-labelledby="ut" hidden>
+    <button class="back" id="uback">← Réglages</button>
+    <h2 id="ut">Configuration de l'utilisateur</h2>
+    <p>Réglages de l'enfant, gardés pour son profil sur tous ses appareils (sauf la voix de l'appareil et la copie hors connexion, propres à cette tablette).</p>
+    <h3>Langue</h3>
+    <div class="row"><label>Langue des pictos, de la voix et des signes</label><div class="seg" id="lg"></div></div>
+    <h3>L'enfant</h3>
+    <div class="row"><label><span id="sexl">L'enfant</span> est <small class="muted">(voix et personnage de l'avatar)</small></label><div class="seg" id="sexe"></div></div>
+    <h3>Voix</h3>
+    <div class="row" id="ttsrow" hidden><label>Voix</label><div class="seg" id="tts"></div></div>
+    <div id="devrows"><div class="row" style="display:block"><label for="voice">Voix de l'appareil</label><select id="voice"></select></div>
+    <div class="row" style="display:block"><label for="pitch">Hauteur (plus aigu = plus enfantin) : <b id="pv"></b></label><input type="range" id="pitch" min="0.5" max="2" step="0.1"></div></div>
+    <div class="row" style="display:block"><label for="rate">Vitesse : <b id="rv"></b></label><input type="range" id="rate" min="0.6" max="1.6" step="0.05"></div>
+    <div class="row"><label>Tester la voix</label><button class="test" id="test">Écouter</button></div>
+    <p id="vnote">Voix de l'appareil (navigateur).</p>
+    <div id="offl"></div>
+    <div class="row"><label>Copie locale</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
+    <p id="cmsg" role="status"></p>
+    <button class="close" id="uclose">Fermer</button>
   </div>
 </div>
 
@@ -784,9 +798,21 @@ let ht=null;const gear=$('gear');
 gear.addEventListener('pointerdown',e=>{e.preventDefault();gear.classList.add('hold');ht=setTimeout(()=>{gear.classList.remove('hold');aide()},1500)});
 ['pointerup','pointerleave','pointercancel'].forEach(ev=>gear.addEventListener(ev,()=>{if(ht){clearTimeout(ht);ht=null;if(gear.classList.contains('hold')){$('tip').classList.add('on');setTimeout(()=>$('tip').classList.remove('on'),1800)}}gear.classList.remove('hold')}));
 gear.addEventListener('click',e=>e.preventDefault());
-function openSet(){ht=null;stopScan();$('sheet').classList.add('on');drawSignCount();drawAcct();drawOff();drawVoice();$('close').focus()}
+function openSet(){ht=null;stopScan();$('sheet').classList.add('on');uPane(false);drawSignCount();drawAcct();drawOff();drawVoice();$('close').focus()}
 function closeSet(){$('sheet').classList.remove('on');store.set('settings',set);syncOut();apply();if(cur==='home'&&set.ecr!=='home')cur=NAV[0];drawCats();drawGrid();drawStrip()}
-$('close').onclick=closeSet;$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
+$('close').onclick=closeSet;
+/* sous-menu « Configuration de l'utilisateur » : langue, garçon / fille, voix, hors connexion */
+function uPane(on){$('upane').hidden=!on;$('sheet').querySelector('.pane:not(#upane)').hidden=on;
+  if(on){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}else drawUsum()}
+function drawUsum(){const N={fr:'Français',es:'Español',ca:'Català',en:'English'};
+  $('usum').textContent=`${N[set.lg]||set.lg} · ${set.sexe==='fille'?'fille':'garçon'} · ${set.tts==='appareil'||!(TTS&&TTS.enabled)?'voix de l\'appareil':'voix d\'enfant'} · hors connexion`}
+$('uopen').onclick=()=>uPane(true);$('uback').onclick=()=>uPane(false);$('uclose').onclick=closeSet;
+$('crefresh').onclick=()=>{if(!navigator.onLine){$('cmsg').textContent='Pas de connexion : impossible de télécharger.';return}warm();$('cmsg').textContent='Téléchargement relancé : les images, les voix et les signes se mettent à jour.';setTimeout(drawOff,1500)};
+$('cclear').onclick=async e=>{const b=e.target;if(!navigator.onLine){$('cmsg').textContent='Pas de connexion : la copie locale est gardée (sans elle, l\'application ne marcherait plus).';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout vider';return}
+  delete b.dataset.ok;b.textContent='Vider';
+  try{for(const k of await caches.keys())if(/^caa-(media|voice|api|avatar)/.test(k))await caches.delete(k)}catch(err){}
+  $('cmsg').textContent=navigator.onLine?'Copie locale vidée. Elle se refait toute seule (images, voix, signes).':'Copie locale vidée. Elle se refera à la prochaine connexion.';
+  drawOff();if(navigator.onLine)warm()};$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
 function seg(id,opts,key,cb){const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(id,opts,key,cb);apply();if(cb)cb()}}
