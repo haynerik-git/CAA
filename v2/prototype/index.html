@@ -549,11 +549,16 @@ function bestVoice(vs,loc){const score=v=>{const n=v.name||'';let k=vlang(v)===l
 function loadVoices(){if(!syn)return;voices=devVoices();const sel=$('voice');
   sel.innerHTML='<option value="">Automatique</option>'+voices.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('');sel.value=set.voice}
 if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
-function speakDevice(t){return new Promise(res=>{if(!syn||!t)return res();let done=false;const fin=()=>{if(!done){done=true;res()}};
+function speakDevice(t){return new Promise(res=>{if(!syn||!t)return res();let done=false,tick=0,cap=0;const t0=Date.now();
+  const fin=()=>{if(!done){done=true;clearInterval(tick);clearTimeout(cap);res()}};
   try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LOC[set.lg]||set.lg;
   /* jamais une voix d'une autre langue : sans voix de cette langue, l'appareil choisit d'après u.lang */
   const vs=devVoices(),v=vs.find(x=>x.voiceURI===set.voice)||bestVoice(vs,u.lang.toLowerCase());if(v)u.voice=v;u.pitch=set.pitch;u.rate=set.rate;
-  u.onend=fin;u.onerror=fin;setTimeout(fin,1500+t.length*140/set.rate);syn.speak(u)}catch(e){fin()}})}
+  u.onend=fin;u.onerror=fin;
+  /* on attend vraiment la fin du mot : la voix de l'appareil met parfois plus d'une seconde à démarrer (Android).
+     Fin détectée par onend, sinon quand l'appareil ne parle plus ; plafond large en cas de souci */
+  tick=setInterval(()=>{if(Date.now()-t0>1200&&!syn.speaking&&!syn.pending)fin()},250);
+  cap=setTimeout(fin,6000+t.length*250/set.rate);syn.speak(u)}catch(e){fin()}})}
 
 /* voix d'enfant : fichier audio généré une fois par le serveur, gardé ensuite sur l'appareil */
 let TTS={enabled:false,langs:[]};
@@ -869,7 +874,9 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
   // toutes les voix de la phrase en un seul appel (les mots déjà gardés ne sont pas redemandés)
   await Promise.race([voixLot([...words,...seq.map(L)]),wait(5000)]);if(me!==run)return;
   $('seq').innerHTML=seq.map(chipHTML).join('');const chips=[...$('seq').children],stage=$('stage'),v=$('sv');
-  for(let i=0;i<seq.length&&me===run;i++){const w=seq[i];chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
+  for(let i=0;i<seq.length&&me===run;i++){const w=seq[i];
+    // un mot qui pose problème (vidéo gardée illisible, image…) ne doit pas arrêter le reste de la phrase
+    try{chips.forEach((c,j)=>c.classList.toggle('now',j===i));chips[i].scrollIntoView({inline:'center',block:'nearest'});
     $('cap').textContent=words[i]||L(w);bulleOff();const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
     const voice=speakWord(words[i],w);
     /* un mot qui a les deux : l'avatar ou la vidéo filmée d'abord, selon le réglage */
@@ -885,6 +892,7 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
       try{const av=avatar3d();av.stop();bulle(words[i]||L(w),1.1/set.sv);await Promise.all([voice,wait(1100/set.sv)])}catch(e){await voice}}
     else{stage.classList.remove('vid');v.removeAttribute('src');const c=$('card');c.style.setProperty('--c',C[w.c]||C.misc);
       c.innerHTML=w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="big">${esc(L(w))}</span>`;$('nosign').textContent='Signe pas encore filmé';await Promise.all([voice,wait(400/set.sv)])}
+    }catch(e){console.warn('signes : mot',L(w),e);try{await speakWord(words[i],w)}catch(e2){}}
     await wait(80)}
   if(me===run)chips.forEach(c=>c.classList.add('now'))}
 /* le picto du mot, toujours à côté de l'avatar ; manque = signe pas encore créé (petite pastille rouge, discrète) */
