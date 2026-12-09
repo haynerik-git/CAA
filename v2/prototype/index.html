@@ -27,6 +27,7 @@
 :root.hc{--line:#000;--mute:#000;--ink:#000;--bg:#fff;--panel:#fff;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+img,video,a,button,.tile{-webkit-touch-callout:none;-webkit-user-drag:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--say);outline-offset:3px}
@@ -470,6 +471,7 @@ details.trad label{margin-top:8px}
     <p>Ce qui se passe quand l'enfant touche un picto, et comment on passe d'une page à l'autre.</p>
     <div class="row"><label for="spk">Dire chaque mot au toucher</label><input type="checkbox" id="spk"></div>
     <div class="row"><label>Disposition des pages</label><div class="seg" id="lay"></div></div>
+    <p id="laypetit" hidden><b>Sur ce petit écran, la disposition est toujours automatique</b> (les pages « comme avant » y seraient trop petites).</p>
     <div class="row"><label>En disposition automatique, changer de page</label><div class="seg" id="adir"></div></div>
     <p>« Comme avant » applique les colonnes et lignes de chaque page (nb_col × nb_row) : chaque picto reste à sa place, et les pages plus longues sont découpées en feuilles.</p>
     <div class="row"><label>Passer à la feuille suivante</label><div class="seg" id="pg"></div></div>
@@ -746,6 +748,9 @@ function cellHTML0(c,i){if(!c)return '<span class="tile void"></span>';
   if(c.k==='s')return `<button class="tile sent" style="--c:var(--soc)" data-i="${i}">${im(c.img)}<b>${esc(L(c))}</b></button>`;return '<span class="tile void"></span>'}
 let off=0;
 const navIdx=()=>NAV.indexOf(cur);
+/* téléphone ou petite tablette : les pages « comme avant » (colonnes × lignes) y seraient minuscules : toujours automatique (sauf en modification) */
+const petitEcran=()=>Math.min(innerWidth,innerHeight)<=600;
+const layAuto=()=>set.lay!=='old'||(petitEcran()&&!EDIT);
 const infOn=()=>set.inf&&navIdx()>=0&&!EDIT;
 const adj=d=>{const i=navIdx();return i<0?null:PAGES[NAV[(i+d+NAV.length)%NAV.length]]};
 let vLock=false;
@@ -757,13 +762,13 @@ function drawGrid(keep){const g=$('grid'),area=$('area');if(!keep)sIdx=0;
     g.innerHTML=NAV.map((id,i)=>{const p=PAGES[id];return `<button class="tile link" style="--c:${['#2f7de1','#2e9b4f','#f08a24','#d9408f','#8e5bd6','#1aa3a3','#d4a017','#e0533d'][i%8]}" data-go="${id}">${p.img?im(p.img)+`<b>${esc(L(p))}</b>`:`<span class="sym"><span class="big">${esc(L(p))}</span></span>`}</button>`}).join('')+
     `<button class="tile link" style="--c:#5b6474" data-go="hist"><span class="sym"><svg viewBox="0 0 24 24" width="60%" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 5h16v11H9l-5 4z"/></svg></span><b>Mes phrases</b></button>`;g.scrollTop=0;if(set.scan)buildScan();return}
   if(cur==='hist'){g.className='grid';g.innerHTML='<div class="sec">Mes dernières phrases</div>'+(hist.length?hist.map((p,i)=>`<button class="tile phrase" style="--c:var(--misc)" data-h="${i}">${esc(p)}</button>`).join(''):'<p class="note">Les phrases dites avec « Dire » apparaîtront ici.</p>');g.scrollTop=0}
-  else if(set.lay!=='old'&&set.adir!=='h'){const p=PAGES[cur],inf=infOn(),toEnd=keep&&sIdx>=9999;sIdx=0;g.className='grid'+(inf?' vinf':'');
+  else if(layAuto()&&set.adir!=='h'){const p=PAGES[cur],inf=infOn(),toEnd=keep&&sIdx>=9999;sIdx=0;g.className='grid'+(inf?' vinf':'');
     SPAN=spanLayout(p);g.innerHTML=(inf?vpeekHTML(adj(-1),-1):'')+cellsHTML(p,0,p.cells.length,false)+(EDIT?voidHTML(p.cells.length):'')+(inf?vpeekHTML(adj(1),1):'');
     if(inf){const top=g.querySelector('.vpeek.up'),bot=g.querySelector('.vpeek.down');
       const need=g.clientHeight+top.offsetHeight+40-g.scrollHeight;if(need>0)bot.style.minHeight=(bot.offsetHeight+need)+'px';
       vLock=true;g.scrollTop=toEnd?Math.max(top.offsetHeight+2,g.scrollHeight-g.clientHeight-bot.offsetHeight-20):top.offsetHeight+2;setTimeout(()=>vLock=false,250)}
     else g.scrollTop=0}
-  else{const p=PAGES[cur],auto=set.lay!=='old',per=auto?Infinity:p.cols*p.rows,inNav=infOn();nSheets=auto?1:Math.max(1,Math.ceil((p.cells.length+(EDIT?1:0))/per));if(sIdx>=nSheets)sIdx=nSheets-1;
+  else{const p=PAGES[cur],auto=layAuto(),per=auto?Infinity:p.cols*p.rows,inNav=infOn();nSheets=auto?1:Math.max(1,Math.ceil((p.cells.length+(EDIT?1:0))/per));if(sIdx>=nSheets)sIdx=nSheets-1;
     g.className='grid paged'+(set.pg==='swipe'&&!EDIT?'':' lock');g.style.setProperty('--cols',p.cols);g.style.setProperty('--rows',p.rows);
     let h='';off=inNav?1:0;if(inNav)h+=peekHTML(adj(-1),-1);
     SPAN=spanLayout(p);
@@ -837,6 +842,10 @@ function say(){const s=phrase();if(!s)return;addHist(s);const seq=toks.slice();
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
 $('back').onclick=()=>{if(guard()){toks.pop();drawStrip()}};
 $('clear').onclick=()=>{if(guard()){toks=[];drawStrip()}};
+/* Pas de menu du navigateur sur les pictos, images et vidéos (clic droit, appui long : enregistrer, partager, ouvrir…).
+   Les champs de saisie gardent le leur (copier, coller). */
+document.addEventListener('contextmenu',e=>{if(!e.target.closest('input,textarea,[contenteditable="true"]'))e.preventDefault()});
+document.addEventListener('dragstart',e=>{if(e.target.closest('img,video,a'))e.preventDefault()});
 addEventListener('resize',()=>{if(cur!=='hist'&&cur!=='home'&&cur!==null&&!st)drawGrid(true)});
 
 /* ---------- mode aidant ---------- */
@@ -852,7 +861,7 @@ $('close').onclick=closeSet;
 function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(const p of panes)p.hidden=id?p.id!==id:!!p.id;
   if(id==='upane'){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}
   else if(id==='spane'){drawSignCount();$('sback').focus()}
-  else if(id){if(id==='mpane')drawAcct();const b=$(id).querySelector('.back');if(b)b.focus();$(id).scrollTop=0}
+  else if(id){if(id==='mpane')drawAcct();if(id==='cpane')drawPetit();const b=$(id).querySelector('.back');if(b)b.focus();$(id).scrollTop=0}
   else{drawUsum();drawSsum();drawSums()}}
 /* résumé de chaque catégorie sur son bouton du menu */
 const segTxt=id=>{const d=SEGS[id];if(!d)return'';const o=d[0].find(([v])=>String(v)===String(set[d[1]]));return o?o[1]:''};
@@ -868,6 +877,7 @@ const uPane=on=>subPane(on?'upane':null);
 function vitesse(v){const r=+set.svv||1;v.defaultPlaybackRate=r;v.playbackRate=r;v.onloadedmetadata=()=>{v.playbackRate=r}}
 const drawSvv=()=>{$('svv').value=set.svv;$('svvv').textContent='× '+String(set.svv).replace('.',',')};
 $('svv').oninput=e=>{set.svv=+e.target.value;drawSvv();store.set('settings',set)};
+function drawPetit(){const e=$('laypetit');if(e)e.hidden=!petitEcran()}
 function drawSsum(){const V={0.75:'lent',1:'normal',1.25:'rapide'};
   $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · avatar ${V[set.sv]||set.sv}, vidéos × ${String(set.svv).replace('.',',')} · ${set.sgo==='video'?'vidéo source':'avatar'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
 drawSvv();
