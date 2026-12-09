@@ -151,6 +151,8 @@ const FORMES = [
   ['t', 'pouce entre index et majeur'], ['trois', 'trois doigts serrés'], ['lcrochet', 'L avec l\'index crochu'], ['vcrochet', 'V aux doigts crochus'], ['majeur', 'main à plat, majeur plié'], ['cinqmaj', 'doigts écartés, majeur plié'], ['petitc', 'petit C pouce-index'], ['ily', 'pouce, index et petit doigt (je t\'aime)'], ['repos', 'main détendue'],
 ];
 const FORME_TXT = Object.fromEntries(FORMES);
+/* dictionnaire source de chaque langue (recherche de la vidéo de référence) */
+const SRC_NOM = { ca: 'Mira què dic', es: 'Spread the Sign', fr: 'Spread the Sign' };
 /* forme réglée doigt par doigt : « doigts » + 5 lettres (pouce, index, majeur, annulaire, petit doigt) + « e » si écartés */
 const DOIGT_NOMS = ['pouce', 'index', 'majeur', 'annulaire', 'petit doigt'];
 const DOIGT_ETATS = [['t', 'tendu'], ['p', 'plié à la base'], ['m', 'arrondi'], ['c', 'crochu'], ['f', 'replié']];
@@ -598,7 +600,7 @@ function open(s) {
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div>
         <div class="ana">
           <div class="ctl"><button id="vidb">Changer la vidéo…</button></div>
-          <div id="vidf" hidden>${DATA.lg === 'ca' ? `<div class="ctl"><input id="vidq" type="search" placeholder="mot à chercher sur Mira què dic" value="${esc(s.mot.split('/')[0].trim())}" style="flex:1;min-width:160px"><button id="vidm">Chercher sur Mira què dic</button></div><div id="vidr" class="opts" style="margin:6px 0"></div>` : ''}<input id="vidu" type="url" placeholder="https://… lien direct de la vidéo (.mp4)" value="${esc(src?.video || '')}"><div class="ctl"><button id="vids" class="pri">Utiliser cette vidéo</button><button id="vidx">Annuler</button></div></div>
+          <div id="vidf" hidden>${SRC_NOM[DATA.lg] ? `<div class="ctl"><input id="vidq" type="search" placeholder="mot à chercher sur ${SRC_NOM[DATA.lg]}" value="${esc(s.mot.split('/')[0].trim())}" style="flex:1;min-width:160px"><button id="vidm">Chercher sur ${SRC_NOM[DATA.lg]}</button></div><div id="vidr" class="opts" style="margin:6px 0"></div>` : ''}<input id="vidu" type="url" placeholder="https://… lien direct de la vidéo (.mp4)" value="${esc(src?.video || '')}"><div class="ctl"><button id="vids" class="pri">Utiliser cette vidéo</button><button id="vidx">Annuler</button></div></div>
         </div></section>
     </aside><div>
     <section class="card describe"><h3>Le geste en texte</h3>
@@ -623,15 +625,15 @@ function open(s) {
   $('spd').oninput = () => { clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200); };
   $('side').onclick = () => { const on = !$('side').classList.contains('on'); $('side').classList.toggle('on', on); av.setView(on ? 55 : 0); };
   $('zoomb').onclick = () => { const on = !$('zoomb').classList.contains('on'); $('zoomb').classList.toggle('on', on); av.setZoom(on ? 2.6 : 1); };
-  if ($('vidm')) $('vidm').onclick = async () => { // index de Mira què dic : tous les sens du mot (le site ne montre qu'une adresse « blob: »)
+  if ($('vidm')) $('vidm').onclick = async () => { // source de la langue (Mira què dic : index du site ; Spread the Sign : sa recherche), tous les sens du mot
     const q = $('vidq').value.trim(); if (!q) { msg('Écrivez le mot à chercher.', true); return; }
-    $('vidm').disabled = true; msg('Recherche sur Mira què dic…', false);
+    $('vidm').disabled = true; msg(`Recherche sur ${SRC_NOM[DATA.lg]}…`, false);
     const choisir = (r) => { $('vidu').value = r.video; const v = $('vref'); if (v) { v.src = r.video; v.play().catch(() => {}); }
       msg(`« ${r.titre} » : vérifiez la vidéo, puis « Utiliser cette vidéo ».`, false); };
-    try { const { resultats } = await api('GET', `/api/signs/ca/chercher?q=${encodeURIComponent(q)}`);
+    try { const { resultats } = await api('GET', `/api/signs/${DATA.lg}/chercher?q=${encodeURIComponent(q)}`);
       $('vidr').innerHTML = resultats.map((r, j) => `<button data-j="${j}">${esc(r.titre)}</button>`).join('');
       $('vidr').onclick = (e) => { const b = e.target.closest('[data-j]'); if (!b) return; for (const x of $('vidr').children) x.classList.toggle('on', x === b); choisir(resultats[+b.dataset.j]); };
-      if (!resultats.length) msg(`Rien trouvé sur Mira què dic pour « ${q} ».`, true);
+      if (!resultats.length) msg(`Rien trouvé sur ${SRC_NOM[DATA.lg]} pour « ${q} ».`, true);
       else { $('vidr').children[0].classList.add('on'); choisir(resultats[0]); if (resultats.length > 1) msg(`${resultats.length} résultats : touchez-en un pour le voir, puis « Utiliser cette vidéo ».`, false); } }
     catch (e) { msg(e.message, true); }
     $('vidm').disabled = false; };

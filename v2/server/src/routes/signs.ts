@@ -193,6 +193,8 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     }
     const loc = ({ es: 'es.es', fr: 'fr.fr' } as Record<string, string>)[lg];
     if (!loc) throw new HttpError(400, 'Pas de dictionnaire source pour cette langue');
+    const cle = `${loc}|${q.toLowerCase()}`, vu = stsCache.get(cle);
+    if (vu && Date.now() - vu.at < 24 * 3600e3) return { source: 'Spread the Sign', resultats: vu.r };
     const base = 'https://www.spreadthesign.com';
     const get = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Mozilla/5.0 (CAA)' } }); if (!r.ok) throw new Error(String(r.status)); return r.text(); };
     let html: string;
@@ -205,6 +207,7 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
       const page = `${base}/${loc}/word/${f.id}/x/0/`;
       try { const v = (await get(page)).match(/https:\/\/media\.spreadthesign\.com\/video\/mp4\/[\w/.-]+\.mp4/); if (v) resultats.push({ titre: f.titre + (f.sens ? ` (${f.sens})` : ''), video: v[0], page }); } catch { /* suivant */ }
     }
+    stsCache.set(cle, { at: Date.now(), r: resultats }); if (stsCache.size > 2000) stsCache.delete(stsCache.keys().next().value!);
     return { source: 'Spread the Sign', resultats };
   });
 
@@ -230,6 +233,8 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
 }
 
 /* ---------- vidéo de référence ---------- */
+/** Recherches Spread the Sign déjà faites (24 h) : la page Traductions cherche beaucoup de mots d'un coup. */
+const stsCache = new Map<string, { at: number; r: { titre: string; video: string; page: string }[] }>();
 /**
  * Index de Mira què dic (data/data.json : 3 600 mots, chacun avec ses vidéos), gardé 24 h en mémoire.
  * Les noms de fichier ne suivent pas toujours le mot (« vaca » -> vacaaniml.mp4) : on cherche dans l'index d'abord.

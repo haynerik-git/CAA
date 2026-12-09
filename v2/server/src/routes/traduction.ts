@@ -16,6 +16,8 @@ import { saveTranslations } from './edit.js';
  * PUT /api/profiles/:id/traduction       enregistre des traductions { lg, items: [{ k: 'w'|'p', id, name }] }
  */
 const LG = z.enum(['es', 'ca', 'en']);
+/* en lecture, aussi le français : la page sert alors à trouver les vidéos des signes (pas de traduction à faire) */
+const LG_LIRE = z.enum(['es', 'ca', 'en', 'fr']);
 const pid = (req: FastifyRequest) => z.coerce.number().int().positive().parse((req.params as { id: string }).id);
 
 /** Mots et pages présents sur les pages du profil. */
@@ -61,7 +63,7 @@ export async function traductionRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/profiles/:id/traduction/:lg', async (req) => {
     const id = pid(req);
     await requireRole(req, id, 'editor');
-    const lg = LG.parse((req.params as { lg: string }).lg);
+    const lg = LG_LIRE.parse((req.params as { lg: string }).lg);
     const { words, pages } = await elements(id);
     const w = await labels('word_translation', 'word_translation_id', words);
     const p = await labels('page_translation', 'page_id', pages);
@@ -71,8 +73,8 @@ export async function traductionRoutes(app: FastifyInstance): Promise<void> {
     return {
       lg,
       items: [
-        ...pbase.map((x) => ({ k: 'p', id: x.id, fr: p.get(x.id)?.fr ?? x.name, cur: p.get(x.id)?.[lg] ?? null, img: null })),
-        ...base.map((x) => ({ k: 'w', id: x.id, fr: w.get(x.id)?.fr ?? x.name, cur: w.get(x.id)?.[lg] ?? null, img: img(x.filename) })),
+        ...pbase.map((x) => ({ k: 'p', id: x.id, fr: p.get(x.id)?.fr ?? x.name, cur: lg === 'fr' ? p.get(x.id)?.fr ?? x.name : p.get(x.id)?.[lg] ?? null, img: null })),
+        ...base.map((x) => ({ k: 'w', id: x.id, fr: w.get(x.id)?.fr ?? x.name, cur: lg === 'fr' ? w.get(x.id)?.fr ?? x.name : w.get(x.id)?.[lg] ?? null, img: img(x.filename) })),
       ],
     };
   });
