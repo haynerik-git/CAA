@@ -146,7 +146,7 @@ button{--pc:var(--c,var(--say))}
 .pane h2{font-size:26px;margin:0 0 4px}
 .ubtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:14px 0 4px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:17px;text-align:left}
 .ubtn span{font-size:14px;color:var(--mute)}
-.pron{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}.pron input{flex:1 1 90px;min-width:70px;font:inherit;font-size:16px;height:42px;border-radius:10px;border:2px solid var(--line);padding:0 8px;-webkit-user-select:text;user-select:text}.pron select{flex:1 1 100%;order:3;font:inherit;height:42px;border-radius:10px}.pron [data-a]{order:2}
+.pronrow{display:flex;gap:6px}.pronrow input{flex:1}
 .back{border:0;background:none;color:var(--say);font:inherit;font-weight:700;font-size:16px;padding:4px 0;margin-bottom:6px}
 .pane h3{font-size:17px;margin:22px 0 8px}
 .pane p{margin:4px 0;color:var(--mute);font-size:15px}
@@ -512,10 +512,7 @@ details.trad label{margin-top:8px}
     <div class="row" style="display:block"><label for="rate">Vitesse : <b id="rv"></b></label><input type="range" id="rate" min="0.6" max="1.6" step="0.05"></div>
     <div class="row"><label>Tester la voix</label><button class="test" id="test">Écouter</button></div>
     <p id="vnote">Voix de l'appareil (navigateur).</p>
-    <h3>Prononciation</h3>
-    <p>Pour un mot que la voix dit mal, souvent un prénom : écrivez-le comme il doit sonner dans cette langue (« Loui » → « Luí » en espagnol). L'écran garde le vrai mot.</p>
-    <div id="pron"></div>
-    <div class="row"><button class="test" id="pronadd">＋ Ajouter un mot</button></div>
+
     <div id="offl"></div>
     <div class="row"><label>Pages, traductions et signes</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="cact">Actualiser</button><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
     <p id="cmsg" role="status"></p>
@@ -883,7 +880,7 @@ $('close').onclick=closeSet;
 /* sous-menu « Configuration de l'utilisateur » : langue, garçon / fille, voix, hors connexion */
 /* sous-menus du panneau des réglages : 'upane' (utilisateur), 'spane' (langue des signes), ou aucun (menu) */
 function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(const p of panes)p.hidden=id?p.id!==id:!!p.id;
-  if(id==='upane'){drawOff();drawVoice();drawPron();$('cmsg').textContent='';$('uback').focus()}
+  if(id==='upane'){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}
   else if(id==='spane'){drawSignCount();$('sback').focus()}
   else if(id){if(id==='mpane')drawAcct();if(id==='cpane')drawPetit();const b=$(id).querySelector('.back');if(b)b.focus();$(id).scrollTop=0}
   else{drawUsum();drawSsum();drawSums()}}
@@ -952,18 +949,6 @@ seg('pg',[['swipe','Glisser'],['tabs','Onglets précédent / suivant']],'pg');
 for(const k of ['hc','spk','home','scan','sg','inf']){$(k).checked=set[k];$(k).onchange=e=>{set[k]=e.target.checked;apply()}}
 for(const k of ['pitch','rate']){$(k).value=set[k];$(k).oninput=e=>{set[k]=+e.target.value;apply()}}
 $('voice').onchange=e=>{set.voice=e.target.value;store.set('settings',set)};
-/* liste des prononciations (réglage du profil, envoyé au serveur à la fermeture des réglages) */
-const PRON_LG=[['*','toutes'],['fr','français'],['es','espagnol'],['ca','catalan']];
-function drawPron(){const l=set.pron||[];
-  $('pron').innerHTML=l.map((e,i)=>`<div class="pron" data-i="${i}"><input data-k="m" value="${esc(e.m)}" placeholder="mot écrit" aria-label="Mot écrit"><span>→</span><input data-k="p" value="${esc(e.p)}" placeholder="à dire" aria-label="Comment le dire">
-    <select data-k="l" aria-label="Langue">${PRON_LG.map(([v,t])=>`<option value="${v}"${e.l===v?' selected':''}>${t}</option>`).join('')}</select>
-    <button class="test" data-a="ecoute" title="Écouter">▶</button><button class="test" data-a="suppr" title="Supprimer">✕</button></div>`).join('')||'<p class="muted">Aucun mot pour l\'instant.</p>'}
-$('pron').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r)return;const x=set.pron[+r.dataset.i];x[e.target.dataset.k]=e.target.dataset.k==='l'?e.target.value:e.target.value.trim();store.set('settings',set)});
-$('pron').addEventListener('change',e=>{const r=e.target.closest('[data-i]');if(r&&e.target.tagName==='SELECT'){set.pron[+r.dataset.i].l=e.target.value;store.set('settings',set)}});
-$('pron').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,x=set.pron[i];
-  if(b.dataset.a==='suppr'){set.pron.splice(i,1);store.set('settings',set);drawPron()}else if(x.m)speak(x.m)});
-$('pronadd').onclick=()=>{set.pron=(set.pron||[]).concat({m:PROF&&!(set.pron||[]).length?PROF.name:'',l:set.lg==='fr'?'*':set.lg,p:''});store.set('settings',set);drawPron();
-  const r=$('pron').lastElementChild;if(r)(r.querySelector('[data-k="m"]').value?r.querySelector('[data-k="p"]'):r.querySelector('[data-k="m"]')).focus()};
 $('test').onclick=()=>{const n=PROF?PROF.name:'Loui';speak(({es:`Hola, me llamo ${n}`,en:`Hello, my name is ${n}`,ca:`Hola, em dic ${n}`,de:`Hallo, ich heiße ${n}`})[set.lg]||`Bonjour, je m'appelle ${n}`)};
 function apply(){const R=document.documentElement;R.dataset.tpl='ciel';R.dataset.ecr=set.ecr;R.dataset.pt=set.pt;R.style.setProperty('--cell',SIZES[set.size]+'px');document.documentElement.classList.toggle('hc',set.hc);
   $('pv').textContent=set.pitch.toFixed(1);$('rv').textContent=set.rate.toFixed(2);store.set('settings',set);
@@ -1460,6 +1445,20 @@ function picker(st,drawPrev){onPicked=d=>{st.image=d;st.arasaacId=null;st.previe
     if(a==='cam'||a==='file'){$(a==='cam'?'fcam':'ffile').click();return true}
     return false}}
 const tradHTML=(labels,max)=>{const others=META.langs.filter(l=>l!=='fr');return others.length?`<details class="trad"${others.some(l=>labels[l])?' open':''}><summary>Traductions (facultatif)</summary>${others.map(l=>`<label>${LANGN[l]||esc(l)}<input data-l="${esc(l)}" value="${esc(labels[l]||'')}" maxlength="${max}" autocomplete="off"></label>`).join('')}</details>`:''};
+/* Prononciation d'un mot, par langue (« Loui » dit « Luí » en espagnol) : réglage du profil (set.pron), fait depuis la fiche du mot */
+const pronDe=(mot,l)=>{if(!mot)return'';const n=norm(mot),e=(set.pron||[]).find(x=>x&&norm(x.m)===n&&x.l===l);return e?e.p:''};
+const pronHTML=labels=>{const ls=META.langs.length?META.langs:['fr'],vals=ls.map(l=>[l,pronDe(labels[l]||labels.fr,l)]);
+  return `<details class="trad"${vals.some(([,v])=>v)?' open':''}><summary>Prononciation (si la voix dit mal ce mot)</summary>
+    <p class="muted">Écrivez le mot comme il doit sonner dans la langue, par exemple « Luí » pour « Loui » en espagnol. L'écran garde le vrai mot.</p>
+    ${vals.map(([l,v])=>`<label>${LANGN[l]||esc(l)} : dire<span class="pronrow"><input data-pron="${esc(l)}" value="${esc(v)}" maxlength="100" autocomplete="off" placeholder="comme c'est écrit">${l===set.lg?'<button type="button" class="sec2" data-a="pronplay" title="Écouter">▶</button>':''}</span></label>`).join('')}</details>`};
+/* enregistre les prononciations de la fiche (anciens noms remplacés par les nouveaux), puis les réglages du profil */
+function savePron(oldLabels,labels){const l0=set.pron||[];let ch=false;const out=l0.slice();
+  $('ebox').querySelectorAll('[data-pron]').forEach(x=>{const l=x.dataset.pron,p=x.value.trim(),avant=oldLabels[l]||oldLabels.fr,mot=labels[l]||labels.fr;
+    for(let k=out.length-1;k>=0;k--){const e=out[k];if(e&&e.l===l&&(norm(e.m)===norm(avant||'')||norm(e.m)===norm(mot||''))){out.splice(k,1);ch=true}}
+    if(p&&mot&&norm(p)!==norm(mot)){out.push({m:mot,l,p});ch=true}});
+  if(!ch)return;set.pron=out;store.set('settings',set);
+  const o={};for(const k of Object.keys(S0))if(!LOCAL.includes(k))o[k]=set[k];const body={settings:o};if(EPIN)body.pin=EPIN;else if(PIN)body.pin=PIN;
+  api('PUT',`/api/profiles/${PROF.id}/settings`,body).catch(e=>showMsg('Prononciation gardée sur cette tablette, pas encore sur le serveur : '+e.message))}
 const readLabels=keepEmpty=>{const labels={fr:$('wfr').value.trim()};$('ebox').querySelectorAll('[data-l]').forEach(x=>{const v=x.value.trim();if(v||keepEmpty)labels[x.dataset.l]=v});return labels};
 
 /* formulaire d'un mot (kind 'w') ou d'une phrase ('s') : création (id null) ou modification ; « at » = case où le mettre */
@@ -1476,6 +1475,7 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
     ${W?'<div><p class="lab">Couleur (type de mot)</p><div class="types" id="wtypes"></div></div>':''}
     ${W&&id&&!copy?'<div><p class="lab">Signe (langue des signes)</p><div id="wsign"></div></div>':''}
     ${tradHTML(w.labels,W?200:300)}
+    ${W?pronHTML(w.labels):''}
     <div class="gerr" role="alert"></div>
     <button class="pri" data-a="save">${at!=null&&(!id||copy)?'Enregistrer et mettre dans la case':'Enregistrer'}</button><button class="sec2" data-a="x">Annuler</button>`);
   const drawPrev=()=>{const v=$('wprev');v.style.setProperty('--c',col());v.innerHTML=st.preview?`<img src="${src(st.preview)}" alt="">`:`<span>${esc($('wfr').value.trim()||'Pas d\'image')}</span>`};
@@ -1497,11 +1497,13 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
       return}
     if(b.dataset.ty){st.typeId=+b.dataset.ty;drawTypes();drawPrev();return}
     if(a==='x')return closeDlg();
+    if(a==='pronplay'){const x=$('ebox').querySelector(`[data-pron="${set.lg}"]`),mot=readLabels(true)[set.lg]||$('wfr').value.trim();const p=x&&x.value.trim();if(p||mot)speak(p||mot);return} // la prononciation écrite, telle quelle
     if(a==='save'){const labels=readLabels(id&&!copy);
       if(!labels.fr){dlgErr(W?'Écrivez le mot.':'Écrivez la phrase.');$('wfr').focus();return}
       const body={labels};if(W)body.typeId=st.typeId;if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;
       b.disabled=true;b.textContent='Enregistrement…';
       try{
+        if(W)savePron(w.labels,labels);
         if(id&&!copy){await api('PUT',`${pbase()}/editor/${ep}/${id}`,body);await reloadEdit(cur);closeDlg();drawGrid(true)}
         else{const r=await api('POST',`${pbase()}/editor/${ep}`,body);
           if(at!=null)await cellOp('PUT',`/cells/${at}`,{k:kind,ref:r.id},{label:`placer « ${labels.fr} »`,ops:restoreOps(at)});else closeDlg()}}
