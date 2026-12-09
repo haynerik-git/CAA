@@ -345,7 +345,12 @@ html[data-ecr=side] .area{min-width:0}
 .ebar button.s2{background:#fff;color:#3b2f00;border:2px solid #e0b93a}
 .ebar button:disabled{opacity:.45}
 .cat.addp{border-style:dashed;color:#3b4150}
-.cat.offnav{border-style:dashed;opacity:.8}
+.cat.offnav{border-style:dashed;opacity:.55;background:repeating-linear-gradient(135deg,transparent 0 8px,rgba(120,130,150,.12) 8px 16px)}
+.cat.offnav img{filter:grayscale(1)}.cat.offnav::after{content:"masquée";position:absolute;top:2px;right:6px;font-size:10px;font-weight:700;color:#5b6474;letter-spacing:.02em}
+.cat.offnav[aria-pressed=true]{opacity:.85}
+.editing #cats .cat[data-cat]{touch-action:none;cursor:grab}
+.cat.cdrag{opacity:.3}.cat-ghost{position:fixed;z-index:30;pointer-events:none;opacity:.9;transform:scale(1.05);box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.cat-mark{position:fixed;z-index:29;width:4px;border-radius:2px;background:var(--say);pointer-events:none}
 .tile.moving{outline:5px dashed var(--say);outline-offset:3px}
 .steps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .step{display:flex;align-items:center;gap:10px}
@@ -557,7 +562,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,svv:1.5,vcut:0.5,vtr:'doux',sgo:'avatar',perso:'dessin',syl:'non',pron:[],lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,svv:1.5,vcut:0.5,vtr:'doux',sgo:'avatar',perso:'dessin',syl:'non',pron:[],ordrePages:false,lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -852,7 +857,7 @@ $('grid').addEventListener('click',e=>{
   if(c.k==='s'){speak(L(c));addHist(L(c));return}
   toks.push(c);drawStrip();if(set.spk)speak(L(c));
   if(set.home&&stack.length){cur=stack.pop();drawCats();drawGrid()}});
-$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!guard())return;
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||Date.now()-catEnd<350||!guard())return;
   if(b.dataset.newpage){pageForm(null);return}
   if(b.dataset.back){cur=stack.pop();drawCats();drawGrid()}else go(b.dataset.cat==='hist'||b.dataset.cat==='home'?b.dataset.cat:+b.dataset.cat,false)});
 /* « Dire » : la phrase d'un seul tenant (intonation naturelle). Les signes, mot par mot, seulement
@@ -1124,6 +1129,8 @@ const addImgs=o=>{for(const [k,v] of Object.entries(o))IMG[k]='data:image/webp;b
 let LANGS=null;
 function setBoard(d){PAGES={};WORDS=[];if(d.langs&&d.langs.length){LANGS=d.langs;drawLangs(d.langs)}
   for(const p of d.pages)PAGES[p.id]=p;NAV=d.pages.filter(p=>p.nav||EDIT).map(p=>p.id);
+  // en modification : les pages de la barre d'abord, les pages masquées ensuite (sauf si l'ordre a été choisi à la main)
+  if(EDIT&&!set.ordrePages)NAV=[...NAV.filter(id=>PAGES[id].nav),...NAV.filter(id=>!PAGES[id].nav)];
   if(!NAV.length&&d.pages.length)NAV=[d.pages[0].id];
   const seen=new Set();for(const p of d.pages)for(const c of p.cells)if(c&&c.k==='w'&&!c.h&&!seen.has(c.id)){seen.add(c.id);WORDS.push(c)}
   WORDS.sort((a,b)=>L(a).localeCompare(L(b),'fr'))}
@@ -1457,9 +1464,11 @@ function savePron(oldLabels,labels){const l0=set.pron||[];let ch=false;const out
     for(let k=out.length-1;k>=0;k--){const e=out[k];if(e&&e.l===l&&(norm(e.m)===norm(avant||'')||norm(e.m)===norm(mot||''))){out.splice(k,1);ch=true}}
     // comparaison exacte (accents compris) : « Malöry » n'est pas « Malory », c'est justement l'accent qui change le son
     if(p&&mot&&p.toLowerCase()!==mot.toLowerCase()){out.push({m:mot,l,p});ch=true}});
-  if(!ch)return;set.pron=out;store.set('settings',set);
+  if(!ch)return;set.pron=out;garderReglages()}
+/* réglages du profil enregistrés tout de suite (depuis le mode modification : code PIN du mode aidant si besoin) */
+function garderReglages(){store.set('settings',set);if(!PROF)return;
   const o={};for(const k of Object.keys(S0))if(!LOCAL.includes(k))o[k]=set[k];const body={settings:o};if(EPIN)body.pin=EPIN;else if(PIN)body.pin=PIN;
-  api('PUT',`/api/profiles/${PROF.id}/settings`,body).catch(e=>showMsg('Prononciation gardée sur cette tablette, pas encore sur le serveur : '+e.message))}
+  api('PUT',`/api/profiles/${PROF.id}/settings`,body).catch(e=>showMsg('Réglage gardé sur cette tablette, pas encore sur le serveur : '+e.message))}
 const readLabels=keepEmpty=>{const labels={fr:$('wfr').value.trim()};$('ebox').querySelectorAll('[data-l]').forEach(x=>{const v=x.value.trim();if(v||keepEmpty)labels[x.dataset.l]=v});return labels};
 
 /* formulaire d'un mot (kind 'w') ou d'une phrase ('s') : création (id null) ou modification ; « at » = case où le mettre */
@@ -1535,7 +1544,7 @@ function pageForm(id,at){const p=id?PAGES[id]:null,idx=NAV.indexOf(id);
   drawPrev();drawSize();$('wfr').oninput=()=>{if(!st.preview)drawPrev()};if(!p)$('wfr').focus();
   const pick=picker(st,drawPrev);let armed=false;
   const order=async d=>{const ids=NAV.slice(),k=ids.indexOf(id);[ids[k],ids[k+d]]=[ids[k+d],ids[k]];
-    await api('PUT',pbase()+'/page-order',{ids});pushUndo({page:id,label:'changer la place de la page',ops:[['PUT',pbase()+'/page-order',{ids:NAV.slice()}]]});
+    await api('PUT',pbase()+'/page-order',{ids});if(!set.ordrePages){set.ordrePages=true;garderReglages()}pushUndo({page:id,label:'changer la place de la page',ops:[['PUT',pbase()+'/page-order',{ids:NAV.slice()}]]});
     await reloadEdit(id);closeDlg();drawCats()};
   $('ebox').onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled||pick(b))return;const a=b.dataset.a,step=b.closest('.step');
     if(step&&b.dataset.s){const k=step.dataset.k;st[k]=Math.max(1,Math.min(8,st[k]+ +b.dataset.s));drawSize();return}
@@ -1619,6 +1628,35 @@ function registerSW(){if(!('serviceWorker' in navigator))return;keepStorage();
 
 /* glisser une case sur une autre : les deux échangent leur place */
 let drag=null;
+/* ----- ordre des pages : glisser un onglet de la barre (mode modification) ----- */
+let cdrag=null,catEnd=0;
+$('cats').addEventListener('pointerdown',e=>{if(!EDIT||e.button>0||MOVE)return;const t=e.target.closest('.cat[data-cat]');if(!t||isNaN(+t.dataset.cat))return;
+  cdrag={t,id:+t.dataset.cat,x:e.clientX,y:e.clientY,pid:e.pointerId,on:false}});
+addEventListener('pointermove',e=>{const d=cdrag;if(!d||e.pointerId!==d.pid)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<10)return;
+    const r=d.t.getBoundingClientRect(),g=d.t.cloneNode(true);g.classList.add('cat-ghost');g.style.width=r.width+'px';g.style.height=r.height+'px';
+    const m=document.createElement('div');m.className='cat-mark';document.body.append(g,m);Object.assign(d,{on:true,g,m,dx:d.x-r.left,dy:d.y-r.top});d.t.classList.add('cdrag')}
+  d.g.style.left=(e.clientX-d.dx)+'px';d.g.style.top=(e.clientY-d.dy)+'px';
+  // près d'un bord de la barre : elle défile
+  const bar=$('cats'),br=bar.getBoundingClientRect();if(e.clientX<br.left+40)bar.scrollLeft-=14;else if(e.clientX>br.right-40)bar.scrollLeft+=14;
+  if(e.clientY<br.top+40&&bar.scrollHeight>bar.clientHeight)bar.scrollTop-=14;else if(e.clientY>br.bottom-40)bar.scrollTop+=14;
+  // place visée : avant l'onglet le plus proche (selon la barre horizontale ou verticale)
+  const tabs=[...bar.querySelectorAll('.cat[data-cat]')].filter(x=>!isNaN(+x.dataset.cat)&&x!==d.t),vert=set.ecr==='side';
+  let best=null,bd=1e9,avant=true;for(const x of tabs){const r=x.getBoundingClientRect(),c=vert?r.top+r.height/2:r.left+r.width/2,dd=Math.abs((vert?e.clientY:e.clientX)-c);if(dd<bd){bd=dd;best=x;avant=(vert?e.clientY:e.clientX)<c}}
+  d.cible=best?{id:+best.dataset.cat,avant}:null;
+  if(best){const r=best.getBoundingClientRect();Object.assign(d.m.style,vert?{left:r.left+'px',top:(avant?r.top-3:r.bottom+1)+'px',width:r.width+'px',height:'4px'}:{left:(avant?r.left-4:r.right)+'px',top:r.top+'px',height:r.height+'px',width:'4px'})}});
+function finCat(ok){const d=cdrag;cdrag=null;if(!d||!d.on)return;catEnd=Date.now();d.g.remove();d.m.remove();d.t.classList.remove('cdrag');
+  if(!ok||!d.cible||d.cible.id===d.id)return;
+  const avant=NAV.slice(),ids=avant.filter(x=>x!==d.id);let k=ids.indexOf(d.cible.id);if(!d.cible.avant)k++;ids.splice(k,0,d.id);
+  if(ids.join()===avant.join())return;
+  // toutes les pages du profil, dans le nouvel ordre (celles qui ne sont pas dans la barre restent à la fin)
+  const tout=[...ids,...Object.keys(PAGES).map(Number).filter(x=>!ids.includes(x))];
+  (async()=>{try{await api('PUT',pbase()+'/page-order',{ids:tout});
+      if(!set.ordrePages){set.ordrePages=true;garderReglages()}
+      pushUndo({page:d.id,label:'changer la place de la page',ops:[['PUT',pbase()+'/page-order',{ids:[...avant,...Object.keys(PAGES).map(Number).filter(x=>!avant.includes(x))]}]]});
+      await reloadEdit(cur);drawCats()}catch(err){showMsg(err.message)}})()}
+addEventListener('pointerup',e=>{if(cdrag&&e.pointerId===cdrag.pid)finCat(true)});
+addEventListener('pointercancel',e=>{if(cdrag&&e.pointerId===cdrag.pid)finCat(false)});
 $('grid').addEventListener('pointerdown',e=>{if(!EDIT||e.button>0)return;const t=e.target.closest('.tile[data-i]');if(!t||t.disabled||t.classList.contains('add'))return;
   drag={t,i:+t.dataset.i,x:e.clientX,y:e.clientY,id:e.pointerId,on:false}});
 addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;
