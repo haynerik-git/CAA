@@ -189,8 +189,7 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     const lg = LG.parse((req.params as { lg: string }).lg);
     const { q } = z.object({ q: z.string().trim().min(1).max(80) }).parse(req.query);
     if (lg === 'ca') {
-      const r = await mqdic(q);
-      return { source: 'Mira què dic', resultats: r ? [{ titre: q.split('/')[0].trim(), video: r, page: 'https://mqdic.edigital.cat/' }] : [] };
+      return { source: 'Mira què dic', resultats: await mqdicTous(q) };
     }
     const loc = ({ es: 'es.es', fr: 'fr.fr' } as Record<string, string>)[lg];
     if (!loc) throw new HttpError(400, 'Pas de dictionnaire source pour cette langue');
@@ -231,8 +230,38 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
 }
 
 /* ---------- vidéo de référence ---------- */
-/** Vidéo d'un mot sur Mira què dic : data/videos/<mot sans accent>proc.mp4 ou <mot>.mp4 (null si aucune). */
-async function mqdic(mot: string): Promise<string | null> {
+/**
+ * Index de Mira què dic (data/data.json : 3 600 mots, chacun avec ses vidéos), gardé 24 h en mémoire.
+ * Les noms de fichier ne suivent pas toujours le mot (« vaca » -> vacaaniml.mp4) : on cherche dans l'index d'abord.
+ */
+type MqMot = { paraula: string; repeticio?: string; videos?: string[] };
+let mqIndex: { at: number; mots: MqMot[] } | null = null;
+const sansAccent = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/·/g, '').replace(/\s+/g, ' ').trim();
+async function mqdicIndex(): Promise<MqMot[]> {
+  if (mqIndex && Date.now() - mqIndex.at < 24 * 3600e3) return mqIndex.mots;
+  try {
+    const r = await fetch('https://mqdic.edigital.cat/data/data.json', { signal: AbortSignal.timeout(15000) });
+    if (r.ok) { const d = (await r.json()) as { paraules?: MqMot[] }; if (d.paraules?.length) mqIndex = { at: Date.now(), mots: d.paraules }; }
+  } catch { /* site injoignable : on garde l'ancien index, ou on devine le nom du fichier */ }
+  return mqIndex?.mots ?? [];
+}
+/** Tous les résultats de Mira què dic pour un mot : le mot exact d'abord, puis ceux qui commencent par lui, puis qui le contiennent. */
+async function mqdicTous(q: string): Promise<{ titre: string; video: string; page: string }[]> {
+  const n = sansAccent(q.split('/')[0]); if (!n) return [];
+  const mots = await mqdicIndex(), out: { titre: string; video: string; page: string }[] = [];
+  const rang = (m: MqMot) => { const p = sansAccent(m.paraula); return p === n ? 0 : p.startsWith(n) ? 1 : p.includes(n) ? 2 : 9; };
+  for (const m of mots.filter((x) => rang(x) < 9).sort((a, b) => rang(a) - rang(b))) {
+    for (const v of m.videos ?? []) {
+      out.push({ titre: m.paraula.toLowerCase() + (m.repeticio ? ` (${m.repeticio.toLowerCase()})` : ''), video: `https://mqdic.edigital.cat/data/videos/${encodeURIComponent(v)}`, page: 'https://mqdic.edigital.cat/' });
+      if (out.length >= 8) return out;
+    }
+  }
+  if (!out.length) { const v = await mqdicDevine(q); if (v) out.push({ titre: n, video: v, page: 'https://mqdic.edigital.cat/' }); }
+  return out;
+}
+async function mqdic(mot: string): Promise<string | null> { return (await mqdicTous(mot))[0]?.video ?? null; }
+/** Sans l'index : data/videos/<mot sans accent>proc.mp4 ou <mot>.mp4 (null si aucune). */
+async function mqdicDevine(mot: string): Promise<string | null> {
   const base = mot.split('/')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/·/g, '').trim();
   const slugs = [...new Set([base.replace(/[^a-z0-9]+/g, ''), base.replace(/[^a-z0-9]+/g, '_'), base.replace(/[^a-z0-9]+/g, '-')])].filter(Boolean);
   for (const sl of slugs) for (const f of [`${sl}proc.mp4`, `${sl}.mp4`, `${sl}proc2.mp4`, `${sl}2.mp4`]) {
