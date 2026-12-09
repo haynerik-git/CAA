@@ -1466,7 +1466,7 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
   let w={labels:{},typeId:W?(META.types.find(t=>t.c==='noun')||META.types[0]||{}).id??null:null,img:null,editable:true};
   if(id){try{w=await api('GET',`${pbase()}/editor/${ep}/${id}`)}catch(e){return dlgErr(e.message)}}
   const copy=id&&!w.editable;   /* mot de la bibliothèque commune : on en crée une copie */
-  const st={typeId:w.typeId,preview:copy&&!w.arasaac?null:w.img,image:null,arasaacId:copy?w.arasaac:null};
+  const st={typeId:w.typeId,preview:w.img,image:null,arasaacId:null}; /* copie : la même image que le mot d'origine (photo comprise) */
   const col=()=>W?C[(META.types.find(t=>t.id===st.typeId)||{}).c]||C.misc:'var(--soc)';
   dlg(`<h1 id="et1">${copy?'Copier le mot':id?(W?'Modifier le mot':'Modifier la phrase'):(W?'Nouveau mot':'Nouvelle phrase')}</h1>
     ${copy?'<p>Ce mot vient de la bibliothèque commune : il ne peut pas être modifié. Une copie, modifiable, va le remplacer dans cette case.</p>':''}
@@ -1500,7 +1500,7 @@ async function itemForm(kind,id,at){const W=kind==='w',ep=W?'words':'sentences';
     if(a==='pronplay'){const x=$('ebox').querySelector(`[data-pron="${set.lg}"]`),mot=readLabels(true)[set.lg]||$('wfr').value.trim();const p=x&&x.value.trim();if(p||mot)speak(p||mot);return} // la prononciation écrite, telle quelle
     if(a==='save'){const labels=readLabels(id&&!copy);
       if(!labels.fr){dlgErr(W?'Écrivez le mot.':'Écrivez la phrase.');$('wfr').focus();return}
-      const body={labels};if(W)body.typeId=st.typeId;if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;
+      const body={labels};if(W)body.typeId=st.typeId;if(st.image)body.image=st.image;else if(st.arasaacId)body.arasaacId=st.arasaacId;else if(W&&copy&&w.img)body.imageFrom=id;
       b.disabled=true;b.textContent='Enregistrement…';
       try{
         if(W)savePron(w.labels,labels);

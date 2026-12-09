@@ -219,7 +219,7 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
     await requireEditor(req, id);
     const w = await usableWord(id, wordId!);
     const labels = await translations('word_translation', 'word_translation_id', 'name', [w.id]);
-    return { id: w.id, name: w.name, typeId: w.type_id, img: mediaUrl(w.filename), arasaac: w.arasaac, labels: labels.get(w.id) ?? {}, editable: await ownsWord(id, w.user_id) };
+    return { id: w.id, name: w.name, typeId: w.type_id, img: mediaUrl(w.filename), arasaac: w.arasaac, labels: withBase(labels.get(w.id), w.name), editable: await ownsWord(id, w.user_id) }; // nom français : celui du mot s'il n'a pas de traduction française
   });
 
   const WordBody = z.object({
@@ -230,6 +230,8 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
     image: z.string().max(7_000_000).optional(),
     /** ou un pictogramme ARASAAC, téléchargé par le serveur */
     arasaacId: int.optional(),
+    /** ou l'image d'un autre mot (copie d'un mot de la bibliothèque commune : sa photo est gardée) */
+    imageFrom: int.optional(),
   });
 
   app.post('/api/profiles/:id/editor/words', { bodyLimit: 8 * 1024 * 1024 }, async (req) => {
@@ -244,6 +246,10 @@ export async function editRoutes(app: FastifyInstance): Promise<void> {
       [body.labels.fr, owner, body.arasaacId ?? null, body.typeId],
     );
     if (image) await execute('UPDATE word SET filename = ? WHERE id = ?', [await saveImage(insertId, body.labels.fr, image), insertId]);
+    else if (body.imageFrom) { // même fichier que le mot copié (pas de doublon sur le disque)
+      const src = await usableWord(id, body.imageFrom);
+      await execute('UPDATE word SET filename = ?, arasaac = ? WHERE id = ?', [src.filename, src.arasaac, insertId]);
+    }
     await saveTranslations('word', insertId, body.labels);
     return { id: insertId };
   });
