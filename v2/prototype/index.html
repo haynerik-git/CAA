@@ -146,6 +146,7 @@ button{--pc:var(--c,var(--say))}
 .pane h2{font-size:26px;margin:0 0 4px}
 .ubtn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;margin:14px 0 4px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:inherit;font:inherit;font-size:17px;text-align:left}
 .ubtn span{font-size:14px;color:var(--mute)}
+.pron{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding-bottom:8px;border-bottom:1px solid var(--line)}.pron input{flex:1 1 90px;min-width:70px;font:inherit;font-size:16px;height:42px;border-radius:10px;border:2px solid var(--line);padding:0 8px;-webkit-user-select:text;user-select:text}.pron select{flex:1 1 100%;order:3;font:inherit;height:42px;border-radius:10px}.pron [data-a]{order:2}
 .back{border:0;background:none;color:var(--say);font:inherit;font-weight:700;font-size:16px;padding:4px 0;margin-bottom:6px}
 .pane h3{font-size:17px;margin:22px 0 8px}
 .pane p{margin:4px 0;color:var(--mute);font-size:15px}
@@ -505,12 +506,16 @@ details.trad label{margin-top:8px}
     <h3>L'enfant</h3>
     <div class="row"><label><span id="sexl">L'enfant</span> est <small class="muted">(voix et personnage de l'avatar)</small></label><div class="seg" id="sexe"></div></div>
     <h3>Voix</h3>
-    <div class="row" id="ttsrow" hidden><label>Voix</label><div class="seg" id="tts"></div></div>
+    <div class="row" id="ttsrow" style="display:block" hidden><label>Voix</label><div class="seg" id="tts"></div></div>
     <div id="devrows"><div class="row" style="display:block"><label for="voice">Voix de l'appareil</label><select id="voice"></select></div>
     <div class="row" style="display:block"><label for="pitch">Hauteur (plus aigu = plus enfantin) : <b id="pv"></b></label><input type="range" id="pitch" min="0.5" max="2" step="0.1"></div></div>
     <div class="row" style="display:block"><label for="rate">Vitesse : <b id="rv"></b></label><input type="range" id="rate" min="0.6" max="1.6" step="0.05"></div>
     <div class="row"><label>Tester la voix</label><button class="test" id="test">Écouter</button></div>
     <p id="vnote">Voix de l'appareil (navigateur).</p>
+    <h3>Prononciation</h3>
+    <p>Pour un mot que la voix dit mal, souvent un prénom : écrivez-le comme il doit sonner dans cette langue (« Loui » → « Luí » en espagnol). L'écran garde le vrai mot.</p>
+    <div id="pron"></div>
+    <div class="row"><button class="test" id="pronadd">＋ Ajouter un mot</button></div>
     <div id="offl"></div>
     <div class="row"><label>Pages, traductions et signes</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="cact">Actualiser</button><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
     <p id="cmsg" role="status"></p>
@@ -555,7 +560,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,svv:1.5,vcut:0.5,vtr:'doux',sgo:'avatar',perso:'dessin',syl:'non',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,svv:1.5,vcut:0.5,vtr:'doux',sgo:'avatar',perso:'dessin',syl:'non',pron:[],lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -618,7 +623,7 @@ function loadVoices(){if(!syn)return;voices=devVoices();const sel=$('voice');
 if(syn){loadVoices();syn.onvoiceschanged=loadVoices}
 function speakDevice(t){return new Promise(res=>{if(!syn||!t)return res();let done=false,tick=0,cap=0;const t0=Date.now();
   const fin=()=>{if(!done){done=true;clearInterval(tick);clearTimeout(cap);res()}};
-  try{syn.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=LOC[set.lg]||set.lg;
+  try{syn.cancel();const u=new SpeechSynthesisUtterance(prononcer(t));u.lang=LOC[set.lg]||set.lg;
   /* jamais une voix d'une autre langue : sans voix de cette langue, l'appareil choisit d'après u.lang */
   const vs=devVoices(),v=vs.find(x=>x.voiceURI===set.voice)||bestVoice(vs,u.lang.toLowerCase());if(v)u.voice=v;u.pitch=set.tts==='robot'?0.1:set.pitch;u.rate=set.tts==='robot'?Math.max(0.7,set.rate*0.85):set.rate; // robot sans voix d'enfant : voix très grave et lente
   u.onend=fin;u.onerror=fin;
@@ -634,7 +639,12 @@ function azVoice(){const d=((TTS.defaults||{})[set.lg]||{})[set.sexe==='garcon'?
 /* générée une fois à vitesse normale : la vitesse est appliquée à la lecture (immédiat, sans rien retélécharger) */
 /* le texte envoyé : en minuscules (sauf sigles) et sans espaces en trop, pour qu'un même mot
    (« Voiture », « voiture ») ne soit généré et gardé qu'une fois */
-const ttsText=t=>{t=String(t).replace(/\s+/g,' ').trim();return /^[A-ZÀ-Ý0-9 .'-]{2,}$/.test(t)?t:t.toLowerCase()};
+/* Prononciation : un mot écrit d'une façon, dit d'une autre (« Loui » dit « Luí » en espagnol et en catalan).
+   Seulement pour la voix : l'écran garde le vrai mot. Réglage du profil : set.pron = [{ m: mot, l: langue ou '*', p: à dire }]. */
+const echapRe=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function prononcer(t){let s=String(t);for(const e of set.pron||[]){if(!e||!e.m||!e.p||(e.l!=='*'&&e.l!==set.lg))continue;
+  s=s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${echapRe(e.m)}(?![\\p{L}\\p{N}])`,'giu'),e.p)}return s}
+const ttsText=t=>{t=prononcer(String(t)).replace(/\s+/g,' ').trim();return /^[A-ZÀ-Ý0-9 .'-]{2,}$/.test(t)?t:t.toLowerCase()};
 const ttsUrl=t=>{const a=azVoice();return `/api/tts?l=${encodeURIComponent(set.lg)}${a.voice?`&v=${encodeURIComponent(a.voice)}`:''}&p=${a.pitch}&t=${encodeURIComponent(ttsText(t))}`};
 const useClip=()=>!!PROF&&TTS.enabled&&TTS.langs.includes(set.lg)&&set.tts!=='appareil';
 const player=new Audio();
@@ -873,7 +883,7 @@ $('close').onclick=closeSet;
 /* sous-menu « Configuration de l'utilisateur » : langue, garçon / fille, voix, hors connexion */
 /* sous-menus du panneau des réglages : 'upane' (utilisateur), 'spane' (langue des signes), ou aucun (menu) */
 function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(const p of panes)p.hidden=id?p.id!==id:!!p.id;
-  if(id==='upane'){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}
+  if(id==='upane'){drawOff();drawVoice();drawPron();$('cmsg').textContent='';$('uback').focus()}
   else if(id==='spane'){drawSignCount();$('sback').focus()}
   else if(id){if(id==='mpane')drawAcct();if(id==='cpane')drawPetit();const b=$(id).querySelector('.back');if(b)b.focus();$(id).scrollTop=0}
   else{drawUsum();drawSsum();drawSums()}}
@@ -942,6 +952,18 @@ seg('pg',[['swipe','Glisser'],['tabs','Onglets précédent / suivant']],'pg');
 for(const k of ['hc','spk','home','scan','sg','inf']){$(k).checked=set[k];$(k).onchange=e=>{set[k]=e.target.checked;apply()}}
 for(const k of ['pitch','rate']){$(k).value=set[k];$(k).oninput=e=>{set[k]=+e.target.value;apply()}}
 $('voice').onchange=e=>{set.voice=e.target.value;store.set('settings',set)};
+/* liste des prononciations (réglage du profil, envoyé au serveur à la fermeture des réglages) */
+const PRON_LG=[['*','toutes'],['fr','français'],['es','espagnol'],['ca','catalan']];
+function drawPron(){const l=set.pron||[];
+  $('pron').innerHTML=l.map((e,i)=>`<div class="pron" data-i="${i}"><input data-k="m" value="${esc(e.m)}" placeholder="mot écrit" aria-label="Mot écrit"><span>→</span><input data-k="p" value="${esc(e.p)}" placeholder="à dire" aria-label="Comment le dire">
+    <select data-k="l" aria-label="Langue">${PRON_LG.map(([v,t])=>`<option value="${v}"${e.l===v?' selected':''}>${t}</option>`).join('')}</select>
+    <button class="test" data-a="ecoute" title="Écouter">▶</button><button class="test" data-a="suppr" title="Supprimer">✕</button></div>`).join('')||'<p class="muted">Aucun mot pour l\'instant.</p>'}
+$('pron').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r)return;const x=set.pron[+r.dataset.i];x[e.target.dataset.k]=e.target.dataset.k==='l'?e.target.value:e.target.value.trim();store.set('settings',set)});
+$('pron').addEventListener('change',e=>{const r=e.target.closest('[data-i]');if(r&&e.target.tagName==='SELECT'){set.pron[+r.dataset.i].l=e.target.value;store.set('settings',set)}});
+$('pron').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const i=+b.closest('[data-i]').dataset.i,x=set.pron[i];
+  if(b.dataset.a==='suppr'){set.pron.splice(i,1);store.set('settings',set);drawPron()}else if(x.m)speak(x.m)});
+$('pronadd').onclick=()=>{set.pron=(set.pron||[]).concat({m:PROF&&!(set.pron||[]).length?PROF.name:'',l:set.lg==='fr'?'*':set.lg,p:''});store.set('settings',set);drawPron();
+  const r=$('pron').lastElementChild;if(r)(r.querySelector('[data-k="m"]').value?r.querySelector('[data-k="p"]'):r.querySelector('[data-k="m"]')).focus()};
 $('test').onclick=()=>{const n=PROF?PROF.name:'Loui';speak(({es:`Hola, me llamo ${n}`,en:`Hello, my name is ${n}`,ca:`Hola, em dic ${n}`,de:`Hallo, ich heiße ${n}`})[set.lg]||`Bonjour, je m'appelle ${n}`)};
 function apply(){const R=document.documentElement;R.dataset.tpl='ciel';R.dataset.ecr=set.ecr;R.dataset.pt=set.pt;R.style.setProperty('--cell',SIZES[set.size]+'px');document.documentElement.classList.toggle('hc',set.hc);
   $('pv').textContent=set.pitch.toFixed(1);$('rv').textContent=set.rate.toFixed(2);store.set('settings',set);
