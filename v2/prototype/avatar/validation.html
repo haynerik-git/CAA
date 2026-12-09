@@ -24,6 +24,7 @@ header input{flex:1;min-width:140px}
 #list button:hover{background:#eef3ff}#list button.cur{background:#ffe9a8}
 .b{margin-left:auto;font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
 .b.valide{background:#d9f2df;color:#13612a}.b.a-revoir{background:#ffe1c2;color:#7a3a00}.b.retire{background:#eee;color:#666;text-decoration:line-through}
+.b.picto{background:#fde3e3;color:#a11}
 .b.verif{background:#fff4cc;color:#6b5200}.b.ok{background:#eef1f7;color:#4a4f5a}
 main{overflow:auto;padding:14px 16px 110px}
 .empty{color:#666;padding:30px;text-align:center}
@@ -96,17 +97,10 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .bar .msg{font-size:14px}.msg.ok{color:#13612a}.msg.err{color:#a11}
 .pbs{color:#8a4a00;font-size:14px}
 .login{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center}
-#manque{border:2px solid #e2b13a;background:#fff7dc;border-radius:12px;padding:8px 12px;font-weight:600}
-.pm{display:grid;gap:8px;margin-top:12px}
-.pmrow{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;background:#fff;border:1px solid #dfe5f0;border-radius:14px;padding:10px}
-.pmrow img,.pmrow .ph{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#f3f6fb;display:grid;place-items:center;font-size:12px;text-align:center}
-.pmrow .nm{font-weight:700;font-size:17px}.pmrow .tr{font-size:13px;color:#4a5670}
-.pmrow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
-.pmrow .acts button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px}
-.pmrow .acts button.sug{border-color:#7aa3e8;background:#eef4ff;color:#1d3f86;font-weight:600}
-.pmrow .acts select{font:inherit;font-size:14px;border:1px solid #c9d3e6;border-radius:10px;padding:6px}
-.pmrow.lie{border-color:#9bd3ad;background:#f3fbf5}.pmrow.auto{opacity:.8}
-.pmtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pictobox{display:flex;gap:12px;align-items:flex-start;background:#fff5f5;border:1px solid #f2c4c4;border-radius:14px;padding:10px 12px;margin:8px 0 12px}
+.pictobox img{width:72px;height:72px;object-fit:contain;background:#fff;border-radius:10px}
+.pictobox .ctl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.pictobox button,.pictobox select{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px}
 dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:92vw}
 dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;border-radius:10px;margin:8px 0}
 </style>
@@ -118,7 +112,6 @@ dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;borde
   <span id="filters"></span>
   <input id="q" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot">
   <button id="newsign">+ Nouveau signe</button>
-  <button id="manque" title="Les pictos du profil dont l'avatar ne trouve pas le signe">Pictos sans signe</button>
   <span id="count"></span>
 </header>
 <div class="wrap">
@@ -360,13 +353,14 @@ const rowsOf = (s) => s.decision?.rows ?? s.base;
 const verif = (s) => rowsOf(s).some((r) => /v[ée]rifier/i.test(r));
 function state(s) {
   const d = s.decision;
+  if (s.picto && !d) return ['picto', 'picto sans signe'];
   if (d?.status === 'retire') return ['retire', 'retiré'];
   if (d?.status === 'valide') return ['valide', d.rows ? 'validé, modifié' : 'validé'];
   if (d?.status === 'a-revoir') return ['a-revoir', 'à revoir'];
   if (!s.base.length) return ['ok', 'nouveau'];
   return verif(s) ? ['verif', 'à vérifier'] : ['ok', 'non revu'];
 }
-const FILTERS = [['tous', 'Tous'], ['verif', 'À vérifier'], ['valide', 'Validés'], ['a-revoir', 'À revoir'], ['retire', 'Retirés']];
+const FILTERS = [['tous', 'Tous'], ['verif', 'À vérifier'], ['valide', 'Validés'], ['a-revoir', 'À revoir'], ['retire', 'Retirés'], ['picto', 'Pictos sans signe']];
 function match(s) {
   const st = state(s)[0];
   if (filter !== 'tous' && st !== filter) return false;
@@ -377,8 +371,8 @@ function drawFilters() { $('filters').innerHTML = FILTERS.map(([k, l]) => `<butt
 $('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; drawFilters(); drawList(); } };
 $('q').oninput = () => drawList();
 function drawList() {
-  const list = DATA.signs.filter(match); const v = DATA.signs.filter((s) => s.decision?.status === 'valide').length;
-  $('count').textContent = `${v} validés sur ${DATA.signs.length}`;
+  const list = DATA.signs.filter(match); const v = DATA.signs.filter((s) => s.decision?.status === 'valide').length, np = DATA.signs.filter((s) => s.picto && !s.decision).length;
+  $('count').textContent = `${v} validés sur ${DATA.signs.length - np}` + (np ? ` · ${np} pictos sans signe` : '');
   $('list').innerHTML = list.map((s) => { const [k, l] = state(s); return `<button data-m="${esc(s.mot)}" class="${cur && s.mot === cur.mot ? 'cur' : ''}"><span>${esc(s.mot)}</span><span class="b ${k}">${l}</span></button>`; }).join('') || '<p class="empty">Aucun signe.</p>';
 }
 $('list').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) guard(() => open(DATA.signs.find((s) => s.mot === b.dataset.m))); };
@@ -585,6 +579,11 @@ function open(s) {
   $('main').innerHTML = `
     <h2>${esc(s.mot)} <span class="b ${k}" style="font-size:13px">${l}</span></h2>
     <div class="meta">${src ? `Source : ${src.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener">${esc(src.source)}</a>` : esc(src.source)}${src.sens ? ` — ${esc(src.sens)}` : ''}` : 'Pas de vidéo de référence'}${d ? ` · Décision de ${esc(d.by)}, ${new Date(d.at).toLocaleDateString('fr-FR')}` : ''}</div>
+    ${s.picto && !d ? (() => { const w = s.picto, tr = ['fr', 'es', 'ca'].filter((x) => w[x]).map((x) => `${x} : ${esc(w[x])}`).join(' · '), pr = proches(w);
+      return `<div class="pictobox">${w.img && /^(\/|https?:)/.test(w.img) ? `<img src="${esc(w.img)}" alt="">` : ''}<div><b>Picto du profil sans signe</b> <span class="sub">(${tr})</span><br>
+        Réglez son signe ci-dessous puis « Enregistrer et valider », ou utilisez un signe existant :
+        <div class="ctl">${pr.map((x) => `<button data-use="${esc(x.mot)}">« ${esc(x.mot)} »</button>`).join('')}
+        <select id="usesel"><option value="">autre signe…</option>${DATA.signs.filter((x) => !x.picto && state(x)[0] !== 'retire').map((x) => x.mot).sort((a, b) => a.localeCompare(b, 'fr')).map((m) => `<option>${esc(m)}</option>`).join('')}</select></div></div></div>`; })() : ''}
     <div class="layout"><aside class="side">
       <section class="card"><h3>L'avatar</h3>
         <div class="persos" id="perso" role="group" aria-label="Personnage">${Object.entries(PERSOS).map(([k, [, l]]) => `<button data-p="${k}" class="${k === persoNow() ? 'on' : ''}">${l}</button>`).join('')}</div>
@@ -629,6 +628,8 @@ function open(s) {
       const v = $('vref'); if (v) { v.src = r.video; v.play().catch(() => {}); } }
     catch (e) { msg(e.message + ' — sur le site, l\'adresse « blob: » ne sert pas : il faut le lien du fichier .mp4.', true); }
     $('vidm').disabled = false; };
+  for (const b of $('main').querySelectorAll('[data-use]')) b.onclick = () => utiliserSigne(s, b.dataset.use);
+  if ($('usesel')) $('usesel').onchange = (e) => { if (e.target.value) utiliserSigne(s, e.target.value); };
   if ($('vidq')) $('vidq').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vidm').click(); } };
   $('vidb').onclick = () => { $('vidf').hidden = !$('vidf').hidden; if (!$('vidf').hidden) $('vidu').focus(); };
   $('vidx').onclick = () => { $('vidf').hidden = true; };
@@ -673,7 +674,7 @@ async function decide(status) {
   const dirty = isDirty() || !cur.base.length;
   try {
     const r = await api('PUT', `/api/signs/${DATA.lg}/revue`, { mot: cur.mot, status, ...(dirty && status !== 'retire' ? { rows } : {}) });
-    cur.decision = r.decision; if (!DATA.signs.includes(cur)) DATA.signs.unshift(cur);
+    cur.decision = r.decision; delete cur.picto; if (!DATA.signs.includes(cur)) DATA.signs.unshift(cur);
     msg(status === 'valide' ? '✓ Enregistré et validé : l\'application l\'utilise déjà.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
     open(cur); msg(status === 'valide' ? '✓ Enregistré et validé : l\'application l\'utilise déjà.' : status === 'a-revoir' ? 'Noté « à revoir ».' : 'Signe retiré.', false);
   } catch (e) { msg(e.message, true); }
@@ -688,77 +689,50 @@ $('orig').onclick = async () => {
   catch (e) { msg(e.message, true); }
 };
 /* ---------- pictos sans signe : les pictos du profil que l'avatar ne retrouve pas par leur nom ----------
-   Pour chacun : les signes au nom le plus proche, et un lien fait à la main (gardé sur le serveur, langue par langue),
-   utilisé ensuite par l'application pour l'avatar et pour la vidéo source. */
+   Ils sont dans la liste (filtre « Pictos sans signe ») et s'ouvrent comme un signe sans étapes. On peut aussi les relier
+   à un signe existant (lien gardé sur le serveur, langue par langue, utilisé par l'application pour l'avatar et la vidéo source). */
 const lev = (a, b) => { const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
-let PM = { profil: null, words: null, liens: {}, tous: false };
-async function pictosSansSigne() {
-  cur = null; $('bar').hidden = true; drawList(); clearTimeout(playTimer); seq++; try { av && av.stop(); } catch (e) {}
-  $('main').innerHTML = '<p class="empty">Chargement des pictos…</p>';
+/* Les pictos des profils de l'adulte (ceux qu'il peut modifier), pour lister ceux qui n'ont pas de signe. */
+let PICTOS = null;
+async function chargerPictos() {
+  if (!PICTOS) {
+    PICTOS = []; const seen = new Set();
+    try {
+      const me = await api('GET', '/api/me');
+      for (const p of (me.profiles || []).filter((x) => x.role === 'owner' || x.role === 'editor')) {
+        const b = await api('GET', `/api/profiles/${p.id}/board`);
+        for (const pg of b.pages) for (const c of pg.cells) if (c && c.k === 'w' && !seen.has(c.id)) { seen.add(c.id); PICTOS.push(c); }
+      }
+    } catch (e) { /* pas de pictos : la liste ne montre que les signes */ }
+  }
+  let liens = {}; try { liens = await api('GET', `/api/signs/${DATA.lg}/liens`); } catch (e) {}
+  const lg = DATA.lg, vivants = DATA.signs.filter((x) => state(x)[0] !== 'retire'), parNom = new Map();
+  for (const x of vivants) for (const p of x.mot.split('/')) { const n = norm(p); if (n && !parNom.has(n)) parNom.set(n, x); }
+  for (const w of PICTOS) {
+    if (liens[w.id] && vivants.some((x) => x.mot === liens[w.id])) continue;
+    if (motCles(w, lg).some((k) => parNom.has(k))) continue;
+    // nom du futur signe : « nom dans la langue / nom en français », comme ceux du dictionnaire
+    const nom = String(w[lg] || w.fr || '').replace(/[;/]/g, ',').trim(); if (!nom) continue;
+    const mot = lg !== 'fr' && w.fr && norm(w.fr) !== norm(nom) ? `${nom} / ${String(w.fr).replace(/[;/]/g, ',').trim()}` : nom;
+    if (DATA.signs.some((x) => norm(x.mot) === norm(mot))) continue;
+    DATA.signs.push({ mot, base: [], decision: null, source: null, picto: w });
+  }
+}
+/* signes au nom le plus proche du picto (et de sa traduction), pour « utiliser un signe existant » */
+function proches(w, n = 3) {
+  const ks = motCles(w, DATA.lg), vus = new Set();
+  return DATA.signs.filter((x) => !x.picto && state(x)[0] !== 'retire').map((x) => [Math.min(...x.mot.split('/').map((p) => norm(p)).filter(Boolean).flatMap((m) => ks.map((k) =>
+    lev(k, m) / Math.max(k.length, m.length) - (k.length > 2 && m.slice(0, 3) === k.slice(0, 3) ? 0.3 : 0) - (m.includes(k) || k.includes(m) ? 0.3 : 0)))), x])
+    .sort((a, b) => a[0] - b[0]).map((y) => y[1]).filter((x) => !vus.has(x) && vus.add(x)).slice(0, n);
+}
+async function utiliserSigne(s, mot) {
   try {
-    if (!PM.profils) { const me = await api('GET', '/api/me'); PM.profils = (me.profiles || []).filter((p) => p.role === 'owner' || p.role === 'editor'); }
-    if (!PM.profils.length) throw new Error('Aucun profil que vous pouvez modifier.');
-    if (!PM.profil || !PM.profils.some((p) => p.id === PM.profil)) PM.profil = PM.profils[0].id;
-    if (!PM.words || PM.wordsOf !== PM.profil) {
-      const b = await api('GET', `/api/profiles/${PM.profil}/board`); const seen = new Set(); PM.words = [];
-      for (const p of b.pages) for (const c of p.cells) if (c && c.k === 'w' && !seen.has(c.id)) { seen.add(c.id); PM.words.push(c); }
-      PM.wordsOf = PM.profil;
-    }
-    PM.liens = await api('GET', `/api/signs/${DATA.lg}/liens`);
-  } catch (e) { $('main').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
-  drawPM();
+    await api('PUT', `/api/signs/${DATA.lg}/liens`, { wordId: s.picto.id, mot });
+    DATA.signs = DATA.signs.filter((x) => x !== s); cur = null;
+    open(DATA.signs.find((x) => x.mot === mot)); msg(`Le picto « ${s.mot} » utilise maintenant ce signe (avatar et vidéo source).`, false);
+  } catch (e) { msg(e.message, true); }
 }
-function drawPM() {
-  const lg = DATA.lg, signes = DATA.signs.filter((s) => state(s)[0] !== 'retire');
-  const parNom = new Map(); for (const s of signes) for (const p of s.mot.split('/')) { const n = norm(p); if (n && !parNom.has(n)) parNom.set(n, s); }
-  const nomDe = (w) => w[lg] || w.fr || '';
-  const rows = PM.words.map((w) => {
-    const l = PM.liens[w.id], lie = l && signes.find((s) => s.mot === l);
-    const auto = lie ? null : motCles(w, lg).map((k) => parNom.get(k)).find(Boolean);
-    let sug = [];
-    if (!lie && !auto) { const ks = motCles(w, lg);
-      sug = [...parNom.entries()].map(([n, s]) => [Math.min(...ks.map((k) => lev(k, n) / Math.max(k.length, n.length) - (k.length > 2 && n.slice(0, 3) === k.slice(0, 3) ? 0.3 : 0) - (n.includes(k) || k.includes(n) ? 0.3 : 0))), s])
-        .sort((a, b) => a[0] - b[0]).filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i).slice(0, 3).map((x) => x[1]); }
-    return { w, l, lie, auto, sug };
-  }).sort((a, b) => (!!(a.lie || a.auto) - !!(b.lie || b.auto)) || nomDe(a.w).localeCompare(nomDe(b.w), 'fr'));
-  const sans = rows.filter((r) => !r.lie && !r.auto).length, lies = rows.filter((r) => r.lie).length;
-  const img = (w) => (w.img && /^(\/|https?:)/.test(w.img) ? `<img src="${esc(w.img)}" alt="">` : `<span class="ph">${esc(nomDe(w))}</span>`);
-  const opts = signes.map((s) => s.mot).sort((a, b) => a.localeCompare(b, 'fr'));
-  $('main').innerHTML = `<h2>Pictos sans signe <span class="sub">(${esc($('lg').selectedOptions[0].textContent)})</span></h2>
-    <p class="sub">Les pictos du profil dont l'avatar ne trouve pas le signe par leur nom. Reliez-les au bon signe : l'application l'utilisera pour l'avatar et pour la vidéo source.</p>
-    <div class="pmtop">${PM.profils.length > 1 ? `<label>Profil <select id="pmprof">${PM.profils.map((p) => `<option value="${p.id}"${p.id === PM.profil ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}
-      <b>${sans} sans signe</b> · ${lies} relié${lies > 1 ? 's' : ''} à la main · ${rows.length - sans - lies} trouvés par leur nom
-      <label class="sub"><input type="checkbox" id="pmtous"${PM.tous ? ' checked' : ''}> montrer aussi les pictos qui ont un signe</label></div>
-    <div class="pm">${rows.filter((r) => PM.tous || r.lie || !r.auto).map((r) => {
-      const w = r.w, autres = ['fr', 'es', 'ca'].filter((x) => x !== lg && w[x] && w[x] !== nomDe(w)).map((x) => `${x} : ${esc(w[x])}`).join(' · ');
-      return `<div class="pmrow${r.lie ? ' lie' : r.auto ? ' auto' : ''}" data-w="${w.id}">${img(w)}<div>
-        <div class="nm">${esc(nomDe(w))}</div>${autres ? `<div class="tr">${autres}</div>` : ''}
-        <div class="acts">${r.lie ? `✓ relié à <b>« ${esc(r.lie.mot)} »</b> <button data-pm="voir" data-m="${esc(r.lie.mot)}">Voir le signe</button><button data-pm="delier">Retirer le lien</button>`
-          : r.l ? `⚠ relié à « ${esc(r.l)} », signe absent ou retiré <button data-pm="delier">Retirer le lien</button>`
-          : r.auto ? `trouvé par son nom : <b>« ${esc(r.auto.mot)} »</b> <button data-pm="voir" data-m="${esc(r.auto.mot)}">Voir le signe</button>
-            <select data-pm="autre" title="Le nom du picto est mal traduit ? Choisir le bon signe"><option value="">pas le bon ? relier à…</option>${opts.map((m) => `<option>${esc(m)}</option>`).join('')}</select>`
-          : `${r.sug.map((s) => `<button class="sug" data-pm="lier" data-m="${esc(s.mot)}">Relier à « ${esc(s.mot)} »</button>`).join('')}
-            <select data-pm="autre"><option value="">autre signe…</option>${opts.map((m) => `<option>${esc(m)}</option>`).join('')}</select>
-            <button data-pm="creer" data-m="${esc(nomDe(w))}">Créer le signe « ${esc(nomDe(w))} »</button>`}</div></div></div>`;
-    }).join('') || '<p class="empty">Tous les pictos ont un signe.</p>'}</div>`;
-  if ($('pmprof')) $('pmprof').onchange = (e) => { PM.profil = +e.target.value; pictosSansSigne(); };
-  $('pmtous').onchange = (e) => { PM.tous = e.target.checked; drawPM(); };
-}
-async function lier(wordId, mot) {
-  try { await api('PUT', `/api/signs/${DATA.lg}/liens`, { wordId, mot }); if (mot) PM.liens[wordId] = mot; else delete PM.liens[wordId]; drawPM(); }
-  catch (e) { alert(e.message); }
-}
-$('main').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-pm]'); if (!b || b.tagName === 'SELECT') return; const id = +b.closest('[data-w]').dataset.w, a = b.dataset.pm;
-  if (a === 'lier') lier(id, b.dataset.m); else if (a === 'delier') lier(id, null);
-  else if (a === 'voir') open(DATA.signs.find((s) => s.mot === b.dataset.m));
-  else if (a === 'creer') { const mot = b.dataset.m.replace(/;/g, ','), ex = DATA.signs.find((s) => norm(s.mot) === norm(mot));
-    if (ex) { open(ex); return; } const s = { mot, base: [], decision: null, source: null }; DATA.signs.unshift(s); open(s);
-    msg('Nouveau signe : décrivez-le en mots ou réglez les étapes, puis « Enregistrer et valider ». Le picto le trouvera par son nom.', false); }
-});
-$('main').addEventListener('change', (e) => { const sl = e.target.closest('select[data-pm="autre"]'); if (sl && sl.value) lier(+sl.closest('[data-w]').dataset.w, sl.value); });
-$('manque').onclick = () => guard(pictosSansSigne);
 
 $('newsign').onclick = () => guard(() => { $('nmot').value = ''; $('dlg').showModal(); });
 $('dlg').addEventListener('close', () => {
@@ -774,7 +748,7 @@ async function load() {
   $('main').innerHTML = '<p class="empty">Chargement…</p>'; $('bar').hidden = true;
   try { DATA = await api('GET', `/api/signs/${$('lg').value}/revue`); }
   catch (e) { $('main').innerHTML = `<div class="login"><p><b>${esc(e.message)}</b></p><p>Cette page est réservée aux adultes éditeurs. Connectez-vous d'abord dans l'application, puis revenez ici.</p><p><a href="/">Ouvrir l'application</a></p></div>`; $('list').innerHTML = ''; return; }
-  cur = null; drawFilters(); drawList();
+  await chargerPictos(); cur = null; drawFilters(); drawList();
   const first = DATA.signs.find(match); if (first) open(first); else $('main').innerHTML = '<p class="empty">Aucun signe.</p>';
 }
 $('lg').onchange = () => guard(load);
