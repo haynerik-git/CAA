@@ -52,6 +52,7 @@ h2{margin:0;font-size:24px}
 .field{margin:10px 0 0}
 .field>label,.field>.lab{display:block;font-weight:600;font-size:14px;margin-bottom:5px;color:#2d3340}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
+.aussi{font-size:13px;color:#4a5670;margin:4px 0}
 #vidr button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px}#vidr button.on{background:#ffe07a;border-color:#e0b93a;font-weight:600}
 .opt{font-size:14px;min-height:38px;padding:6px 10px}
 .opt.small{font-size:13px;min-height:34px;padding:4px 9px}
@@ -136,6 +137,7 @@ dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;borde
   <div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" formnovalidate>Annuler</button><button value="ok" class="chip on" style="border-radius:10px">Créer</button></div>
 </form></dialog>
 <script type="module">
+import { liensHTML } from './liens-sources.js';
 import { Avatar, parseSigns, VOCAB, norm, FORMES as FORMES_AV, DOIGT_POS, POUCE_POS, motCles } from './avatar.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -152,7 +154,7 @@ const FORMES = [
 ];
 const FORME_TXT = Object.fromEntries(FORMES);
 /* dictionnaire source de chaque langue (recherche de la vidéo de référence) */
-const SRC_NOM = { ca: 'Mira què dic', es: 'Spread the Sign', fr: 'Spread the Sign' };
+const SRC_NOM = { ca: 'Mira què dic', es: 'Spread the Sign', fr: 'Elix et Spread the Sign' };
 /* forme réglée doigt par doigt : « doigts » + 5 lettres (pouce, index, majeur, annulaire, petit doigt) + « e » si écartés */
 const DOIGT_NOMS = ['pouce', 'index', 'majeur', 'annulaire', 'petit doigt'];
 const DOIGT_ETATS = [['t', 'tendu'], ['p', 'plié à la base'], ['m', 'arrondi'], ['c', 'crochu'], ['f', 'replié']];
@@ -600,7 +602,7 @@ function open(s) {
         <div class="ctl">Vitesse <button data-vr="0.5">lente</button><button data-vr="1" class="on">normale</button>${src?.page ? `<a href="${esc(src.page)}" target="_blank" rel="noopener" style="margin-left:auto">Page source</a>` : ''}</div>
         <div class="ana">
           <div class="ctl"><button id="vidb">Changer la vidéo…</button></div>
-          <div id="vidf" hidden>${SRC_NOM[DATA.lg] ? `<div class="ctl"><input id="vidq" type="search" placeholder="mot à chercher sur ${SRC_NOM[DATA.lg]}" value="${esc(s.mot.split('/')[0].trim())}" style="flex:1;min-width:160px"><button id="vidm">Chercher sur ${SRC_NOM[DATA.lg]}</button></div><div id="vidr" class="opts" style="margin:6px 0"></div>` : ''}<input id="vidu" type="url" placeholder="https://… lien direct de la vidéo (.mp4)" value="${esc(src?.video || '')}"><div class="ctl"><button id="vids" class="pri">Utiliser cette vidéo</button><button id="vidx">Annuler</button></div></div>
+          <div id="vidf" hidden>${SRC_NOM[DATA.lg] ? `<div class="ctl"><input id="vidq" type="search" placeholder="mot à chercher sur ${SRC_NOM[DATA.lg]}" value="${esc(s.mot.split('/')[0].trim())}" style="flex:1;min-width:160px"><button id="vidm">Chercher sur ${SRC_NOM[DATA.lg]}</button></div><div id="vidr" class="opts" style="margin:6px 0"></div><div id="vida" class="aussi">${liensHTML(DATA.lg, s.mot.split('/')[0].trim())}</div>` : ''}<input id="vidu" type="url" placeholder="https://… lien direct de la vidéo (.mp4)" value="${esc(src?.video || '')}"><div class="ctl"><button id="vids" class="pri">Utiliser cette vidéo</button><button id="vidx">Annuler</button></div></div>
         </div></section>
     </aside><div>
     <section class="card describe"><h3>Le geste en texte</h3>
@@ -639,6 +641,7 @@ function open(s) {
     $('vidm').disabled = false; };
   for (const b of $('main').querySelectorAll('[data-use]')) b.onclick = () => utiliserSigne(s, b.dataset.use);
   if ($('usesel')) $('usesel').onchange = (e) => { if (e.target.value) utiliserSigne(s, e.target.value); };
+  if ($('vidq')) $('vidq').oninput = () => { $('vida').innerHTML = liensHTML(DATA.lg, $('vidq').value.trim()); };
   if ($('vidq')) $('vidq').onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); $('vidm').click(); } };
   $('vidb').onclick = () => { $('vidf').hidden = !$('vidf').hidden; if (!$('vidf').hidden) $('vidu').focus(); };
   $('vidx').onclick = () => { $('vidf').hidden = true; };

@@ -37,6 +37,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
 .cherche button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer}
 .cherche .res{display:flex;gap:8px;align-items:center;background:#f3f6fb;border-radius:12px;padding:6px;font-size:14px}
 .cherche video{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+.cherche .aussi{font-size:13px;color:#4a5670;flex-basis:100%}
 .cherche .res.exact{outline:2px solid #7cc795}
 .cherche .cuse{background:#1f8a42;color:#fff;border:0;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
@@ -67,6 +68,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
 <div class="bar"><button class="save" id="save" disabled>Enregistrer</button><span id="msg" role="status"></span></div>
 <script type="module">
 import { norm, motCles } from './avatar.js';
+import { liensHTML } from './liens-sources.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 async function api(method, url, body) {
@@ -79,7 +81,7 @@ const msg = (t, err) => { $('msg').textContent = t; $('msg').className = err ? '
 
 let ITEMS = [], DICT = new Map(), SIGNES = new Set(), VIDS = new Set(), filter = 'revoir', run = 0;
 const FILTERS = [['revoir', 'À revoir'], ['manque', 'Traduction manquante'], ['sanssigne', 'Mots sans signe'], ['sansvideo', 'Mots sans vidéo'], ['tous', 'Tous'], ['chg', 'Modifiés']];
-const SOURCE = { ca: 'Mira què dic', es: 'Spread the Sign', fr: 'Spread the Sign' };
+const SOURCE = { ca: 'Mira què dic', es: 'Spread the Sign', fr: 'Elix et Spread the Sign' };
 /* en français, rien à traduire : la page sert seulement à trouver les signes et les vidéos */
 const FR = () => lg() === 'fr';
 const filtres = () => (FR() ? FILTERS.filter(([k]) => ['sansvideo', 'sanssigne', 'tous'].includes(k)) : FILTERS);
@@ -138,12 +140,19 @@ function draw() {
 function chercheHTML(it) {
   const c = it.srch || {}, q = c.q ?? (it.val || propositions(it)[0]?.t || it.fr);
   return `<div class="cherche"><input class="cq" value="${esc(q)}" aria-label="Mot à chercher sur ${SOURCE[lg()]}"><button class="cgo"${c.busy ? ' disabled' : ''}>${c.busy ? 'Recherche…' : `Chercher sur ${SOURCE[lg()]}`}</button>
-    ${c.err ? `<span class="b no">${esc(c.err)}</span>` : ''}
+    ${c.err ? `<span class="b no">${esc(c.err)}</span>` : ''} ${liensHTML(lg(), q)}
     ${(c.res || []).map((r, j) => `<span class="res${j === exact(it) ? ' exact' : ''}"><video src="${esc(r.video)}" muted loop autoplay playsinline></video><span>${esc(r.titre)}<br>${j === exact(it) ? '<b class="b ok">même mot</b><br>' : ''}<button class="cuse" data-j="${j}">Utiliser</button> <a href="${esc(r.page)}" target="_blank" rel="noopener">page</a></span></span>`).join('')}</div>`;
 }
-const sansParens = (t) => t.replace(/\s*\([^)]*\)\s*$/, '').trim();
+const sansParens = (t) => t.replace(/\s*\(.*$/, '').trim(); // « je (désigne le locuteur (ex. …).) » -> « je »
 /* le résultat qui est exactement le mot cherché (sans le sens entre parenthèses), ou -1 */
-const exact = (it) => (it.srch && it.srch.res ? it.srch.res.findIndex((r) => norm(sansParens(r.titre)) === norm(it.srch.q)) : -1);
+const exact = (it) => {
+  if (!it.srch || !it.srch.res) return -1;
+  const ids = it.srch.res.map((r, j) => (norm(sansParens(r.titre)) === norm(it.srch.q) ? j : -1)).filter((j) => j >= 0);
+  if (ids.length <= 1) return ids.length ? ids[0] : -1;
+  // plusieurs sens du même mot (Elix) : celui de Spread the Sign s'il y en a un seul, sinon c'est à l'adulte de choisir
+  const sts = ids.filter((j) => /spreadthesign/.test(it.srch.res[j].video));
+  return sts.length === 1 ? sts[0] : -1;
+};
 // mot cherché dans la source : la traduction, sinon celle du dictionnaire des signes, sinon le français (pas ARASAAC)
 const terme = (it) => it.val || dicoDe(it)[0] || it.fr;
 async function chercher(it, q, redraw = true) {
@@ -191,7 +200,7 @@ $('list').addEventListener('click', (e) => {
 });
 // garder ce qui est tapé si la liste se redessine (propositions ARASAAC qui arrivent)
 $('list').addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT') return; const it = ITEMS[+r.dataset.i];
-  if (e.target.classList.contains('cq')) it.srch = { ...(it.srch || {}), q: e.target.value }; else it.val = e.target.value.trim(); });
+  if (e.target.classList.contains('cq')) { it.srch = { ...(it.srch || {}), q: e.target.value }; const a = r.querySelector('.aussi'); if (a) a.outerHTML = liensHTML(lg(), e.target.value.trim()) || '<span class="aussi"></span>'; } else it.val = e.target.value.trim(); });
 $('list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('cq')) { e.preventDefault(); const it = ITEMS[+e.target.closest('[data-i]').dataset.i]; chercher(it, e.target.value.trim() || it.fr); } });
 $('list').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const it = ITEMS[+b.closest('[data-i]').dataset.i]; it.val = b.dataset.t; draw(); });
 $('list').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT' || e.target.classList.contains('cq')) return; ITEMS[+r.dataset.i].val = e.target.value.trim(); draw(); });

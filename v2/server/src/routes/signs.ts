@@ -193,12 +193,18 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     }
     const loc = ({ es: 'es.es', fr: 'fr.fr' } as Record<string, string>)[lg];
     if (!loc) throw new HttpError(400, 'Pas de dictionnaire source pour cette langue');
+    // en français, Elix d'abord (dictionnaire de référence de la LSF), puis Spread the Sign
+    const ex = lg === 'fr' ? await elix(q).catch(() => []) : [];
+    const src = ex.length ? 'Elix et Spread the Sign' : 'Spread the Sign';
     const cle = `${loc}|${q.toLowerCase()}`, vu = stsCache.get(cle);
-    if (vu && Date.now() - vu.at < 24 * 3600e3) return { source: 'Spread the Sign', resultats: vu.r };
+    if (vu && Date.now() - vu.at < 24 * 3600e3) return { source: src, resultats: [...ex, ...vu.r] };
     const base = 'https://www.spreadthesign.com';
     const get = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Mozilla/5.0 (CAA)' } }); if (!r.ok) throw new Error(String(r.status)); return r.text(); };
     let html: string;
-    try { html = await get(`${base}/${loc}/search/?q=${encodeURIComponent(q)}`); } catch { throw new HttpError(502, 'Spread the Sign ne répond pas'); }
+    try { html = await get(`${base}/${loc}/search/?q=${encodeURIComponent(q)}`); } catch {
+      if (ex.length) return { source: 'Elix', resultats: ex };
+      throw new HttpError(502, 'Spread the Sign ne répond pas');
+    }
     const found: { id: string; titre: string; sens: string }[] = [];
     const re = /id="result-(\d+)">\s*<div class="search-result-title">\s*<a [^>]*>\s*([^<]+?)\s*(?:<small>([^<]*)<\/small>)?\s*<\/a>/g;
     for (let m; (m = re.exec(html)) && found.length < 5;) if (!found.some((f) => f.id === m![1])) found.push({ id: m[1], titre: m[2].trim(), sens: (m[3] ?? '').trim() });
@@ -208,7 +214,7 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
       try { const v = (await get(page)).match(/https:\/\/media\.spreadthesign\.com\/video\/mp4\/[\w/.-]+\.mp4/); if (v) resultats.push({ titre: f.titre + (f.sens ? ` (${f.sens})` : ''), video: v[0], page }); } catch { /* suivant */ }
     }
     stsCache.set(cle, { at: Date.now(), r: resultats }); if (stsCache.size > 2000) stsCache.delete(stsCache.keys().next().value!);
-    return { source: 'Spread the Sign', resultats };
+    return { source: src, resultats: [...ex, ...resultats] };
   });
 
   app.get('/api/signs/mqdic', async (req) => {
@@ -233,6 +239,34 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
 }
 
 /* ---------- vidéo de référence ---------- */
+/**
+ * Elix (LSF) : la page publique d'un mot (dico.elix-lsf.fr/dictionnaire/<mot>) contient ses sens et leurs signes
+ * (window.__PRELOADED_STATE__). On garde la première vidéo de signe de chaque sens, avec le début de la définition.
+ */
+const elixCache = new Map<string, { at: number; r: { titre: string; video: string; page: string }[] }>();
+async function elix(q: string): Promise<{ titre: string; video: string; page: string }[]> {
+  const mot = q.split('/')[0].trim().toLowerCase(), vu = elixCache.get(mot);
+  if (vu && Date.now() - vu.at < 24 * 3600e3) return vu.r;
+  const page = `https://dico.elix-lsf.fr/dictionnaire/${encodeURIComponent(mot)}`;
+  const r = await fetch(page, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Mozilla/5.0 (CAA)' } });
+  if (!r.ok) return [];
+  const html = await r.text(), i = html.indexOf('window.__PRELOADED_STATE__ =');
+  if (i < 0) return [];
+  const debut = html.indexOf('{', i), fin = html.indexOf('</script>', debut);
+  let etat: { search?: { results?: { name?: string; meanings?: { definition?: string; wordSigns?: { uri?: string }[] }[] }[] } };
+  try { etat = JSON.parse(html.slice(debut, fin).trim().replace(/;\s*$/, '')); } catch { return []; }
+  const out: { titre: string; video: string; page: string }[] = [];
+  for (const res of etat.search?.results ?? []) {
+    for (const m of res.meanings ?? []) {
+      const v = m.wordSigns?.find((w) => w.uri && /^https:\/\//.test(w.uri))?.uri; if (!v || out.some((o) => o.video === v)) continue;
+      const def = (m.definition ?? '').replace(/\{[^}]*\}\s*/g, '').trim();
+      out.push({ titre: `${res.name ?? mot}${def ? ` (${def.length > 50 ? def.slice(0, 48) + '…' : def})` : ''}`, video: v, page });
+      if (out.length >= 6) break;
+    }
+  }
+  elixCache.set(mot, { at: Date.now(), r: out }); if (elixCache.size > 2000) elixCache.delete(elixCache.keys().next().value!);
+  return out;
+}
 /** Recherches Spread the Sign déjà faites (24 h) : la page Traductions cherche beaucoup de mots d'un coup. */
 const stsCache = new Map<string, { at: number; r: { titre: string; video: string; page: string }[] }>();
 /**
@@ -278,7 +312,7 @@ async function mqdicDevine(mot: string): Promise<string | null> {
   }
   return null;
 }
-const NOMS: Record<string, string> = { 'mqdic.edigital.cat': 'Mira què dic', 'spreadthesign.com': 'Spread the Sign', 'media.spreadthesign.com': 'Spread the Sign' };
+const NOMS: Record<string, string> = { 'dico.elix-lsf.fr': 'Elix', 'mqdic.edigital.cat': 'Mira què dic', 'spreadthesign.com': 'Spread the Sign', 'media.spreadthesign.com': 'Spread the Sign' };
 const hostName = (u: string) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return NOMS[h] ?? h; } catch { return 'vidéo'; } };
 /** https seulement, pas d'adresse du réseau local. */
 function safeUrl(u: string): string {
