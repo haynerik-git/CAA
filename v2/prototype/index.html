@@ -895,9 +895,17 @@ function avatarLib(){const lg=set.lg;
   return AVS.byLg[lg].then(signs=>{if(set.lg===lg){AVS.signs=signs;AVS.lg=lg}return AVS})}
 /* sans 3D (WebGL) sur l'appareil : pas d'avatar, le picto est montré comme avant */
 let GL=null;const canGL=()=>{if(GL===null)try{const c=document.createElement('canvas');GL=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){GL=false}return GL};
-const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of [L(w),w[set.lg]])if(k){const s=AVS.signs.get(AVS.m.norm(k));if(s)return s}return null};
+/* noms sous lesquels chercher le signe d'un mot : son nom dans la langue choisie (et chaque écriture « a / b »),
+   puis sans article, au singulier ou au masculin (blanca -> blanc, cotxes -> cotxe), et en dernier son nom en français
+   ou en espagnol (le fichier des signes porte aussi la traduction : « blanc / blanc », « vermell / rouge »). */
+function motCles(w){const out=[],add=t=>{if(t)for(const p of String(t).split('/')){const n=AVS.m.norm(p);if(n&&!out.includes(n))out.push(n)}};
+  add(L(w));add(w[set.lg]);
+  for(const n of out.slice()){const b=n.replace(/^(el|la|els|les|l|un|una|uns|unes|le|les|une|des|los|las|lo)\s+/,'');
+    for(const v of [b,b.replace(/es$/,''),b.replace(/s$/,''),b.replace(/a$/,''),b.replace(/e$/,'')])if(v.length>1&&!out.includes(v))out.push(v)}
+  for(const l of ['fr','es','ca'])if(l!==set.lg)add(w[l]);return out}
+const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of motCles(w)){const s=AVS.signs.get(k);if(s)return s}return null};
 /* vidéo source du signe (dictionnaire), seulement en ligne */
-const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of [L(w),w[set.lg]])if(k){const u=m.get(AVS.m.norm(k));if(u)return u}return null};
+const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of motCles(w)){const u=m.get(k);if(u)return u}return null};
 let run=0,vurl=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- bulle des syllabes (avatar dessiné) ----------
    Découpage simple, à l'écrit : groupes de voyelles séparés par les consonnes ; une consonne seule va avec la
