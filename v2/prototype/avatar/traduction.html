@@ -32,6 +32,12 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
 .b{font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
 .b.ok{background:#d9f2df;color:#13612a}.b.no{background:#fde3e3;color:#a11}.b.pg{background:#eef1f7;color:#4a4f5a}
 .wait{color:#889;font-size:13px}
+.cherche{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-top:1px dashed #dfe5f0;padding-top:8px}
+.cherche .cq{width:auto;flex:0 1 220px}
+.cherche button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer}
+.cherche .res{display:flex;gap:8px;align-items:center;background:#f3f6fb;border-radius:12px;padding:6px;font-size:14px}
+.cherche video{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+.cherche .cuse{background:#1f8a42;color:#fff;border:0;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
 .bar .save{background:#1f8a42;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
 .bar .save:disabled{opacity:.5}
@@ -70,7 +76,8 @@ async function api(method, url, body) {
 const msg = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : 'ok'; };
 
 let ITEMS = [], DICT = new Map(), SIGNES = new Set(), filter = 'revoir', run = 0;
-const FILTERS = [['revoir', 'À revoir'], ['tous', 'Tous'], ['chg', 'Modifiés']];
+const FILTERS = [['revoir', 'À revoir'], ['manque', 'Traduction manquante'], ['sanssigne', 'Mots sans signe'], ['tous', 'Tous'], ['chg', 'Modifiés']];
+const SOURCE = { ca: 'Mira què dic', es: 'Spread the Sign' };
 const lg = () => $('lg').value;
 
 /* le dictionnaire des signes : « catalan / français » -> français => catalan, et tous les noms de signes de la langue */
@@ -99,7 +106,8 @@ const aRevoir = (it) => !it.val || norm(it.val) === norm(it.fr) && lg() !== 'fr'
 
 function draw() {
   const q = norm($('q').value);
-  const list = ITEMS.filter((it) => (filter === 'tous' || (filter === 'chg' ? it.val !== (it.cur || '') : aRevoir(it))) && (!q || norm(it.fr).includes(q) || norm(it.val).includes(q)));
+  const garde = (it) => filter === 'tous' || (filter === 'chg' ? it.val !== (it.cur || '') : filter === 'manque' ? !it.cur : filter === 'sanssigne' ? it.k === 'w' && !signeAvec(it, it.val) : aRevoir(it));
+  const list = ITEMS.filter((it) => garde(it) && (!q || norm(it.fr).includes(q) || norm(it.val).includes(q)));
   const nchg = ITEMS.filter((it) => it.val !== (it.cur || '')).length;
   $('count').textContent = `${ITEMS.length} mots et pages · ${ITEMS.filter((it) => !it.cur).length} sans traduction · ${ITEMS.filter((it) => it.k === 'w' && !signeAvec(it, it.cur)).length} mots sans signe`;
   $('save').disabled = !nchg; $('save').textContent = nchg ? `Enregistrer ${nchg} changement${nchg > 1 ? 's' : ''}` : 'Enregistrer';
@@ -112,11 +120,42 @@ function draw() {
       <div class="fr">${esc(it.fr)}<small>${it.cur ? `actuel : ${esc(it.cur)}` : 'pas de traduction (le français est utilisé)'}</small></div>
       <input value="${esc(it.val)}" placeholder="traduction" class="${it.val ? '' : 'vide'}" aria-label="Traduction de ${esc(it.fr)}">
       <div class="props">${sg} ${pr.map((p) => `<button data-t="${esc(p.t)}" class="${signeAvec(it, p.t) ? 'sg' : ''}" title="${p.src === 'signes' ? 'dictionnaire des signes' : 'ARASAAC'}">${esc(p.t)}<span class="src">${p.src === 'signes' ? '🤟' : 'A'}</span></button>`).join('')}
-        ${it.ara === undefined ? '<span class="wait">ARASAAC…</span>' : ''}</div></div>`;
+        ${it.ara === undefined ? '<span class="wait">ARASAAC…</span>' : ''}</div>
+      ${it.k === 'w' && !signeAvec(it, it.val) && SOURCE[lg()] ? chercheHTML(it) : ''}</div>`;
   }).join('') || '<p class="wait">Rien à revoir ici.</p>';
 }
+/* mot sans signe : chercher dans le dictionnaire source de la langue (vidéo), et l'utiliser */
+function chercheHTML(it) {
+  const c = it.srch || {}, q = c.q ?? (it.val || propositions(it)[0]?.t || it.fr);
+  return `<div class="cherche"><input class="cq" value="${esc(q)}" aria-label="Mot à chercher sur ${SOURCE[lg()]}"><button class="cgo"${c.busy ? ' disabled' : ''}>${c.busy ? 'Recherche…' : `Chercher sur ${SOURCE[lg()]}`}</button>
+    ${c.err ? `<span class="b no">${esc(c.err)}</span>` : ''}
+    ${(c.res || []).map((r, j) => `<span class="res"><video src="${esc(r.video)}" muted loop autoplay playsinline></video><span>${esc(r.titre)}<br><button class="cuse" data-j="${j}">Utiliser</button> <a href="${esc(r.page)}" target="_blank" rel="noopener">page</a></span></span>`).join('')}</div>`;
+}
+async function chercher(it, q) {
+  it.srch = { q, busy: true }; draw();
+  try { const r = await api('GET', `/api/signs/${lg()}/chercher?q=${encodeURIComponent(q)}`); it.srch = { q, res: r.resultats, err: r.resultats.length ? '' : `rien trouvé pour « ${q} »` }; }
+  catch (e) { it.srch = { q, err: e.message }; }
+  draw();
+}
+async function utiliser(it, r) {
+  const t = r.titre.replace(/\s*\([^)]*\)\s*$/, '').trim(), nom = casse(t, it.fr);
+  try {
+    await api('PUT', `/api/signs/${lg()}/source`, { mot: `${nom} / ${it.fr}`, video: r.video, page: r.page });
+    SIGNES.add(norm(nom)); it.val = nom; it.srch = null; draw();
+    msg(`Vidéo source enregistrée pour « ${nom} ». Enregistrez la traduction pour que le picto la retrouve.`, false);
+  } catch (e) { msg(e.message, true); }
+}
+$('list').addEventListener('click', (e) => {
+  const row = e.target.closest('[data-i]'); if (!row) return; const it = ITEMS[+row.dataset.i];
+  if (e.target.closest('.cgo')) { chercher(it, row.querySelector('.cq').value.trim() || it.fr); return; }
+  const u = e.target.closest('.cuse'); if (u) { utiliser(it, it.srch.res[+u.dataset.j]); return; }
+});
+// garder ce qui est tapé si la liste se redessine (propositions ARASAAC qui arrivent)
+$('list').addEventListener('input', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT') return; const it = ITEMS[+r.dataset.i];
+  if (e.target.classList.contains('cq')) it.srch = { ...(it.srch || {}), q: e.target.value }; else it.val = e.target.value.trim(); });
+$('list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('cq')) { e.preventDefault(); const it = ITEMS[+e.target.closest('[data-i]').dataset.i]; chercher(it, e.target.value.trim() || it.fr); } });
 $('list').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const it = ITEMS[+b.closest('[data-i]').dataset.i]; it.val = b.dataset.t; draw(); });
-$('list').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT') return; ITEMS[+r.dataset.i].val = e.target.value.trim(); draw(); });
+$('list').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT' || e.target.classList.contains('cq')) return; ITEMS[+r.dataset.i].val = e.target.value.trim(); draw(); });
 $('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
 $('q').oninput = () => draw();
 $('alldict').onclick = () => { let n = 0; for (const it of ITEMS) { const d = dicoDe(it)[0]; if (d && norm(d) !== norm(it.val)) { it.val = d; n++; } } draw(); msg(n ? `${n} proposition(s) du dictionnaire prises : vérifiez, puis « Enregistrer ».` : 'Rien à changer d\'après le dictionnaire.', false); };

@@ -133,7 +133,9 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     const lg = LG.parse((req.params as { lg: string }).lg);
     const base = group(await readBase(lg)); const o = await readOverrides(lg);
     const sources = await readSources(lg);
-    const mots = [...base.keys(), ...Object.keys(o).filter((m) => !base.has(m))];
+    // + les mots qui n'ont qu'une vidéo source choisie sur le serveur (page « Traductions des pictos »)
+    const seul = Object.keys(await readJson<Source>(srcFile(lg))).filter((m) => !base.has(m) && !(m in o) && sources[m]?.video);
+    const mots = [...base.keys(), ...Object.keys(o).filter((m) => !base.has(m)), ...seul];
     return {
       lg, head: HEAD,
       signs: mots.map((mot) => ({ mot, base: base.get(mot) ?? [], decision: o[mot] ?? null, source: sources[mot]?.video || sources[mot]?.page ? sources[mot] : null })),
@@ -178,19 +180,41 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
    * Cherche la vidéo d'un mot sur Mira què dic (LSC). Le site lit ses vidéos en « blob: » (adresse valable seulement
    * dans l'onglet) ; les vraies sont dans data/videos/, nommées d'après le mot sans accent : <mot>proc.mp4 ou <mot>.mp4.
    */
+  /**
+   * Cherche un mot dans le dictionnaire source de la langue : Mira què dic (ca), Spread the Sign (es, fr).
+   * Renvoie des propositions { titre, video, page } (vidéo .mp4 directe).
+   */
+  app.get('/api/signs/:lg/chercher', async (req) => {
+    await requireSignEditor(req);
+    const lg = LG.parse((req.params as { lg: string }).lg);
+    const { q } = z.object({ q: z.string().trim().min(1).max(80) }).parse(req.query);
+    if (lg === 'ca') {
+      const r = await mqdic(q);
+      return { source: 'Mira què dic', resultats: r ? [{ titre: q.split('/')[0].trim(), video: r, page: 'https://mqdic.edigital.cat/' }] : [] };
+    }
+    const loc = ({ es: 'es.es', fr: 'fr.fr' } as Record<string, string>)[lg];
+    if (!loc) throw new HttpError(400, 'Pas de dictionnaire source pour cette langue');
+    const base = 'https://www.spreadthesign.com';
+    const get = async (u: string) => { const r = await fetch(u, { signal: AbortSignal.timeout(10000), headers: { 'user-agent': 'Mozilla/5.0 (CAA)' } }); if (!r.ok) throw new Error(String(r.status)); return r.text(); };
+    let html: string;
+    try { html = await get(`${base}/${loc}/search/?q=${encodeURIComponent(q)}`); } catch { throw new HttpError(502, 'Spread the Sign ne répond pas'); }
+    const found: { id: string; titre: string; sens: string }[] = [];
+    const re = /id="result-(\d+)">\s*<div class="search-result-title">\s*<a [^>]*>\s*([^<]+?)\s*(?:<small>([^<]*)<\/small>)?\s*<\/a>/g;
+    for (let m; (m = re.exec(html)) && found.length < 5;) if (!found.some((f) => f.id === m![1])) found.push({ id: m[1], titre: m[2].trim(), sens: (m[3] ?? '').trim() });
+    const resultats = [];
+    for (const f of found) {
+      const page = `${base}/${loc}/word/${f.id}/x/0/`;
+      try { const v = (await get(page)).match(/https:\/\/media\.spreadthesign\.com\/video\/mp4\/[\w/.-]+\.mp4/); if (v) resultats.push({ titre: f.titre + (f.sens ? ` (${f.sens})` : ''), video: v[0], page }); } catch { /* suivant */ }
+    }
+    return { source: 'Spread the Sign', resultats };
+  });
+
   app.get('/api/signs/mqdic', async (req) => {
     await requireSignEditor(req);
     const { mot } = z.object({ mot: z.string().trim().min(1).max(80) }).parse(req.query);
-    const base = mot.split('/')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/·/g, '').trim();
-    const slugs = [...new Set([base.replace(/[^a-z0-9]+/g, ''), base.replace(/[^a-z0-9]+/g, '_'), base.replace(/[^a-z0-9]+/g, '-')])].filter(Boolean);
-    for (const s of slugs) for (const f of [`${s}proc.mp4`, `${s}.mp4`, `${s}proc2.mp4`, `${s}2.mp4`]) {
-      const url = `https://mqdic.edigital.cat/data/videos/${encodeURIComponent(f)}`;
-      try {
-        const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(6000) });
-        if (r.ok && /video|octet/.test(r.headers.get('content-type') ?? 'video')) return { video: url, page: 'https://mqdic.edigital.cat/' };
-      } catch { /* site injoignable : on essaie la suivante */ }
-    }
-    throw new HttpError(404, `Pas de vidéo trouvée sur Mira què dic pour « ${base} »`);
+    const video = await mqdic(mot);
+    if (!video) throw new HttpError(404, `Pas de vidéo trouvée sur Mira què dic pour « ${mot.split('/')[0].trim()} »`);
+    return { video, page: 'https://mqdic.edigital.cat/' };
   });
 
   app.put('/api/signs/:lg/source', async (req) => {
@@ -207,6 +231,19 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
 }
 
 /* ---------- vidéo de référence ---------- */
+/** Vidéo d'un mot sur Mira què dic : data/videos/<mot sans accent>proc.mp4 ou <mot>.mp4 (null si aucune). */
+async function mqdic(mot: string): Promise<string | null> {
+  const base = mot.split('/')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/·/g, '').trim();
+  const slugs = [...new Set([base.replace(/[^a-z0-9]+/g, ''), base.replace(/[^a-z0-9]+/g, '_'), base.replace(/[^a-z0-9]+/g, '-')])].filter(Boolean);
+  for (const sl of slugs) for (const f of [`${sl}proc.mp4`, `${sl}.mp4`, `${sl}proc2.mp4`, `${sl}2.mp4`]) {
+    const url = `https://mqdic.edigital.cat/data/videos/${encodeURIComponent(f)}`;
+    try {
+      const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(6000) });
+      if (r.ok && /video|octet/.test(r.headers.get('content-type') ?? 'video')) return url;
+    } catch { /* site injoignable : on essaie la suivante */ }
+  }
+  return null;
+}
 const hostName = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'vidéo'; } };
 /** https seulement, pas d'adresse du réseau local. */
 function safeUrl(u: string): string {

@@ -819,7 +819,7 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.back){cur=stack.pop();drawCats();drawGrid()}else go(b.dataset.cat==='hist'||b.dataset.cat==='home'?b.dataset.cat:+b.dataset.cat,false)});
 /* « Dire » : la phrase d'un seul tenant (intonation naturelle). Les signes, mot par mot, seulement
    si au moins un mot de la phrase a un signe (filmé ou de démonstration). */
-async function hasSigns(seq){try{await avatarLib()}catch(e){}for(const w of seq){if(avatarOf(w)||(set.sgo==='video'&&srcOf(w)))return true;if(await getSign('w'+w.id))return true}return false}
+async function hasSigns(seq){try{await avatarLib()}catch(e){}for(const w of seq){if(avatarOf(w)||srcOf(w))return true;if(await getSign('w'+w.id))return true}return false}
 function say(){const s=phrase();if(!s)return;addHist(s);const seq=toks.slice();
   (async()=>{if(set.sg&&await hasSigns(seq))showSigns();else speak(s,seq)})();if(cur==='hist')drawGrid()}
 $('say').onclick=()=>{if(guard())say()};$('strip').onclick=()=>{if(guard())say()};
@@ -989,7 +989,7 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     $('cap').textContent=words[i]||L(w);bulleOff();const b=await getSign('w'+w.id);if(me!==run)return;const a=avatarOf(w);stage.classList.remove('av3');
     const voice=speakWord(words[i],w);
     /* réglage « vidéo source » : la vidéo du dictionnaire d'où vient le signe ; si elle ne se lit pas, l'avatar prend le relais */
-    const su=set.sgo==='video'?srcOf(w):null;let srcOk=false;
+    const su=set.sgo==='video'||!a?srcOf(w):null;let srcOk=false; // sans signe de l'avatar, la vidéo source s'il y en a une
     if(su){stage.classList.remove('av3');stage.classList.add('vid');$('nosign').textContent='';miniPicto(w,false);bulleOff();
       if(vurl){URL.revokeObjectURL(vurl);vurl=null}v.muted=true;v.src=su;v.playbackRate=set.sv;
       try{await Promise.race([v.play(),wait(5000).then(()=>{throw new Error('lent')})]);srcOk=true;
