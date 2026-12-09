@@ -995,8 +995,8 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     const su=set.sgo==='video'||!a?srcOf(w):null;let srcOk=false; // sans signe de l'avatar, la vidéo source s'il y en a une
     if(su){stage.classList.remove('av3');stage.classList.add('vid');$('nosign').textContent='';miniPicto(w,false);bulleOff();
       if(vurl){URL.revokeObjectURL(vurl);vurl=null}v.muted=true;v.src=su;v.playbackRate=set.sv;
-      try{await Promise.race([v.play(),wait(5000).then(()=>{throw new Error('lent')})]);srcOk=true;
-        await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){v.pause();v.removeAttribute('src');stage.classList.remove('vid')}}
+      try{await Promise.race([v.play(),wait(12000).then(()=>{throw new Error('lent')})]);srcOk=true;
+        await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){console.warn('vidéo source illisible',su,e);v.pause();v.removeAttribute('src');stage.classList.remove('vid')}}
     if(srcOk){}
     /* vidéo filmée sur la tablette : quand l'avatar ne connaît pas le mot */
     else if(b&&!a){stage.classList.add('vid');$('nosign').textContent='';$('mini').classList.remove('on');bulleOff();
@@ -1115,7 +1115,8 @@ let FRAIS=Date.now();
 async function actualiser(){if(!PROF||EDIT||!navigator.onLine)return false;
   const [b,st]=await Promise.all([api('GET',`/api/profiles/${PROF.id}/board`),api('GET',`/api/profiles/${PROF.id}/settings`).catch(()=>null)]);
   if(EDIT)return false;FRAIS=Date.now();
-  if(st)syncIn(st.settings);const keep=cur;setBoard(b);if(keep!=='home'&&!PAGES[keep])cur=NAV[0];
+  if(st&&!$('sheet').classList.contains('on'))syncIn(st.settings); // réglages ouverts : on garde ce que l'adulte vient de choisir
+  const keep=cur;setBoard(b);if(keep!=='home'&&!PAGES[keep])cur=NAV[0];
   AVS.byLg={};AVS.signs=null;AVS.lg=null;AVS.srcByLg={};AVS.liensByLg={}; // relire les signes, liens et vidéos source
   try{await avatarLib()}catch(e){}
   apply();drawCats();drawGrid();drawStrip();return true}
