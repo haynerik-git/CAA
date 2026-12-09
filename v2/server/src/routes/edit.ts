@@ -522,7 +522,7 @@ const TR = {
 } as const;
 
 /** Remplace les traductions ; une langue laissée vide retombe sur le français. */
-async function saveTranslations(kind: keyof typeof TR, id: number, labels: Record<string, string>): Promise<void> {
+export async function saveTranslations(kind: keyof typeof TR, id: number, labels: Record<string, string>): Promise<void> {
   const [table, ref, col] = TR[kind];
   const langs = await query<{ id: number; name: string }>('SELECT id, name FROM lang');
   for (const l of langs) {

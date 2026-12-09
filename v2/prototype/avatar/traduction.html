@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CAA Loui – Traductions</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,sans-serif;background:#f4f6fb;color:#17181c}
+button,input,select{font:inherit}
+header{position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;background:#2b4f9c;color:#fff}
+header h1{margin:0 6px 0 0;font-size:19px}
+header select,header input{border-radius:10px;border:0;padding:8px 10px}
+header a{color:#fff}
+.chip{border:0;border-radius:999px;padding:7px 12px;background:#3d63b5;color:#fff;cursor:pointer}
+.chip.on{background:#ffe07a;color:#3b2f00;font-weight:700}
+#count{font-size:13px;opacity:.9}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
+.intro{color:#4a5670;font-size:15px;margin:4px 0 12px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer}
+.row{display:grid;grid-template-columns:56px minmax(120px,1fr) minmax(160px,1.3fr) minmax(160px,2fr);gap:10px;align-items:center;background:#fff;border:1px solid #dfe5f0;border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.row.chg{border-color:#e0b93a;background:#fffbea}
+.row img,.row .ph{width:56px;height:56px;object-fit:contain;border-radius:10px;background:#f3f6fb;display:grid;place-items:center;font-size:11px;color:#667;text-align:center}
+.fr{font-weight:700}.fr small{display:block;font-weight:400;color:#667;font-size:12px}
+.row input{width:100%;border:1px solid #c9d3e6;border-radius:10px;padding:8px 10px}
+.row input.vide{border-color:#e28a2b;background:#fff7ef}
+.props{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:14px}
+.props button{border:1px solid #9fb6e2;background:#eef4ff;color:#1d3f86;border-radius:999px;padding:3px 10px;cursor:pointer}
+.props button.sg{border-color:#7cc795;background:#e7f7ec;color:#13612a}
+.props .src{font-size:11px;opacity:.7;margin-left:3px}
+.b{font-size:12px;border-radius:8px;padding:1px 7px;white-space:nowrap}
+.b.ok{background:#d9f2df;color:#13612a}.b.no{background:#fde3e3;color:#a11}.b.pg{background:#eef1f7;color:#4a4f5a}
+.wait{color:#889;font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
+.bar .save{background:#1f8a42;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
+.bar .save:disabled{opacity:.5}
+#msg.err{color:#a11}#msg.ok{color:#13612a}
+@media(max-width:760px){.row{grid-template-columns:48px 1fr}.row>.props,.row>input{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Traductions des pictos</h1>
+  <select id="lg" aria-label="Langue"><option value="ca">Català</option><option value="es">Español</option></select>
+  <select id="prof" aria-label="Profil" hidden></select>
+  <span id="filters"></span>
+  <input id="q" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot">
+  <span id="count"></span>
+  <a href="/avatar/validation.html">Signes de l'avatar</a>
+</header>
+<main>
+  <p class="intro">Chaque mot et chaque page de l'enfant, avec sa traduction. Un picto mal traduit ou pas traduit ne retrouve ni son signe ni sa vidéo source, et la voix le dit mal.
+    Les propositions viennent <b>du dictionnaire des signes</b> (en vert : avec elle, le signe est trouvé) et <b>d'ARASAAC</b> (le même pictogramme dans cette langue).
+    Touchez une proposition ou corrigez le texte, puis « Enregistrer ».</p>
+  <div class="tools"><button id="alldict">Prendre toutes les propositions du dictionnaire des signes</button><button id="reset">Annuler mes changements</button></div>
+  <div id="list"><p class="wait">Chargement…</p></div>
+</main>
+<div class="bar"><button class="save" id="save" disabled>Enregistrer</button><span id="msg" role="status"></span></div>
+<script type="module">
+import { norm, motCles } from './avatar.js';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+async function api(method, url, body) {
+  const r = await fetch(url, { method, headers: body ? { 'content-type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined, credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error((j.details && j.details.join(' · ')) || j.error || `Erreur ${r.status}`);
+  return j;
+}
+const msg = (t, err) => { $('msg').textContent = t; $('msg').className = err ? 'err' : 'ok'; };
+
+let ITEMS = [], DICT = new Map(), SIGNES = new Set(), filter = 'revoir', run = 0;
+const FILTERS = [['revoir', 'À revoir'], ['tous', 'Tous'], ['chg', 'Modifiés']];
+const lg = () => $('lg').value;
+
+/* le dictionnaire des signes : « catalan / français » -> français => catalan, et tous les noms de signes de la langue */
+async function dico() {
+  DICT = new Map(); SIGNES = new Set();
+  const add = (k) => { const p = k.split('/').map((x) => x.trim()).filter(Boolean); if (!p.length) return;
+    for (const x of p) SIGNES.add(norm(x));
+    if (p.length > 1) { const fr = norm(p[p.length - 1]); if (!DICT.has(fr)) DICT.set(fr, []); if (!DICT.get(fr).includes(p[0])) DICT.get(fr).push(p[0]); } };
+  try { const csv = await (await fetch(`/api/signs/${lg()}`, { credentials: 'same-origin' })).text();
+    for (const l of csv.split('\n').slice(1)) { const m = l.split(';')[0]; if (m) add(m); } } catch (e) {}
+  try { for (const k of Object.keys(await api('GET', `/api/signs/${lg()}/sources`))) add(k); } catch (e) {}
+}
+/* le signe est-il trouvé avec ce nom ? (même recherche que l'application) */
+const signeAvec = (it, nom) => it.k === 'w' && motCles({ fr: it.fr, [lg()]: nom || undefined }, lg()).some((k) => SIGNES.has(k));
+
+/* même majuscule que le mot français (« Estimar / aimer » -> « estimar » pour « aimer ») */
+const casse = (t, fr) => (fr && fr[0] === fr[0].toLowerCase() ? t.charAt(0).toLowerCase() + t.slice(1) : t.charAt(0).toUpperCase() + t.slice(1));
+const dicoDe = (it) => (DICT.get(norm(it.fr)) || []).map((t) => casse(t, it.fr));
+function propositions(it) {
+  const out = [];
+  for (const t of dicoDe(it)) out.push({ t, src: 'signes' });
+  for (const t of (it.ara || []).map((x) => casse(x, it.fr))) if (!out.some((x) => norm(x.t) === norm(t))) out.push({ t, src: 'ARASAAC' });
+  return out.filter((x) => norm(x.t) !== norm(it.val));
+}
+const aRevoir = (it) => !it.val || norm(it.val) === norm(it.fr) && lg() !== 'fr' || (it.k === 'w' && !signeAvec(it, it.val)) || it.val !== (it.cur || '');
+
+function draw() {
+  const q = norm($('q').value);
+  const list = ITEMS.filter((it) => (filter === 'tous' || (filter === 'chg' ? it.val !== (it.cur || '') : aRevoir(it))) && (!q || norm(it.fr).includes(q) || norm(it.val).includes(q)));
+  const nchg = ITEMS.filter((it) => it.val !== (it.cur || '')).length;
+  $('count').textContent = `${ITEMS.length} mots et pages · ${ITEMS.filter((it) => !it.cur).length} sans traduction · ${ITEMS.filter((it) => it.k === 'w' && !signeAvec(it, it.cur)).length} mots sans signe`;
+  $('save').disabled = !nchg; $('save').textContent = nchg ? `Enregistrer ${nchg} changement${nchg > 1 ? 's' : ''}` : 'Enregistrer';
+  $('filters').innerHTML = FILTERS.map(([k, l]) => `<button class="chip${k === filter ? ' on' : ''}" data-f="${k}">${l}</button>`).join(' ');
+  $('list').innerHTML = list.map((it) => {
+    const i = ITEMS.indexOf(it), sg = it.k === 'w' ? (signeAvec(it, it.val) ? '<span class="b ok">signe trouvé</span>' : '<span class="b no">pas de signe</span>') : '<span class="b pg">page</span>';
+    const pr = propositions(it);
+    return `<div class="row${it.val !== (it.cur || '') ? ' chg' : ''}" data-i="${i}">
+      ${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy">` : `<span class="ph">${it.k === 'p' ? 'page' : ''}</span>`}
+      <div class="fr">${esc(it.fr)}<small>${it.cur ? `actuel : ${esc(it.cur)}` : 'pas de traduction (le français est utilisé)'}</small></div>
+      <input value="${esc(it.val)}" placeholder="traduction" class="${it.val ? '' : 'vide'}" aria-label="Traduction de ${esc(it.fr)}">
+      <div class="props">${sg} ${pr.map((p) => `<button data-t="${esc(p.t)}" class="${signeAvec(it, p.t) ? 'sg' : ''}" title="${p.src === 'signes' ? 'dictionnaire des signes' : 'ARASAAC'}">${esc(p.t)}<span class="src">${p.src === 'signes' ? '🤟' : 'A'}</span></button>`).join('')}
+        ${it.ara === undefined ? '<span class="wait">ARASAAC…</span>' : ''}</div></div>`;
+  }).join('') || '<p class="wait">Rien à revoir ici.</p>';
+}
+$('list').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const it = ITEMS[+b.closest('[data-i]').dataset.i]; it.val = b.dataset.t; draw(); });
+$('list').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT') return; ITEMS[+r.dataset.i].val = e.target.value.trim(); draw(); });
+$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
+$('q').oninput = () => draw();
+$('alldict').onclick = () => { let n = 0; for (const it of ITEMS) { const d = dicoDe(it)[0]; if (d && norm(d) !== norm(it.val)) { it.val = d; n++; } } draw(); msg(n ? `${n} proposition(s) du dictionnaire prises : vérifiez, puis « Enregistrer ».` : 'Rien à changer d\'après le dictionnaire.', false); };
+$('reset').onclick = () => { for (const it of ITEMS) it.val = it.cur || ''; draw(); msg('Changements annulés.', false); };
+$('save').onclick = async () => {
+  const items = ITEMS.filter((it) => it.val !== (it.cur || '')).map((it) => ({ k: it.k, id: it.id, name: it.val }));
+  $('save').disabled = true;
+  try { const r = await api('PUT', `/api/profiles/${$('prof').value}/traduction`, { lg: lg(), items });
+    for (const it of ITEMS) if (it.val !== (it.cur || '')) it.cur = it.val || null;
+    draw(); msg(`✓ ${r.n} traduction(s) enregistrée(s). L'application les utilise au prochain chargement.`, false); }
+  catch (e) { msg(e.message, true); draw(); }
+};
+addEventListener('beforeunload', (e) => { if (ITEMS.some((it) => it.val !== (it.cur || ''))) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ARASAAC : quelques mots à la fois, dans l'ordre de la liste */
+async function arasaacTous(me) {
+  const todo = ITEMS.filter((it) => it.ara === undefined); let k = 0;
+  const worker = async () => { while (k < todo.length && me === run) { const it = todo[k++];
+    try { it.ara = (await api('GET', `/api/traduction/arasaac?q=${encodeURIComponent(it.fr)}&lg=${lg()}`)).propositions; } catch (e) { it.ara = []; }
+    if (me === run && (k % 5 === 0 || k === todo.length)) draw(); } };
+  await Promise.all([worker(), worker(), worker()]);
+}
+async function load() {
+  const me = ++run; $('list').innerHTML = '<p class="wait">Chargement…</p>';
+  try {
+    if (!$('prof').options.length) {
+      const m = await api('GET', '/api/me'); const ps = (m.profiles || []).filter((p) => p.role === 'owner' || p.role === 'editor');
+      if (!ps.length) throw new Error('Connectez-vous dans l\'application avec un compte qui peut modifier un profil.');
+      $('prof').innerHTML = ps.map((p) => `<option value="${p.id}">${esc(p.name)}</option>`).join(''); $('prof').hidden = ps.length < 2;
+    }
+    await dico();
+    const d = await api('GET', `/api/profiles/${$('prof').value}/traduction/${lg()}`);
+    if (me !== run) return;
+    ITEMS = d.items.map((it) => ({ ...it, val: it.cur || '' })).sort((a, b) => (a.k === b.k ? 0 : a.k === 'p' ? -1 : 1) || a.fr.localeCompare(b.fr, 'fr'));
+    draw(); arasaacTous(me);
+  } catch (e) { $('list').innerHTML = `<p class="wait">${esc(e.message)}</p>`; }
+}
+const guard = (fn) => { if (ITEMS.some((it) => it.val !== (it.cur || '')) && !confirm('Des changements ne sont pas enregistrés. Les abandonner ?')) return false; fn(); return true; };
+$('lg').onchange = (e) => { const old = e.target.dataset.v || 'ca'; if (!guard(load)) e.target.value = old; else e.target.dataset.v = e.target.value; };
+$('prof').onchange = () => guard(load);
+load();
+</script>
+</body>
+</html>
