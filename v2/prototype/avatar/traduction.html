@@ -92,7 +92,7 @@ async function dico() {
   DICT = new Map(); SIGNES = new Set(); VIDS = new Set();
   const add = (k) => { const p = k.split('/').map((x) => x.trim()).filter(Boolean); if (!p.length) return;
     for (const x of p) SIGNES.add(norm(x));
-    if (p.length > 1) { const fr = norm(p[p.length - 1]); if (!DICT.has(fr)) DICT.set(fr, []); if (!DICT.get(fr).includes(p[0])) DICT.get(fr).push(p[0]); } };
+    if (p.length > 1 && !/^\d+$/.test(p[0])) { const fr = norm(p[p.length - 1]); // « 2 / dos » : pas une traduction if (!DICT.has(fr)) DICT.set(fr, []); if (!DICT.get(fr).includes(p[0])) DICT.get(fr).push(p[0]); } };
   try { const csv = await (await fetch(`/api/signs/${lg()}`, { credentials: 'same-origin' })).text();
     for (const l of csv.split('\n').slice(1)) { const m = l.split(';')[0]; if (m) add(m); } } catch (e) {}
   try { for (const k of Object.keys(await api('GET', `/api/signs/${lg()}/sources`))) { add(k); for (const x of k.split('/')) if (x.trim()) VIDS.add(norm(x)); } } catch (e) {}

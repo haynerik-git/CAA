@@ -184,6 +184,8 @@ function eat(s, table, alias = {}) {
  * Un signe = { mot, steps: [{ hands: { d?, g? }, visage: [...], note }] }.
  */
 export function parseSigns(text) {
+  // « 2 / dos » et « esquena / dos » : le nom dans la langue (1er) l'emporte toujours sur une traduction (« dos » = 2, pas le dos)
+  const primaires = new Set();
   const rows = splitCSV(text); const problems = []; const signs = new Map();
   if (!rows.length) return { signs, problems };
   const head = rows[0].map(norm); const idx = {};
@@ -197,8 +199,9 @@ export function parseSigns(text) {
     curName = motRaw;
     const names = motRaw.split('/').map((s) => s.trim()).filter(Boolean);
     const key = norm(names[0]);
-    let sign = signs.get(key);
-    if (!sign) { sign = { mot: names[0], steps: [], _etapes: new Map() }; for (const n of names) signs.set(norm(n), sign); }
+    let sign = primaires.has(key) ? signs.get(key) : null; // jamais les lignes d'un autre signe dont ce mot n'est que la traduction
+    if (!sign) { sign = { mot: names[0], steps: [], _etapes: new Map() }; const nombre = /^\d+$/.test(names[0]); // « 2 / dos » : « dos » est le mot de la langue, pas une traduction
+      names.forEach((n, j) => { const k = norm(n); if (j === 0 || nombre) { signs.set(k, sign); primaires.add(k); } else if (!signs.has(k) && !primaires.has(k)) signs.set(k, sign); }); }
     const et = get(r, 'etape'); let step = et && sign._etapes.get(et);
     if (!step) { step = { hands: {}, visage: [], note: '' }; sign.steps.push(step); if (et) sign._etapes.set(et, step); }
 
