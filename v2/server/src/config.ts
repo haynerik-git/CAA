@@ -54,6 +54,8 @@ export const config = {
   },
   /** Voix générées (cache disque) */
   ttsDir: abs(process.env.TTS_DIR ?? './cache/tts'),
+  /** Vidéos des signes des dictionnaires, gardées sur le serveur (cache disque) */
+  videoDir: abs(process.env.VIDEO_DIR ?? './cache/videos'),
   /**
    * Voix Azure (facultatif) : AZURE_SPEECH_KEY + AZURE_SPEECH_REGION.
    * Voix par défaut par langue et par sexe de l'enfant, modifiables :

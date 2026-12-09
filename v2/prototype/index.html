@@ -701,7 +701,7 @@ function drawVoice(){const on=!!PROF&&TTS.enabled,lang=on&&TTS.langs.includes(se
     :`Voix d'enfant ${set.sexe==='garcon'?'(garçon)':set.sexe==='fille'?'(fille)':'(fille par défaut : choisissez garçon ou fille ci-dessus)'} : chaque mot est préparé une fois par le serveur puis gardé sur cet appareil, donc disponible hors connexion. Seule la vitesse se règle ; « Voix de l'appareil » sert de secours.`;}
 
 /* ---------- rendu ---------- */
-const im=n=>n?`<img src="${src(n)}" data-k="${n}" alt="" draggable="false" loading="lazy">`:'';
+const im=n=>n?`<img src="${src(n)}" data-k="${n}" alt="" draggable="false" decoding="async">`:'';
 const FOLD='<span class="fold"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></span>';
 function chipHTML(w){return `<span class="chip" style="--c:${C[w.c]||C.misc}">${w.img?`<img src="${src(w.img)}" data-k="${w.img}" alt="">`:`<span class="sym">${esc(L(w))}</span>`}${esc(L(w))}</span>`}
 function drawStrip(){const ch=$('chips');ch.innerHTML=toks.length?toks.map(chipHTML).join(''):'<span class="empty">Touche les images pour faire une phrase</span>';ch.scrollLeft=ch.scrollWidth;$('said').textContent=phrase()}
@@ -769,7 +769,7 @@ function drawGrid(keep){const g=$('grid'),area=$('area');if(!keep)sIdx=0;
     if((set.pg!=='swipe'||EDIT)&&(nSheets>1||inNav))area.className='area tabs';
     if(nSheets>1)$('dots').innerHTML=Array.from({length:nSheets},(_,k)=>`<button data-s="${k}" aria-label="Feuille ${k+1}"></button>`).join('');
     g.scrollLeft=(sIdx+off)*g.clientWidth;markSheet()}
-  if(set.scan)buildScan()}
+  if(set.scan)buildScan();setTimeout(preparerVoisines,50)}
 function markSheet(){[...$('dots').children].forEach((d,k)=>d.setAttribute('aria-current',k===sIdx));
   const n=nSheets>1?`<small>${sIdx+1} / ${nSheets}</small>`:'',inNav=infOn();
   const atS=sIdx===0,atE=sIdx>=nSheets-1;
@@ -780,6 +780,9 @@ function markSheet(){[...$('dots').children].forEach((d,k)=>d.setAttribute('aria
   $('pprev').classList.toggle('off',offP);$('pnext').classList.toggle('off',offN);
   $('pprev').tabIndex=offP?-1:0;$('pnext').tabIndex=offN?-1:0}
 /* défilement infini : au-delà de la dernière feuille on passe à la page suivante, avant la première à la précédente (en boucle) */
+const PRETES=new Set();
+function preparerVoisines(){if(!infOn())return;for(const d of [-1,1]){const t=adj(d);if(!t)continue;
+  for(const c of [t,...(t.cells||[])])if(c&&c.img&&!PRETES.has(c.img)){PRETES.add(c.img);const i=new Image();i.decoding='async';i.src=src(c.img).replace(/&amp;/g,'&');i.decode&&i.decode().catch(()=>{})}}}
 function toPage(d){const t=adj(d);if(!t)return;cur=t.id;stack=[];sIdx=d<0?9999:0;drawCats();drawGrid(true)}
 function toSheet(k){const g=$('grid');
   if(k<0||k>=nSheets){if(infOn()){toPage(k<0?-1:1);return}k=Math.max(0,Math.min(nSheets-1,k))}
@@ -787,10 +790,14 @@ function toSheet(k){const g=$('grid');
 $('pnext').onclick=()=>{if(guard())toSheet(sIdx+1)};$('pprev').onclick=()=>{if(guard())toSheet(sIdx-1)};
 $('dots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)toSheet(+b.dataset.s)});
 let vT=null;$('grid').addEventListener('scroll',()=>{const g=$('grid');if(!g.classList.contains('vinf')||vLock)return;clearTimeout(vT);vT=setTimeout(()=>{
-  if(g.scrollTop+g.clientHeight>=g.scrollHeight-4)toPage(1);else if(g.scrollTop<=2)toPage(-1)},180)});
-let sT=null;$('grid').addEventListener('scroll',()=>{const g=$('grid');if(!g.classList.contains('paged'))return;clearTimeout(sT);sT=setTimeout(()=>{const k=Math.round(g.scrollLeft/g.clientWidth)-off;
+  if(g.scrollTop+g.clientHeight>=g.scrollHeight-4)toPage(1);else if(g.scrollTop<=2)toPage(-1)},('onscrollend' in window)?40:180)});
+/* fin du glissement : tout de suite avec « scrollend » (navigateurs récents), sinon peu après le dernier mouvement */
+const FIN=('onscrollend' in window);
+function finGlisse(){const g=$('grid');if(!g.classList.contains('paged'))return;const k=Math.round(g.scrollLeft/g.clientWidth)-off;
   if(k<0||k>=nSheets){if(off)toPage(k<0?-1:1);return}
-  if(k!==sIdx){sIdx=k;markSheet();if(set.scan)buildScan()}},120)});
+  if(k!==sIdx){sIdx=k;markSheet();if(set.scan)buildScan()}}
+let sT=null;$('grid').addEventListener('scroll',()=>{if(FIN)return;clearTimeout(sT);sT=setTimeout(finGlisse,90)});
+if(FIN)$('grid').addEventListener('scrollend',finGlisse);
 document.addEventListener('keydown',e=>{if(st||$('sheet').classList.contains('on')||!$('grid').classList.contains('paged'))return;if(e.key==='ArrowRight')toSheet(sIdx+1);if(e.key==='ArrowLeft')toSheet(sIdx-1)});
 function go(id,push){if(push&&cur!==null&&cur!=='hist')stack.push(cur);else if(!push)stack=[];cur=id;drawCats();drawGrid()}
 function guard(){const n=Date.now();if(n-last<set.db)return false;last=n;return true}
@@ -942,7 +949,9 @@ const lienDe=w=>{const l=(AVS.liensByLg[set.lg]||{})[w.id];return l?l.split('/')
 const cles=w=>[...lienDe(w),...AVS.m.motCles(w,set.lg)];
 const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of cles(w)){const s=AVS.signs.get(k);if(s)return s}return null};
 /* vidéo source du signe (dictionnaire), seulement en ligne */
-const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of cles(w)){const u=m.get(k);if(u)return u}return null};
+/* passe par le serveur (/api/video) : la vidéo est gardée sur le serveur et sur la tablette (hors connexion) */
+const viaServeur=u=>/^https:\/\/(mqdic\.edigital\.cat|media\.spreadthesign\.com|elix-lsf\.s3\.rbx\.io\.cloud\.ovh\.net)\//.test(u)?'/api/video?u='+encodeURIComponent(u):u;
+const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w)return null;for(const k of cles(w)){const u=m.get(k);if(u)return viaServeur(u)}return null};
 let run=0,vurl=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- bulle des syllabes (avatar dessiné) ----------
    Découpage simple, à l'écrit : groupes de voyelles séparés par les consonnes ; une consonne seule va avec la
@@ -1469,6 +1478,11 @@ async function warm(){
   WARM={img:[hi.filter(Boolean).length,list.length],voice:[hv.filter(Boolean).length,vs.length],verr:null};drawOff();
   if(!navigator.onLine)return;
   await pool(list.filter((u,k)=>!hi[k]),4,async u=>{if(me!==warmRun)return;try{if((await fetch(u)).ok){WARM.img[0]++;drawOff()}}catch(e){}});
+  /* vidéos des signes (dictionnaires) des mots de l'enfant : gardées pour le hors connexion */
+  if(set.sg){try{await avatarLib()}catch(e){}if(me!==warmRun)return;
+    const vids=[...new Set(WORDS.map(srcOf).filter(u=>u&&u.startsWith('/api/video')))],hvid=await have(vids);if(me!==warmRun)return;
+    WARM.vid=[hvid.filter(Boolean).length,vids.length];drawOff();
+    await pool(vids.filter((u,k)=>!hvid[k]),2,async u=>{if(me!==warmRun||!navigator.onLine)return;try{if((await fetch(u)).ok){WARM.vid[0]++;drawOff()}}catch(e){}})}
   for(const u of vs.filter((u,k)=>!hv[k])){if(me!==warmRun||!navigator.onLine)return;
     for(let tries=0;tries<3;tries++){
       /* l'enfant utilise l'application : pause, pour lui laisser toutes les voix que le serveur peut générer */
@@ -1500,6 +1514,7 @@ function drawOff(){const o=$('offl');if(!o)return;if(!PROF){o.innerHTML='';retur
     :`Voix d'enfant : ${v0} / ${v1} gardées sur cet appareil`+(v0<v1&&navigator.onLine?(WARM.pause?' (téléchargement en pause pendant l\'utilisation, il reprend une minute après la dernière touche)':' (téléchargement en cours, une quinzaine par minute)'):'')+'.'+(WARM.verr?` Dernière erreur : ${WARM.verr}.`:'');
   o.innerHTML=`<h3>Hors connexion</h3><p>${navigator.onLine?'Connecté.':'<b>Pas de connexion</b> : l\'application utilise sa copie locale.'} `+
     (sw?`Gardé sur cet appareil : ${i0} / ${i1} images.`:'La copie locale sera prête au prochain chargement de la page.')+'</p>'+(sw?`<p>${esc(voice)}</p>`:'')+
+    (sw&&set.sg&&WARM.vid&&WARM.vid[1]?`<p>Vidéos des signes : ${WARM.vid[0]} / ${WARM.vid[1]} gardées sur cet appareil.</p>`:'')+
     (sw&&set.sg&&AVOFF?`<p>Signes de l'avatar 3D : ${AVOFF.ok?`gardés sur cet appareil (${AVOFF.n} mot${AVOFF.n>1?'s':''} dans cette langue)`:'pas encore gardés (il faut une connexion)'}.</p>`:'')+
     (sw&&PERSIST!==null?`<p>${PERSIST?'Stockage protégé : la tablette ne l\'effacera pas pour faire de la place.':'Stockage non protégé : si la tablette manque de place, elle peut effacer les voix et les images gardées (elles seront retéléchargées). Installer l\'application sur l\'écran d\'accueil aide à le protéger.'}</p>`:'')+
     (BIP?'<div class="row"><label>Installer sur cet appareil (écran d\'accueil)</label><button class="test" id="inst">Installer</button></div>':'<p>Pour l\'installer : menu du navigateur, « Ajouter à l\'écran d\'accueil ».</p>');
