@@ -508,7 +508,7 @@ details.trad label{margin-top:8px}
     <div class="row"><label>Tester la voix</label><button class="test" id="test">Écouter</button></div>
     <p id="vnote">Voix de l'appareil (navigateur).</p>
     <div id="offl"></div>
-    <div class="row"><label>Copie locale</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
+    <div class="row"><label>Pages, traductions et signes</label><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="test" id="cact">Actualiser</button><button class="test" id="crefresh">Tout retélécharger</button><button class="test" id="cclear">Vider</button></span></div>
     <p id="cmsg" role="status"></p>
     <button class="close" id="uclose">Fermer</button>
   </div>
@@ -858,7 +858,10 @@ $('sopen').onclick=()=>subPane('spane');$('sback').onclick=()=>subPane(null);$('
 function drawUsum(){const N={fr:'Français',es:'Español',ca:'Català',en:'English'};
   $('usum').textContent=`${N[set.lg]||set.lg} · ${set.sexe==='fille'?'fille':'garçon'} · ${set.tts==='appareil'||!(TTS&&TTS.enabled)?'voix de l\'appareil':'voix d\'enfant'} · hors connexion`}
 $('uopen').onclick=()=>uPane(true);$('uback').onclick=()=>uPane(false);$('uclose').onclick=closeSet;
-$('crefresh').onclick=()=>{if(!navigator.onLine){$('cmsg').textContent='Pas de connexion : impossible de télécharger.';return}warm();$('cmsg').textContent='Téléchargement relancé : les images, les voix et les signes se mettent à jour.';setTimeout(drawOff,1500)};
+$('cact').onclick=async()=>{$('cmsg').textContent='Actualisation…';
+  try{$('cmsg').textContent=await actualiser()?'À jour : pages, traductions, signes et vidéos source relus sur le serveur.':'Impossible maintenant (pas de connexion, ou mode modification ouvert).'}
+  catch(e){$('cmsg').textContent='Le serveur ne répond pas : '+e.message}};
+$('crefresh').onclick=()=>{actualiser().catch(()=>{});if(!navigator.onLine){$('cmsg').textContent='Pas de connexion : impossible de télécharger.';return}warm();$('cmsg').textContent='Téléchargement relancé : les images, les voix et les signes se mettent à jour.';setTimeout(drawOff,1500)};
 $('cclear').onclick=async e=>{const b=e.target;if(!navigator.onLine){$('cmsg').textContent='Pas de connexion : la copie locale est gardée (sans elle, l\'application ne marcherait plus).';return}if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmer : tout vider';return}
   delete b.dataset.ok;b.textContent='Vider';
   try{for(const k of await caches.keys())if(/^caa-(media|voice|api|avatar)/.test(k))await caches.delete(k)}catch(err){}
@@ -1103,7 +1106,20 @@ async function openProfile(p,role){PROF=p;ROLE=role;PIN=null;ungate();
   $('cats').innerHTML='';$('grid').className='grid';$('grid').innerHTML='<p class="loading">Chargement…</p>';
   const [b,s,t]=await Promise.all([api('GET',`/api/profiles/${p.id}/board`),api('GET',`/api/profiles/${p.id}/settings`).catch(()=>({settings:{}})),
     api('GET','/api/tts/status').then(x=>{store.set('tts',x);return x}).catch(()=>store.get('tts',{enabled:false,langs:[]}))]);
-  TTS=t;syncIn(s.settings);loadVoices();start(b);warm()}
+  TTS=t;syncIn(s.settings);loadVoices();start(b);FRAIS=Date.now();warm()}
+
+/* Actualiser sans recharger : pages et traductions, réglages, signes de l'avatar, liens et vidéos source.
+   Une tablette reste ouverte des jours : sans cela, elle garde les signes et les traductions de son démarrage.
+   Fait au retour sur l'application (après 5 minutes), et à la demande dans « Configuration de l'utilisateur ». */
+let FRAIS=Date.now();
+async function actualiser(){if(!PROF||EDIT||!navigator.onLine)return false;
+  const [b,st]=await Promise.all([api('GET',`/api/profiles/${PROF.id}/board`),api('GET',`/api/profiles/${PROF.id}/settings`).catch(()=>null)]);
+  if(EDIT)return false;FRAIS=Date.now();
+  if(st)syncIn(st.settings);const keep=cur;setBoard(b);if(keep!=='home'&&!PAGES[keep])cur=NAV[0];
+  AVS.byLg={};AVS.signs=null;AVS.lg=null;AVS.srcByLg={};AVS.liensByLg={}; // relire les signes, liens et vidéos source
+  try{await avatarLib()}catch(e){}
+  apply();drawCats();drawGrid();drawStrip();return true}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-FRAIS>5*60e3&&!$('signs').classList.contains('on'))actualiser().catch(()=>{})});
 
 /* réglages : communs au profil, sauf ceux propres à l'appareil (voix installées, taille de l'écran) */
 const LOCAL=['voice','size','tts'];
