@@ -727,7 +727,8 @@ function drawPM() {
         <div class="nm">${esc(nomDe(w))}</div>${autres ? `<div class="tr">${autres}</div>` : ''}
         <div class="acts">${r.lie ? `✓ relié à <b>« ${esc(r.lie.mot)} »</b> <button data-pm="voir" data-m="${esc(r.lie.mot)}">Voir le signe</button><button data-pm="delier">Retirer le lien</button>`
           : r.l ? `⚠ relié à « ${esc(r.l)} », signe absent ou retiré <button data-pm="delier">Retirer le lien</button>`
-          : r.auto ? `trouvé par son nom : <b>« ${esc(r.auto.mot)} »</b> <button data-pm="voir" data-m="${esc(r.auto.mot)}">Voir le signe</button>`
+          : r.auto ? `trouvé par son nom : <b>« ${esc(r.auto.mot)} »</b> <button data-pm="voir" data-m="${esc(r.auto.mot)}">Voir le signe</button>
+            <select data-pm="autre" title="Le nom du picto est mal traduit ? Choisir le bon signe"><option value="">pas le bon ? relier à…</option>${opts.map((m) => `<option>${esc(m)}</option>`).join('')}</select>`
           : `${r.sug.map((s) => `<button class="sug" data-pm="lier" data-m="${esc(s.mot)}">Relier à « ${esc(s.mot)} »</button>`).join('')}
             <select data-pm="autre"><option value="">autre signe…</option>${opts.map((m) => `<option>${esc(m)}</option>`).join('')}</select>
             <button data-pm="creer" data-m="${esc(nomDe(w))}">Créer le signe « ${esc(nomDe(w))} »</button>`}</div></div></div>`;
