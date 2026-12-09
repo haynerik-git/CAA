@@ -445,12 +445,27 @@ details.trad label{margin-top:8px}
     <div id="editwrap"></div>
     <button class="ubtn" id="uopen"><b>👤 Configuration de l'utilisateur</b><span id="usum">Langue, garçon ou fille, voix, hors connexion</span></button>
     <button class="ubtn" id="sopen"><b>🤟 Langue des signes</b><span id="ssum">Signes au « Dire », vitesse, avatar ou vidéo, syllabes</span></button>
-    <h3>Affichage</h3>
+    <button class="ubtn" data-pane="apane"><b>🖼️ Affichage</b><span id="apanes">Forme de l'écran, modèle et taille des pictos, contraste</span></button>
+    <button class="ubtn" data-pane="cpane"><b>👆 Comportement</b><span id="cpanes">Toucher, pages, feuilles, touches répétées</span></button>
+    <button class="ubtn" data-pane="kpane"><b>🔘 Accès par contacteur</b><span id="kpanes">Défilement automatique</span></button>
+    <button class="ubtn" data-pane="mpane"><b>🔑 Compte et tablette</b><span id="mpanes">Compte connecté, code PIN, relier la tablette, utilisateurs</span></button>
+    <button class="close" id="close">Fermer</button>
+    <p class="credit">Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), Gouvernement d'Aragon – licence CC BY-NC-SA.</p>
+  </div>
+  <div class="pane" id="apane" role="dialog" aria-modal="true" aria-labelledby="apanet" hidden>
+    <button class="back">← Réglages</button>
+    <h2 id="apanet">Affichage</h2>
+    <p>L'apparence des pages et des pictos.</p>
     <div class="row" style="display:block"><label>Forme de l'écran</label><div class="seg" id="ecr" style="margin-top:6px"></div></div>
     <div class="row" style="display:block"><label>Modèle de picto</label><div class="seg" id="pt" style="margin-top:6px"></div></div>
     <div class="row"><label>Taille des pictos</label><div class="seg" id="sz"></div></div>
     <div class="row"><label for="hc">Contraste élevé</label><input type="checkbox" id="hc"></div>
-    <h3>Comportement</h3>
+    <button class="close" data-close="1">Fermer</button>
+  </div>
+  <div class="pane" id="cpane" role="dialog" aria-modal="true" aria-labelledby="cpanet" hidden>
+    <button class="back">← Réglages</button>
+    <h2 id="cpanet">Comportement</h2>
+    <p>Ce qui se passe quand l'enfant touche un picto, et comment on passe d'une page à l'autre.</p>
     <div class="row"><label for="spk">Dire chaque mot au toucher</label><input type="checkbox" id="spk"></div>
     <div class="row"><label>Disposition des pages</label><div class="seg" id="lay"></div></div>
     <div class="row"><label>En disposition automatique, changer de page</label><div class="seg" id="adir"></div></div>
@@ -459,12 +474,22 @@ details.trad label{margin-top:8px}
     <div class="row"><label for="inf">Enchaîner les pages (défilement infini) : après la dernière feuille, passer à la page suivante de la liste, en boucle</label><input type="checkbox" id="inf"></div>
     <div class="row"><label for="home">Revenir à la page d'avant après un mot pris dans une sous-page</label><input type="checkbox" id="home"></div>
     <div class="row"><label>Ignorer les touches répétées</label><div class="seg" id="db"></div></div>
-    <h3>Accès par contacteur</h3>
+    <button class="close" data-close="1">Fermer</button>
+  </div>
+  <div class="pane" id="kpane" role="dialog" aria-modal="true" aria-labelledby="kpanet" hidden>
+    <button class="back">← Réglages</button>
+    <h2 id="kpanet">Accès par contacteur</h2>
+    <p>Pour un enfant qui choisit avec un contacteur (un gros bouton) plutôt qu'en touchant l'écran.</p>
     <div class="row"><label for="scan">Défilement automatique : un cadre rouge passe d'un élément à l'autre, toucher n'importe où (ou Espace) choisit</label><input type="checkbox" id="scan"></div>
     <div class="row"><label>Vitesse du défilement</label><div class="seg" id="ss"></div></div>
+    <button class="close" data-close="1">Fermer</button>
+  </div>
+  <div class="pane" id="mpane" role="dialog" aria-modal="true" aria-labelledby="mpanet" hidden>
+    <button class="back">← Réglages</button>
+    <h2 id="mpanet">Compte et tablette</h2>
+    <p>Le compte connecté sur cette tablette, le code PIN du mode aidant et le profil de l'enfant.</p>
     <div id="acct"></div>
-    <button class="close" id="close">Fermer</button>
-    <p class="credit">Pictogrammes : Sergio Palao, ARASAAC (arasaac.org), Gouvernement d'Aragon – licence CC BY-NC-SA.</p>
+    <button class="close" data-close="1">Fermer</button>
   </div>
   <div class="pane" id="upane" role="dialog" aria-modal="true" aria-labelledby="ut" hidden>
     <button class="back" id="uback">← Réglages</button>
@@ -813,7 +838,18 @@ $('close').onclick=closeSet;
 /* sous-menus du panneau des réglages : 'upane' (utilisateur), 'spane' (langue des signes), ou aucun (menu) */
 function subPane(id){const panes=[...$('sheet').querySelectorAll('.pane')];for(const p of panes)p.hidden=id?p.id!==id:!!p.id;
   if(id==='upane'){drawOff();drawVoice();$('cmsg').textContent='';$('uback').focus()}
-  else if(id==='spane'){drawSignCount();$('sback').focus()}else{drawUsum();drawSsum()}}
+  else if(id==='spane'){drawSignCount();$('sback').focus()}
+  else if(id){if(id==='mpane')drawAcct();const b=$(id).querySelector('.back');if(b)b.focus();$(id).scrollTop=0}
+  else{drawUsum();drawSsum();drawSums()}}
+/* résumé de chaque catégorie sur son bouton du menu */
+const segTxt=id=>{const d=SEGS[id];if(!d)return'';const o=d[0].find(([v])=>String(v)===String(set[d[1]]));return o?o[1]:''};
+function drawSums(){const low=t=>t.charAt(0).toLowerCase()+t.slice(1);
+  $('apanes').textContent=[segTxt('ecr'),low(segTxt('pt')),'pictos '+segTxt('sz'),set.hc?'contraste élevé':''].filter(Boolean).join(' · ');
+  $('cpanes').textContent=[set.spk?'mot dit au toucher':'mot pas dit au toucher','disposition '+low(segTxt('lay')),'feuilles : '+low(segTxt('pg')),set.inf?'pages en boucle':''].filter(Boolean).join(' · ');
+  $('kpanes').textContent=set.scan?'défilement automatique, '+low(segTxt('ss')):'désactivé';
+  $('mpanes').textContent=!PROF?'non connecté':ME&&ME.kind==='user'?`${ME.user.pseudo||ME.user.login} · profil ${PROF.name}${PROF.pinSet?' · code PIN défini':''}`:`tablette reliée au profil ${PROF.name}`}
+$('sheet').addEventListener('click',e=>{const o=e.target.closest('[data-pane]');if(o){subPane(o.dataset.pane);return}
+  if(e.target.closest('.pane[id] .back'))subPane(null);else if(e.target.closest('[data-close]'))closeSet()});
 const uPane=on=>subPane(on?'upane':null);
 function drawSsum(){const V={0.75:'lent',1:'normal',1.25:'rapide'};
   $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · vitesse ${V[set.sv]||set.sv} · ${set.sgo==='video'?'vidéo source':'avatar'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
