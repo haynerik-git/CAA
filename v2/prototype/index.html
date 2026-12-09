@@ -517,7 +517,8 @@ details.trad label{margin-top:8px}
     <h2 id="sgt">Langue des signes</h2>
     <p>L'avatar dessiné et les vidéos filmées des signes, montrés quand on appuie sur « Dire ».</p>
     <div class="row"><label for="sg">Montrer les signes quand on appuie sur « Dire »</label><input type="checkbox" id="sg"></div>
-    <div class="row"><label>Vitesse des signes (avatar et vidéos)</label><div class="seg" id="sv2"></div></div>
+    <div class="row"><label>Vitesse de l'avatar</label><div class="seg" id="sv2"></div></div>
+    <div class="row" style="display:block"><label for="svv">Vitesse des vidéos des signes : <b id="svvv"></b></label><input type="range" id="svv" min="0.5" max="3" step="0.25"></div>
     <div class="row"><label>Montrer le signe avec</label><div class="seg" id="sgo"></div></div>
     <p>« La vidéo source » : la vidéo du dictionnaire (Mira què dic, LSF…) d'où vient le signe de l'avatar. Il faut une connexion ; sans elle, ou pour un mot sans vidéo source, c'est l'avatar qui signe.</p>
     <div class="row"><label>Bulle des syllabes : va, puis che ; ou exagérées vvvaaa, puis ccchhheee</label><div class="seg" id="syl"></div></div>
@@ -548,7 +549,7 @@ const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 const store={get(k,d){try{const v=localStorage.getItem('caa2.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('caa2.'+k,JSON.stringify(v))}catch(e){}}};
-const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,sgo:'avatar',perso:'dessin',syl:'non',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
+const S0={sexe:'',tts:'enfant',size:'M',hc:false,voice:'',pitch:1.5,rate:1,spk:true,home:false,db:300,scan:false,ss:1500,sg:true,sv:1,svv:1.5,sgo:'avatar',perso:'dessin',syl:'non',lg:'fr',lay:'old',pg:'swipe',inf:true,adir:'v',tpl:'ciel',pt:'brillant',ecr:'top'};
 const set=Object.assign({},S0,{size:innerWidth<600?'S':'M'},store.get('settings',{}));
 const IMG={};let hist=store.get('hist',[]),PAGES={},NAV=[],toks=[],cur=null,stack=[],last=0,synthClick=false;
 const L=o=>o[set.lg]||o.fr;
@@ -859,8 +860,13 @@ function drawSums(){const low=t=>t.charAt(0).toLowerCase()+t.slice(1);
 $('sheet').addEventListener('click',e=>{const o=e.target.closest('[data-pane]');if(o){subPane(o.dataset.pane);return}
   if(e.target.closest('.pane[id] .back'))subPane(null);else if(e.target.closest('[data-close]'))closeSet()});
 const uPane=on=>subPane(on?'upane':null);
+/* vitesse des vidéos : « defaultPlaybackRate » aussi, sinon le navigateur revient à 1 en chargeant la vidéo */
+function vitesse(v){const r=+set.svv||1;v.defaultPlaybackRate=r;v.playbackRate=r;v.onloadedmetadata=()=>{v.playbackRate=r}}
+const drawSvv=()=>{$('svv').value=set.svv;$('svvv').textContent='× '+String(set.svv).replace('.',',')};
+$('svv').oninput=e=>{set.svv=+e.target.value;drawSvv();store.set('settings',set)};
 function drawSsum(){const V={0.75:'lent',1:'normal',1.25:'rapide'};
-  $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · vitesse ${V[set.sv]||set.sv} · ${set.sgo==='video'?'vidéo source':'avatar'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
+  $('ssum').textContent=`${set.sg?'signes au « Dire »':'signes désactivés'} · avatar ${V[set.sv]||set.sv}, vidéos × ${String(set.svv).replace('.',',')} · ${set.sgo==='video'?'vidéo source':'avatar'} · syllabes : ${{non:'non',syl:'oui',exa:'exagérées'}[set.syl]||set.syl}`}
+drawSvv();
 $('sopen').onclick=()=>subPane('spane');$('sback').onclick=()=>subPane(null);$('sgclose').onclick=()=>closeSet();
 function drawUsum(){const N={fr:'Français',es:'Español',ca:'Català',en:'English'};
   $('usum').textContent=`${N[set.lg]||set.lg} · ${set.sexe==='fille'?'fille':'garçon'} · ${set.tts==='appareil'||!(TTS&&TTS.enabled)?'voix de l\'appareil':'voix d\'enfant'} · hors connexion`}
@@ -876,7 +882,7 @@ $('cclear').onclick=async e=>{const b=e.target;if(!navigator.onLine){$('cmsg').t
   drawOff();if(navigator.onLine)warm()};$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSet()});
 const SIZES={S:110,M:150,L:190,XL:240};
 /* chaque groupe de boutons est retenu pour être redessiné à l'ouverture des réglages (valeurs reçues du serveur entre-temps) */
-const SEGS={};function redrawSegs(){for(const[id,[o,k,cb]]of Object.entries(SEGS))if($(id))seg(id,o,k,cb);for(const k of ['hc','spk','home','scan','sg','inf'])if($(k))$(k).checked=!!set[k]}
+const SEGS={};function redrawSegs(){if(typeof drawSvv==='function')drawSvv();for(const[id,[o,k,cb]]of Object.entries(SEGS))if($(id))seg(id,o,k,cb);for(const k of ['hc','spk','home','scan','sg','inf'])if($(k))$(k).checked=!!set[k]}
 function seg(id,opts,key,cb){SEGS[id]=[opts,key,cb];const el=$(id);el.innerHTML=opts.map(([v,l])=>`<button data-v="${v}" aria-pressed="${String(set[key])===String(v)}">${l}</button>`).join('');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;set[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;seg(id,opts,key,cb);apply();if(cb)cb()}}
 seg('sz',[['S','S'],['M','M'],['L','L'],['XL','XL']],'size');
@@ -1003,13 +1009,13 @@ async function showSigns(){stopScan();const seq=toks.slice(),words=parts(seq),me
     /* réglage « vidéo source » : la vidéo du dictionnaire d'où vient le signe ; si elle ne se lit pas, l'avatar prend le relais */
     const su=set.sgo==='video'||!a?srcOf(w):null;let srcOk=false; // sans signe de l'avatar, la vidéo source s'il y en a une
     if(su){stage.classList.remove('av3');stage.classList.add('vid');$('nosign').textContent='';miniPicto(w,false);bulleOff();
-      if(vurl){URL.revokeObjectURL(vurl);vurl=null}v.muted=true;v.src=su;v.playbackRate=set.sv;
+      if(vurl){URL.revokeObjectURL(vurl);vurl=null}v.muted=true;v.src=su;vitesse(v);
       try{await Promise.race([v.play(),wait(12000).then(()=>{throw new Error('lent')})]);srcOk=true;
         await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){console.warn('vidéo source illisible',su,e);v.pause();v.removeAttribute('src');stage.classList.remove('vid')}}
     if(srcOk){}
     /* vidéo filmée sur la tablette : quand l'avatar ne connaît pas le mot */
     else if(b&&!a){stage.classList.add('vid');$('nosign').textContent='';$('mini').classList.remove('on');bulleOff();
-      v.muted=false;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;v.playbackRate=set.sv;
+      v.muted=false;if(vurl)URL.revokeObjectURL(vurl);vurl=URL.createObjectURL(b);v.src=vurl;vitesse(v);
       try{await v.play();await Promise.all([voice,new Promise(r=>{v.onended=r;setTimeout(r,12000)})])}catch(e){await Promise.all([voice,wait(1500)])}}
     else if(a){stage.classList.remove('vid');v.removeAttribute('src');stage.classList.add('av3');$('nosign').textContent='';miniPicto(w,false);
       try{const av=avatar3d();await Promise.race([av.ready,wait(6000)]);
