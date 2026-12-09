@@ -58,7 +58,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
 </header>
 <main>
   <p class="intro">Chaque mot et chaque page de l'enfant, avec sa traduction. Un picto mal traduit ou pas traduit ne retrouve ni son signe ni sa vidéo source, et la voix le dit mal.
-    Les propositions viennent <b>du dictionnaire des signes</b> (en vert : avec elle, le signe est trouvé) et <b>d'ARASAAC</b> (le même pictogramme dans cette langue).
+    Les propositions viennent <b>du dictionnaire des signes</b> (en vert : avec elle, le signe est trouvé) et, pour une traduction manquante, <b>d'ARASAAC</b> (le même pictogramme dans cette langue). Les mots sans vidéo sont comparés à la source (Mira què dic en catalan).
     Touchez une proposition ou corrigez le texte, puis « Enregistrer ».</p>
   <div class="tools"><button id="alldict">Prendre toutes les propositions du dictionnaire des signes</button><button id="reset">Annuler mes changements</button>
     <button id="allsrc">Chercher les vidéos de tous les mots sans vidéo</button><button id="applysrc" hidden></button></div>
@@ -103,7 +103,8 @@ const dicoDe = (it) => (DICT.get(norm(it.fr)) || []).map((t) => casse(t, it.fr))
 function propositions(it) {
   const out = [];
   for (const t of dicoDe(it)) out.push({ t, src: 'signes' });
-  for (const t of (it.ara || []).map((x) => casse(x, it.fr))) if (!out.some((x) => norm(x.t) === norm(t))) out.push({ t, src: 'ARASAAC' });
+  // ARASAAC : seulement pour une traduction manquante (sinon on garde la traduction choisie)
+  if (!it.cur) for (const t of (it.ara || []).map((x) => casse(x, it.fr))) if (!out.some((x) => norm(x.t) === norm(t))) out.push({ t, src: 'ARASAAC' });
   return out.filter((x) => norm(x.t) !== norm(it.val));
 }
 const aRevoir = (it) => !it.val || norm(it.val) === norm(it.fr) && lg() !== 'fr' || (it.k === 'w' && !signeAvec(it, it.val)) || it.val !== (it.cur || '');
@@ -124,7 +125,7 @@ function draw() {
       <div class="fr">${esc(it.fr)}<small>${it.cur ? `actuel : ${esc(it.cur)}` : 'pas de traduction (le français est utilisé)'}</small></div>
       <input value="${esc(it.val)}" placeholder="traduction" class="${it.val ? '' : 'vide'}" aria-label="Traduction de ${esc(it.fr)}">
       <div class="props">${sg} ${pr.map((p) => `<button data-t="${esc(p.t)}" class="${signeAvec(it, p.t) ? 'sg' : ''}" title="${p.src === 'signes' ? 'dictionnaire des signes' : 'ARASAAC'}">${esc(p.t)}<span class="src">${p.src === 'signes' ? '🤟' : 'A'}</span></button>`).join('')}
-        ${it.ara === undefined ? '<span class="wait">ARASAAC…</span>' : ''}</div>
+        ${!it.cur && it.ara === undefined ? '<span class="wait">ARASAAC…</span>' : ''}</div>
       ${it.k === 'w' && !videoAvec(it, it.val) && SOURCE[lg()] ? chercheHTML(it) : ''}</div>`;
   }).join('') || '<p class="wait">Rien à revoir ici.</p>';
 }
@@ -138,7 +139,8 @@ function chercheHTML(it) {
 const sansParens = (t) => t.replace(/\s*\([^)]*\)\s*$/, '').trim();
 /* le résultat qui est exactement le mot cherché (sans le sens entre parenthèses), ou -1 */
 const exact = (it) => (it.srch && it.srch.res ? it.srch.res.findIndex((r) => norm(sansParens(r.titre)) === norm(it.srch.q)) : -1);
-const terme = (it) => it.val || dicoDe(it)[0] || (it.ara || [])[0] || it.fr;
+// mot cherché dans la source : la traduction, sinon celle du dictionnaire des signes, sinon le français (pas ARASAAC)
+const terme = (it) => it.val || dicoDe(it)[0] || it.fr;
 async function chercher(it, q, redraw = true) {
   it.srch = { q, busy: true }; if (redraw) draw();
   try { const r = await api('GET', `/api/signs/${lg()}/chercher?q=${encodeURIComponent(q)}`); it.srch = { q, res: r.resultats, err: r.resultats.length ? '' : `rien trouvé pour « ${q} »` }; }
@@ -187,7 +189,15 @@ $('list').addEventListener('input', (e) => { const r = e.target.closest('[data-i
 $('list').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('cq')) { e.preventDefault(); const it = ITEMS[+e.target.closest('[data-i]').dataset.i]; chercher(it, e.target.value.trim() || it.fr); } });
 $('list').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; const it = ITEMS[+b.closest('[data-i]').dataset.i]; it.val = b.dataset.t; draw(); });
 $('list').addEventListener('change', (e) => { const r = e.target.closest('[data-i]'); if (!r || e.target.tagName !== 'INPUT' || e.target.classList.contains('cq')) return; ITEMS[+r.dataset.i].val = e.target.value.trim(); draw(); });
-$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } };
+$('filters').onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); if (filter === 'sansvideo') sourceTous(run); } };
+/* filtre « Mots sans vidéo » : chaque mot est comparé tout de suite à la source (Mira què dic en catalan) */
+async function sourceTous(me) {
+  if (!SOURCE[lg()]) return;
+  const todo = ITEMS.filter((it) => it.k === 'w' && !videoAvec(it, it.val) && !it.srch); let k = 0;
+  const worker = async () => { while (k < todo.length && me === run && filter === 'sansvideo') { const it = todo[k++];
+    await chercher(it, terme(it), false); if (k % 4 === 0 || k === todo.length) { draw(); drawApply(); } } };
+  await Promise.all([worker(), worker(), worker()]); if (me === run) { draw(); drawApply(); }
+}
 $('q').oninput = () => draw();
 $('alldict').onclick = () => { let n = 0; for (const it of ITEMS) { const d = dicoDe(it)[0]; if (d && norm(d) !== norm(it.val)) { it.val = d; n++; } } draw(); msg(n ? `${n} proposition(s) du dictionnaire prises : vérifiez, puis « Enregistrer ».` : 'Rien à changer d\'après le dictionnaire.', false); };
 $('reset').onclick = () => { for (const it of ITEMS) it.val = it.cur || ''; draw(); msg('Changements annulés.', false); };
@@ -203,7 +213,7 @@ addEventListener('beforeunload', (e) => { if (ITEMS.some((it) => it.val !== (it.
 
 /* ARASAAC : quelques mots à la fois, dans l'ordre de la liste */
 async function arasaacTous(me) {
-  const todo = ITEMS.filter((it) => it.ara === undefined); let k = 0;
+  const todo = ITEMS.filter((it) => !it.cur && it.ara === undefined); let k = 0; // ARASAAC : traductions manquantes seulement
   const worker = async () => { while (k < todo.length && me === run) { const it = todo[k++];
     try { it.ara = (await api('GET', `/api/traduction/arasaac?q=${encodeURIComponent(it.fr)}&lg=${lg()}`)).propositions; } catch (e) { it.ara = []; }
     if (me === run && (k % 5 === 0 || k === todo.length)) draw(); } };
