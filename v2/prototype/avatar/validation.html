@@ -87,6 +87,7 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .addrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .addrow button{border:2px dashed #9fb3da;background:#fff;border-radius:12px;padding:10px 14px;color:#2b4f9c;font-weight:600}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06);z-index:5}
+.bar[hidden]{display:none}
 .bar .save{background:#1f8a42;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;font-size:17px}
 .bar .save:disabled{opacity:.5}
 .bar button{border:1px solid #c9d3e6;background:#fff;border-radius:12px;padding:10px 14px}
@@ -95,6 +96,17 @@ details.more{margin-top:10px}details.more summary{cursor:pointer;color:#2b4f9c;f
 .bar .msg{font-size:14px}.msg.ok{color:#13612a}.msg.err{color:#a11}
 .pbs{color:#8a4a00;font-size:14px}
 .login{max-width:520px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;text-align:center}
+#manque{border:2px solid #e2b13a;background:#fff7dc;border-radius:12px;padding:8px 12px;font-weight:600}
+.pm{display:grid;gap:8px;margin-top:12px}
+.pmrow{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:start;background:#fff;border:1px solid #dfe5f0;border-radius:14px;padding:10px}
+.pmrow img,.pmrow .ph{width:64px;height:64px;object-fit:contain;border-radius:10px;background:#f3f6fb;display:grid;place-items:center;font-size:12px;text-align:center}
+.pmrow .nm{font-weight:700;font-size:17px}.pmrow .tr{font-size:13px;color:#4a5670}
+.pmrow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}
+.pmrow .acts button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:14px}
+.pmrow .acts button.sug{border-color:#7aa3e8;background:#eef4ff;color:#1d3f86;font-weight:600}
+.pmrow .acts select{font:inherit;font-size:14px;border:1px solid #c9d3e6;border-radius:10px;padding:6px}
+.pmrow.lie{border-color:#9bd3ad;background:#f3fbf5}.pmrow.auto{opacity:.8}
+.pmtop{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 dialog{border:0;border-radius:16px;padding:20px;max-width:420px;width:92vw}
 dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;border-radius:10px;margin:8px 0}
 </style>
@@ -106,6 +118,7 @@ dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;borde
   <span id="filters"></span>
   <input id="q" type="search" placeholder="Chercher un mot" aria-label="Chercher un mot">
   <button id="newsign">+ Nouveau signe</button>
+  <button id="manque" title="Les pictos du profil dont l'avatar ne trouve pas le signe">Pictos sans signe</button>
   <span id="count"></span>
 </header>
 <div class="wrap">
@@ -128,7 +141,7 @@ dialog input{width:100%;font:inherit;padding:10px;border:1px solid #c9d3e6;borde
   <div style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" formnovalidate>Annuler</button><button value="ok" class="chip on" style="border-radius:10px">Créer</button></div>
 </form></dialog>
 <script type="module">
-import { Avatar, parseSigns, VOCAB, norm, FORMES as FORMES_AV, DOIGT_POS, POUCE_POS } from './avatar.js';
+import { Avatar, parseSigns, VOCAB, norm, FORMES as FORMES_AV, DOIGT_POS, POUCE_POS, motCles } from './avatar.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
@@ -554,6 +567,7 @@ function changed(redraw = true, rewriteText = true) {
   clearTimeout(playTimer); seq++; playTimer = setTimeout(play, 200);
 }
 async function play() {
+  if (!cur) return; // pas de signe ouvert (liste des pictos sans signe)
   const { signs } = parseSigns(DATA.head + '\n' + rowsNow().join('\n'));
   const s = [...new Set(signs.values())][0]; if (!s || !av) return;
   clearTimeout(playTimer); const me = ++seq;
@@ -664,6 +678,78 @@ $('orig').onclick = async () => {
   try { await api('DELETE', `/api/signs/${DATA.lg}/revue?mot=${encodeURIComponent(cur.mot)}`); cur.decision = null; if (!cur.base.length) { DATA.signs = DATA.signs.filter((s) => s !== cur); cur = null; drawList(); $('main').innerHTML = '<p class="empty">Signe supprimé.</p>'; $('bar').hidden = true; return; } open(cur); msg('Revenu au geste d\'origine.', false); }
   catch (e) { msg(e.message, true); }
 };
+/* ---------- pictos sans signe : les pictos du profil que l'avatar ne retrouve pas par leur nom ----------
+   Pour chacun : les signes au nom le plus proche, et un lien fait à la main (gardé sur le serveur, langue par langue),
+   utilisé ensuite par l'application pour l'avatar et pour la vidéo source. */
+const lev = (a, b) => { const m = a.length, n = b.length; if (!m || !n) return Math.max(m, n); let p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; };
+let PM = { profil: null, words: null, liens: {}, tous: false };
+async function pictosSansSigne() {
+  cur = null; $('bar').hidden = true; drawList(); clearTimeout(playTimer); seq++; try { av && av.stop(); } catch (e) {}
+  $('main').innerHTML = '<p class="empty">Chargement des pictos…</p>';
+  try {
+    if (!PM.profils) { const me = await api('GET', '/api/me'); PM.profils = (me.profiles || []).filter((p) => p.role === 'owner' || p.role === 'editor'); }
+    if (!PM.profils.length) throw new Error('Aucun profil que vous pouvez modifier.');
+    if (!PM.profil || !PM.profils.some((p) => p.id === PM.profil)) PM.profil = PM.profils[0].id;
+    if (!PM.words || PM.wordsOf !== PM.profil) {
+      const b = await api('GET', `/api/profiles/${PM.profil}/board`); const seen = new Set(); PM.words = [];
+      for (const p of b.pages) for (const c of p.cells) if (c && c.k === 'w' && !seen.has(c.id)) { seen.add(c.id); PM.words.push(c); }
+      PM.wordsOf = PM.profil;
+    }
+    PM.liens = await api('GET', `/api/signs/${DATA.lg}/liens`);
+  } catch (e) { $('main').innerHTML = `<p class="empty">${esc(e.message)}</p>`; return; }
+  drawPM();
+}
+function drawPM() {
+  const lg = DATA.lg, signes = DATA.signs.filter((s) => state(s)[0] !== 'retire');
+  const parNom = new Map(); for (const s of signes) for (const p of s.mot.split('/')) { const n = norm(p); if (n && !parNom.has(n)) parNom.set(n, s); }
+  const nomDe = (w) => w[lg] || w.fr || '';
+  const rows = PM.words.map((w) => {
+    const l = PM.liens[w.id], lie = l && signes.find((s) => s.mot === l);
+    const auto = lie ? null : motCles(w, lg).map((k) => parNom.get(k)).find(Boolean);
+    let sug = [];
+    if (!lie && !auto) { const ks = motCles(w, lg);
+      sug = [...parNom.entries()].map(([n, s]) => [Math.min(...ks.map((k) => lev(k, n) / Math.max(k.length, n.length) - (k.length > 2 && n.slice(0, 3) === k.slice(0, 3) ? 0.3 : 0) - (n.includes(k) || k.includes(n) ? 0.3 : 0))), s])
+        .sort((a, b) => a[0] - b[0]).filter((x, i, a) => a.findIndex((y) => y[1] === x[1]) === i).slice(0, 3).map((x) => x[1]); }
+    return { w, l, lie, auto, sug };
+  }).sort((a, b) => (!!(a.lie || a.auto) - !!(b.lie || b.auto)) || nomDe(a.w).localeCompare(nomDe(b.w), 'fr'));
+  const sans = rows.filter((r) => !r.lie && !r.auto).length, lies = rows.filter((r) => r.lie).length;
+  const img = (w) => (w.img && /^(\/|https?:)/.test(w.img) ? `<img src="${esc(w.img)}" alt="">` : `<span class="ph">${esc(nomDe(w))}</span>`);
+  const opts = signes.map((s) => s.mot).sort((a, b) => a.localeCompare(b, 'fr'));
+  $('main').innerHTML = `<h2>Pictos sans signe <span class="sub">(${esc($('lg').selectedOptions[0].textContent)})</span></h2>
+    <p class="sub">Les pictos du profil dont l'avatar ne trouve pas le signe par leur nom. Reliez-les au bon signe : l'application l'utilisera pour l'avatar et pour la vidéo source.</p>
+    <div class="pmtop">${PM.profils.length > 1 ? `<label>Profil <select id="pmprof">${PM.profils.map((p) => `<option value="${p.id}"${p.id === PM.profil ? ' selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>` : ''}
+      <b>${sans} sans signe</b> · ${lies} relié${lies > 1 ? 's' : ''} à la main · ${rows.length - sans - lies} trouvés par leur nom
+      <label class="sub"><input type="checkbox" id="pmtous"${PM.tous ? ' checked' : ''}> montrer aussi les pictos qui ont un signe</label></div>
+    <div class="pm">${rows.filter((r) => PM.tous || r.lie || !r.auto).map((r) => {
+      const w = r.w, autres = ['fr', 'es', 'ca'].filter((x) => x !== lg && w[x] && w[x] !== nomDe(w)).map((x) => `${x} : ${esc(w[x])}`).join(' · ');
+      return `<div class="pmrow${r.lie ? ' lie' : r.auto ? ' auto' : ''}" data-w="${w.id}">${img(w)}<div>
+        <div class="nm">${esc(nomDe(w))}</div>${autres ? `<div class="tr">${autres}</div>` : ''}
+        <div class="acts">${r.lie ? `✓ relié à <b>« ${esc(r.lie.mot)} »</b> <button data-pm="voir" data-m="${esc(r.lie.mot)}">Voir le signe</button><button data-pm="delier">Retirer le lien</button>`
+          : r.l ? `⚠ relié à « ${esc(r.l)} », signe absent ou retiré <button data-pm="delier">Retirer le lien</button>`
+          : r.auto ? `trouvé par son nom : <b>« ${esc(r.auto.mot)} »</b> <button data-pm="voir" data-m="${esc(r.auto.mot)}">Voir le signe</button>`
+          : `${r.sug.map((s) => `<button class="sug" data-pm="lier" data-m="${esc(s.mot)}">Relier à « ${esc(s.mot)} »</button>`).join('')}
+            <select data-pm="autre"><option value="">autre signe…</option>${opts.map((m) => `<option>${esc(m)}</option>`).join('')}</select>
+            <button data-pm="creer" data-m="${esc(nomDe(w))}">Créer le signe « ${esc(nomDe(w))} »</button>`}</div></div></div>`;
+    }).join('') || '<p class="empty">Tous les pictos ont un signe.</p>'}</div>`;
+  if ($('pmprof')) $('pmprof').onchange = (e) => { PM.profil = +e.target.value; pictosSansSigne(); };
+  $('pmtous').onchange = (e) => { PM.tous = e.target.checked; drawPM(); };
+}
+async function lier(wordId, mot) {
+  try { await api('PUT', `/api/signs/${DATA.lg}/liens`, { wordId, mot }); if (mot) PM.liens[wordId] = mot; else delete PM.liens[wordId]; drawPM(); }
+  catch (e) { alert(e.message); }
+}
+$('main').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-pm]'); if (!b || b.tagName === 'SELECT') return; const id = +b.closest('[data-w]').dataset.w, a = b.dataset.pm;
+  if (a === 'lier') lier(id, b.dataset.m); else if (a === 'delier') lier(id, null);
+  else if (a === 'voir') open(DATA.signs.find((s) => s.mot === b.dataset.m));
+  else if (a === 'creer') { const mot = b.dataset.m.replace(/;/g, ','), ex = DATA.signs.find((s) => norm(s.mot) === norm(mot));
+    if (ex) { open(ex); return; } const s = { mot, base: [], decision: null, source: null }; DATA.signs.unshift(s); open(s);
+    msg('Nouveau signe : décrivez-le en mots ou réglez les étapes, puis « Enregistrer et valider ». Le picto le trouvera par son nom.', false); }
+});
+$('main').addEventListener('change', (e) => { const sl = e.target.closest('select[data-pm="autre"]'); if (sl && sl.value) lier(+sl.closest('[data-w]').dataset.w, sl.value); });
+$('manque').onclick = () => guard(pictosSansSigne);
+
 $('newsign').onclick = () => guard(() => { $('nmot').value = ''; $('dlg').showModal(); });
 $('dlg').addEventListener('close', () => {
   if ($('dlg').returnValue !== 'ok') return; const mot = $('nmot').value.trim().replace(/;/g, ','); if (!mot) return;

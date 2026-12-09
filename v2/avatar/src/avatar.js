@@ -15,12 +15,12 @@ import {
   CapsuleGeometry, Color, CylinderGeometry, DirectionalLight, Group, HemisphereLight, Matrix4, Mesh, MeshStandardMaterial,
   PerspectiveCamera, Quaternion, Scene, SphereGeometry, TorusGeometry, Vector3, WebGLRenderer, CircleGeometry, MeshBasicMaterial,
 } from 'three';
-import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB, doigtsForme, DOIGT_POS, POUCE_POS } from './signs.js';
+import { DIRS, FORMES, LIEUX, norm, parseSigns, VOCAB, doigtsForme, DOIGT_POS, POUCE_POS, motCles } from './signs.js';
 import { bestElbow, clampWrist, elbowCircle, medial } from './anatomie.js';
 import { armHits, armsOverlap, pushOut, volumes } from './corps.js';
 import { loadRig } from './rig.js';
 
-export { parseSigns, VOCAB, norm, FORMES, DOIGT_POS, POUCE_POS };
+export { parseSigns, VOCAB, norm, FORMES, DOIGT_POS, POUCE_POS, motCles };
 
 const V = (a = 0, b = 0, c = 0) => new Vector3(a, b, c);
 /** départ et arrivée en douceur (« minimum jerk », comme un geste humain) */

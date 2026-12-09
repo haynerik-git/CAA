@@ -11,6 +11,23 @@
 export const norm = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '')
   .toLowerCase().replace(/[’']/g, ' ').replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
 
+/**
+ * Noms sous lesquels chercher le signe d'un picto w ({ fr, es, ca… } : son nom dans chaque langue), pour la langue lg :
+ * son nom dans cette langue (et chaque écriture « a / b »), puis sans article, au singulier ou au masculin
+ * (blanca -> blanc, cotxes -> cotxe), et en dernier son nom dans les autres langues (le fichier des signes porte
+ * aussi la traduction : « blanc / blanc », « vermell / rouge »).
+ */
+export function motCles(w, lg) {
+  const out = [], add = (t) => { if (t) for (const p of String(t).split('/')) { const n = norm(p); if (n && !out.includes(n)) out.push(n); } };
+  add(w[lg] || w.fr);
+  for (const n of out.slice()) {
+    const b = n.replace(/^(el|la|els|les|l|un|una|uns|unes|le|une|des|los|las|lo)\s+/, '');
+    for (const v of [b, b.replace(/es$/, ''), b.replace(/s$/, ''), b.replace(/a$/, ''), b.replace(/e$/, '')]) if (v.length > 1 && !out.includes(v)) out.push(v);
+  }
+  for (const l of ['fr', 'es', 'ca']) if (l !== lg) add(w[l]);
+  return out;
+}
+
 /** Formes de la main. Doigts : [base, milieu, bout] en degrés, pour index, majeur, annulaire, auriculaire.
  *  ecart : 0 doigts serrés, 1 écartés. pouce : [écart, opposition, rotation, plié 1, plié 2]. */
 const C = [85, 100, 65]; // doigt replié dans le poing

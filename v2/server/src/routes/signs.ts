@@ -20,6 +20,8 @@ import { query } from '../db.js';
  * PUT  /api/signs/:lg/revue     enregistre la décision sur un mot
  * DELETE /api/signs/:lg/revue?mot=…  revient aux gestes de base
  * PUT  /api/signs/:lg/source    change la vidéo de référence d'un mot (SIGNS_DIR/<langue>-sources.json)
+ * GET  /api/signs/:lg/liens     pictos reliés à la main à un signe : { idDuMot: signe } (SIGNS_DIR/<langue>-liens.json)
+ * PUT  /api/signs/:lg/liens     relie un picto à un signe (ou retire le lien : signe null)
  */
 
 const HEAD = 'mot;etape;main;forme;lieu;paume;doigts;mouvement;repetitions;duree;visage;note';
@@ -30,6 +32,8 @@ const LG = z.string().regex(/^[a-z]{2}$/);
 const baseFile = (lg: string) => path.join(config.webDir, 'avatar', `signes-${lg}.csv`);
 const dataFile = (lg: string) => path.join(config.signsDir, `${lg}.json`);
 const srcFile = (lg: string) => path.join(config.signsDir, `${lg}-sources.json`);
+const liensFile = (lg: string) => path.join(config.signsDir, `${lg}-liens.json`);
+type Lien = { mot: string; by: string; at: string };
 type Source = { source?: string; page?: string; video?: string; sens?: string; by?: string; at?: string };
 
 async function readBase(lg: string): Promise<string[]> {
@@ -105,6 +109,23 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
     const out: Record<string, string> = {};
     for (const [mot, v] of Object.entries(s)) if (v?.video && /^https:\/\//.test(v.video)) out[mot] = v.video;
     return reply.header('cache-control', 'no-cache').send(out);
+  });
+
+  /** Pictos reliés à la main à un signe (le nom du picto ne suffisait pas à le retrouver). */
+  app.get('/api/signs/:lg/liens', async (req, reply) => {
+    await requireAuth(req);
+    const lg = LG.parse((req.params as { lg: string }).lg);
+    const o = await readJson<Lien>(liensFile(lg));
+    return reply.header('cache-control', 'no-cache').send(Object.fromEntries(Object.entries(o).map(([id, l]) => [id, l.mot])));
+  });
+  app.put('/api/signs/:lg/liens', async (req) => {
+    const auth = await requireSignEditor(req);
+    const lg = LG.parse((req.params as { lg: string }).lg);
+    const b = z.object({ wordId: z.number().int().positive(), mot: z.string().trim().min(1).max(200).nullable() }).parse(req.body);
+    await updateFile<Lien>(liensFile(lg), (o) => {
+      if (b.mot === null) delete o[b.wordId]; else o[b.wordId] = { mot: b.mot, by: auth.user!.login, at: new Date().toISOString() };
+    });
+    return { ok: true };
   });
 
   app.get('/api/signs/:lg/revue', async (req) => {

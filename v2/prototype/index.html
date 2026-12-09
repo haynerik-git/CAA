@@ -882,7 +882,7 @@ async function tx(mode,fn){try{const d=await db();return await new Promise((res,
 const getSign=id=>tx('readonly',s=>s.get(id)),putSign=(id,b)=>tx('readwrite',s=>s.put(b,id)),delSign=id=>tx('readwrite',s=>s.delete(id)),signKeys=()=>tx('readonly',s=>s.getAllKeys());
 /* avatar 3D : les gestes de chaque mot sont décrits dans /avatar/signes-<langue>.csv (voir l'atelier des signes) */
 /* une langue des signes par langue : signes-fr.csv (LSF), signes-es.csv (LSE), signes-ca.csv (LSC)… */
-const AVS={p:null,m:null,signs:null,lg:null,byLg:{},srcByLg:{},av:null};
+const AVS={p:null,m:null,signs:null,lg:null,byLg:{},srcByLg:{},liensByLg:{},av:null};
 function avatarLib(){const lg=set.lg;
   if(!AVS.p)AVS.p=import(window.AVATAR_URL||'/avatar/avatar.js').then(m=>(AVS.m=m)).catch(e=>{AVS.p=null;throw e});
   if(!AVS.byLg[lg])AVS.byLg[lg]=AVS.p.then(async m=>{
@@ -890,22 +890,19 @@ function avatarLib(){const lg=set.lg;
       const t=window.AVATAR_CSV?(window.AVATAR_CSV[lg]||''):await fetch(`/api/signs/${lg}`).then(r=>r.ok?r.text():Promise.reject()).catch(()=>fetch(`/avatar/signes-${lg}.csv`).then(r=>r.ok?r.text():''));
       /* vidéos source (dictionnaire) : « mot / traduction » -> adresse, chaque écriture retrouvée comme pour l'avatar */
       const src=window.AVATAR_CSV?{}:await fetch(`/api/signs/${lg}/sources`).then(r=>r.ok?r.json():{}).catch(()=>({}));
+      AVS.liensByLg[lg]=window.AVATAR_CSV?{}:await fetch(`/api/signs/${lg}/liens`).then(r=>r.ok?r.json():{}).catch(()=>({}));
       AVS.srcByLg[lg]=new Map();for(const[k,u]of Object.entries(src))for(const p of k.split('/'))if(p.trim())AVS.srcByLg[lg].set(m.norm(p),u);
       return m.parseSigns(t).signs}).catch(e=>{delete AVS.byLg[lg];throw e});
   return AVS.byLg[lg].then(signs=>{if(set.lg===lg){AVS.signs=signs;AVS.lg=lg}return AVS})}
 /* sans 3D (WebGL) sur l'appareil : pas d'avatar, le picto est montré comme avant */
 let GL=null;const canGL=()=>{if(GL===null)try{const c=document.createElement('canvas');GL=!!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){GL=false}return GL};
-/* noms sous lesquels chercher le signe d'un mot : son nom dans la langue choisie (et chaque écriture « a / b »),
-   puis sans article, au singulier ou au masculin (blanca -> blanc, cotxes -> cotxe), et en dernier son nom en français
-   ou en espagnol (le fichier des signes porte aussi la traduction : « blanc / blanc », « vermell / rouge »). */
-function motCles(w){const out=[],add=t=>{if(t)for(const p of String(t).split('/')){const n=AVS.m.norm(p);if(n&&!out.includes(n))out.push(n)}};
-  add(L(w));add(w[set.lg]);
-  for(const n of out.slice()){const b=n.replace(/^(el|la|els|les|l|un|una|uns|unes|le|les|une|des|los|las|lo)\s+/,'');
-    for(const v of [b,b.replace(/es$/,''),b.replace(/s$/,''),b.replace(/a$/,''),b.replace(/e$/,'')])if(v.length>1&&!out.includes(v))out.push(v)}
-  for(const l of ['fr','es','ca'])if(l!==set.lg)add(w[l]);return out}
-const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of motCles(w)){const s=AVS.signs.get(k);if(s)return s}return null};
+/* le signe d'un picto : d'abord le lien fait à la main dans la page de validation (« Pictos sans signe »),
+   sinon par son nom (article, féminin, pluriel et traduction compris : voir motCles dans avatar/src/signs.js) */
+const lienDe=w=>{const l=(AVS.liensByLg[set.lg]||{})[w.id];return l?l.split('/').map(p=>AVS.m.norm(p)).filter(Boolean):[]};
+const cles=w=>[...lienDe(w),...AVS.m.motCles(w,set.lg)];
+const avatarOf=w=>{if(!AVS.signs||AVS.lg!==set.lg||!w||!canGL())return null;for(const k of cles(w)){const s=AVS.signs.get(k);if(s)return s}return null};
 /* vidéo source du signe (dictionnaire), seulement en ligne */
-const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of motCles(w)){const u=m.get(k);if(u)return u}return null};
+const srcOf=w=>{const m=AVS.srcByLg[set.lg];if(!m||!AVS.m||!w||!navigator.onLine)return null;for(const k of cles(w)){const u=m.get(k);if(u)return u}return null};
 let run=0,vurl=null;const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- bulle des syllabes (avatar dessiné) ----------
    Découpage simple, à l'écrit : groupes de voyelles séparés par les consonnes ; une consonne seule va avec la
