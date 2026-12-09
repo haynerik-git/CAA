@@ -37,6 +37,7 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
 .cherche button{border:1px solid #c9d3e6;background:#fff;border-radius:10px;padding:7px 10px;cursor:pointer}
 .cherche .res{display:flex;gap:8px;align-items:center;background:#f3f6fb;border-radius:12px;padding:6px;font-size:14px}
 .cherche video{width:120px;height:90px;object-fit:cover;border-radius:8px;background:#000}
+.cherche .res.exact{outline:2px solid #7cc795}
 .cherche .cuse{background:#1f8a42;color:#fff;border:0;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #d7deeb;padding:10px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 -4px 12px rgba(0,0,0,.06)}
 .bar .save{background:#1f8a42;color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer}
@@ -59,7 +60,8 @@ main{max-width:1100px;margin:0 auto;padding:14px 14px 120px}
   <p class="intro">Chaque mot et chaque page de l'enfant, avec sa traduction. Un picto mal traduit ou pas traduit ne retrouve ni son signe ni sa vidéo source, et la voix le dit mal.
     Les propositions viennent <b>du dictionnaire des signes</b> (en vert : avec elle, le signe est trouvé) et <b>d'ARASAAC</b> (le même pictogramme dans cette langue).
     Touchez une proposition ou corrigez le texte, puis « Enregistrer ».</p>
-  <div class="tools"><button id="alldict">Prendre toutes les propositions du dictionnaire des signes</button><button id="reset">Annuler mes changements</button></div>
+  <div class="tools"><button id="alldict">Prendre toutes les propositions du dictionnaire des signes</button><button id="reset">Annuler mes changements</button>
+    <button id="allsrc">Chercher les vidéos de tous les mots sans signe</button><button id="applysrc" hidden></button></div>
   <div id="list"><p class="wait">Chargement…</p></div>
 </main>
 <div class="bar"><button class="save" id="save" disabled>Enregistrer</button><span id="msg" role="status"></span></div>
@@ -129,21 +131,48 @@ function chercheHTML(it) {
   const c = it.srch || {}, q = c.q ?? (it.val || propositions(it)[0]?.t || it.fr);
   return `<div class="cherche"><input class="cq" value="${esc(q)}" aria-label="Mot à chercher sur ${SOURCE[lg()]}"><button class="cgo"${c.busy ? ' disabled' : ''}>${c.busy ? 'Recherche…' : `Chercher sur ${SOURCE[lg()]}`}</button>
     ${c.err ? `<span class="b no">${esc(c.err)}</span>` : ''}
-    ${(c.res || []).map((r, j) => `<span class="res"><video src="${esc(r.video)}" muted loop autoplay playsinline></video><span>${esc(r.titre)}<br><button class="cuse" data-j="${j}">Utiliser</button> <a href="${esc(r.page)}" target="_blank" rel="noopener">page</a></span></span>`).join('')}</div>`;
+    ${(c.res || []).map((r, j) => `<span class="res${j === exact(it) ? ' exact' : ''}"><video src="${esc(r.video)}" muted loop autoplay playsinline></video><span>${esc(r.titre)}<br>${j === exact(it) ? '<b class="b ok">même mot</b><br>' : ''}<button class="cuse" data-j="${j}">Utiliser</button> <a href="${esc(r.page)}" target="_blank" rel="noopener">page</a></span></span>`).join('')}</div>`;
 }
-async function chercher(it, q) {
-  it.srch = { q, busy: true }; draw();
+const sansParens = (t) => t.replace(/\s*\([^)]*\)\s*$/, '').trim();
+/* le résultat qui est exactement le mot cherché (sans le sens entre parenthèses), ou -1 */
+const exact = (it) => (it.srch && it.srch.res ? it.srch.res.findIndex((r) => norm(sansParens(r.titre)) === norm(it.srch.q)) : -1);
+const terme = (it) => it.val || dicoDe(it)[0] || (it.ara || [])[0] || it.fr;
+async function chercher(it, q, redraw = true) {
+  it.srch = { q, busy: true }; if (redraw) draw();
   try { const r = await api('GET', `/api/signs/${lg()}/chercher?q=${encodeURIComponent(q)}`); it.srch = { q, res: r.resultats, err: r.resultats.length ? '' : `rien trouvé pour « ${q} »` }; }
   catch (e) { it.srch = { q, err: e.message }; }
-  draw();
+  if (redraw) draw();
 }
-async function utiliser(it, r) {
-  const t = r.titre.replace(/\s*\([^)]*\)\s*$/, '').trim(), nom = casse(t, it.fr);
+/* tous les mots sans signe d'un coup : on cherche, puis on propose d'utiliser les vidéos du même mot */
+const trouves = () => ITEMS.filter((it) => it.k === 'w' && !signeAvec(it, it.val) && exact(it) >= 0);
+function drawApply() { const n = trouves().length; $('applysrc').hidden = !n; $('applysrc').textContent = n > 1 ? `Utiliser les ${n} vidéos trouvées (même mot)` : 'Utiliser la vidéo trouvée (même mot)'; }
+$('allsrc').onclick = async () => {
+  const todo = ITEMS.filter((it) => it.k === 'w' && !signeAvec(it, it.val)); if (!todo.length) { msg('Tous les mots ont déjà un signe.', false); return; }
+  $('allsrc').disabled = true; filter = 'sanssigne'; let k = 0, fait = 0;
+  const worker = async () => { while (k < todo.length) { const it = todo[k++]; await chercher(it, terme(it), false); fait++;
+    msg(`Recherche sur ${SOURCE[lg()]} : ${fait} / ${todo.length}…`, false); if (fait % 4 === 0) { draw(); drawApply(); } } };
+  await Promise.all([worker(), worker(), worker()]);
+  $('allsrc').disabled = false; draw(); drawApply();
+  const n = trouves().length, sans = todo.filter((it) => !(it.srch && it.srch.res && it.srch.res.length)).length;
+  msg(`${n} mot${n > 1 ? 's' : ''} trouvé${n > 1 ? 's' : ''} tel${n > 1 ? 's' : ''} quel${n > 1 ? 's' : ''} (« même mot »), ${todo.length - n - sans} avec seulement des mots proches à choisir, ${sans} sans résultat. Vérifiez les vidéos, puis « Utiliser les vidéos trouvées ».`, false);
+};
+$('applysrc').onclick = async () => {
+  const list = trouves(); if (!list.length) return;
+  if (!confirm(`Enregistrer la vidéo source de ${list.length} mot(s) et mettre leur traduction à jour ?`)) return;
+  $('applysrc').disabled = true; let ok = 0;
+  for (const it of list) { if (await utiliser(it, it.srch.res[exact(it)], false)) ok++; msg(`Vidéos enregistrées : ${ok} / ${list.length}…`, false); }
+  $('applysrc').disabled = false; draw(); drawApply();
+  const nchg = ITEMS.filter((it) => it.val !== (it.cur || '')).length;
+  msg(`✓ ${ok} vidéo(s) source enregistrée(s).` + (nchg ? ` ${nchg} traduction(s) changée(s) : cliquez sur « Enregistrer » pour les garder.` : ''), false);
+};
+async function utiliser(it, r, seul = true) {
+  const nom = casse(sansParens(r.titre), it.fr);
   try {
     await api('PUT', `/api/signs/${lg()}/source`, { mot: `${nom} / ${it.fr}`, video: r.video, page: r.page });
-    SIGNES.add(norm(nom)); it.val = nom; it.srch = null; draw();
-    msg(`Vidéo source enregistrée pour « ${nom} ». Enregistrez la traduction pour que le picto la retrouve.`, false);
-  } catch (e) { msg(e.message, true); }
+    SIGNES.add(norm(nom)); it.val = nom; it.srch = null;
+    if (seul) { draw(); drawApply(); msg(`Vidéo source enregistrée pour « ${nom} ».` + (it.val !== (it.cur || '') ? ' Enregistrez la traduction pour que le picto la retrouve.' : ''), false); }
+    return true;
+  } catch (e) { msg(e.message, true); return false; }
 }
 $('list').addEventListener('click', (e) => {
   const row = e.target.closest('[data-i]'); if (!row) return; const it = ITEMS[+row.dataset.i];
@@ -190,7 +219,7 @@ async function load() {
     const d = await api('GET', `/api/profiles/${$('prof').value}/traduction/${lg()}`);
     if (me !== run) return;
     ITEMS = d.items.map((it) => ({ ...it, val: it.cur || '' })).sort((a, b) => (a.k === b.k ? 0 : a.k === 'p' ? -1 : 1) || a.fr.localeCompare(b.fr, 'fr'));
-    draw(); arasaacTous(me);
+    draw(); drawApply(); $('allsrc').hidden = !SOURCE[lg()]; $('allsrc').textContent = `Chercher sur ${SOURCE[lg()] || ''} les vidéos de tous les mots sans signe`; arasaacTous(me);
   } catch (e) { $('list').innerHTML = `<p class="wait">${esc(e.message)}</p>`; }
 }
 const guard = (fn) => { if (ITEMS.some((it) => it.val !== (it.cur || '')) && !confirm('Des changements ne sont pas enregistrés. Les abandonner ?')) return false; fn(); return true; };

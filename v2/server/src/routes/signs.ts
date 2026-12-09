@@ -273,7 +273,8 @@ async function mqdicDevine(mot: string): Promise<string | null> {
   }
   return null;
 }
-const hostName = (u: string) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return 'vidéo'; } };
+const NOMS: Record<string, string> = { 'mqdic.edigital.cat': 'Mira què dic', 'spreadthesign.com': 'Spread the Sign', 'media.spreadthesign.com': 'Spread the Sign' };
+const hostName = (u: string) => { try { const h = new URL(u).hostname.replace(/^www\./, ''); return NOMS[h] ?? h; } catch { return 'vidéo'; } };
 /** https seulement, pas d'adresse du réseau local. */
 function safeUrl(u: string): string {
   let url: URL; try { url = new URL(u); } catch { throw new HttpError(400, 'Adresse de vidéo invalide'); }
