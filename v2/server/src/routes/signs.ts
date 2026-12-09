@@ -174,10 +174,30 @@ export async function signsRoutes(app: FastifyInstance): Promise<void> {
   });
 
   /** Change (ou retire) la vidéo de référence d'un mot. */
+  /**
+   * Cherche la vidéo d'un mot sur Mira què dic (LSC). Le site lit ses vidéos en « blob: » (adresse valable seulement
+   * dans l'onglet) ; les vraies sont dans data/videos/, nommées d'après le mot sans accent : <mot>proc.mp4 ou <mot>.mp4.
+   */
+  app.get('/api/signs/mqdic', async (req) => {
+    await requireSignEditor(req);
+    const { mot } = z.object({ mot: z.string().trim().min(1).max(80) }).parse(req.query);
+    const base = mot.split('/')[0].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/·/g, '').trim();
+    const slugs = [...new Set([base.replace(/[^a-z0-9]+/g, ''), base.replace(/[^a-z0-9]+/g, '_'), base.replace(/[^a-z0-9]+/g, '-')])].filter(Boolean);
+    for (const s of slugs) for (const f of [`${s}proc.mp4`, `${s}.mp4`, `${s}proc2.mp4`, `${s}2.mp4`]) {
+      const url = `https://mqdic.edigital.cat/data/videos/${encodeURIComponent(f)}`;
+      try {
+        const r = await fetch(url, { method: 'HEAD', signal: AbortSignal.timeout(6000) });
+        if (r.ok && /video|octet/.test(r.headers.get('content-type') ?? 'video')) return { video: url, page: 'https://mqdic.edigital.cat/' };
+      } catch { /* site injoignable : on essaie la suivante */ }
+    }
+    throw new HttpError(404, `Pas de vidéo trouvée sur Mira què dic pour « ${base} »`);
+  });
+
   app.put('/api/signs/:lg/source', async (req) => {
     const auth = await requireSignEditor(req);
     const lg = LG.parse((req.params as { lg: string }).lg);
-    const b = z.object({ mot: z.string().min(1).max(120), video: z.string().url().max(500).nullable(), page: z.string().url().max(500).optional() }).parse(req.body);
+    const b = z.object({ mot: z.string().min(1).max(120), video: z.string().max(500).nullable(), page: z.string().url().max(500).optional() }).parse(req.body);
+    if (b.video?.startsWith('blob:')) throw new HttpError(400, 'Adresse « blob: » : elle ne marche que dans l\'onglet du site. Utilisez « Chercher sur Mira què dic » ou le lien direct du fichier .mp4.');
     if (b.video) safeUrl(b.video);
     const o = await updateFile<Source>(srcFile(lg), (all) => {
       all[b.mot] = b.video ? { source: hostName(b.page ?? b.video), video: b.video, page: b.page ?? b.video, by: auth.user!.login, at: new Date().toISOString() } : { by: auth.user!.login, at: new Date().toISOString() };
