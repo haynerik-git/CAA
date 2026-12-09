@@ -62,7 +62,8 @@ async function synthesize(voice: string, locale: string, rate: number, pitch: nu
   await slot(prefetch);
   const pct = Math.round((rate - 1) * 100);
   const sign = (n: number) => `${n >= 0 ? '+' : ''}${n}%`;
-  const ssml = `<speak version="1.0" xml:lang="${locale}"><voice name="${xml(voice)}"><prosody rate="${sign(pct)}" pitch="${sign(pitch)}">${xml(text)}</prosody></voice></speak>`;
+  const vl = /^[a-z]{2,3}-[A-Z]{2}/.exec(voice)?.[0] ?? locale; // langue de la voix elle-même (ex. voix espagnole pour le catalan)
+  const ssml = `<speak version="1.0" xml:lang="${vl}"><voice name="${xml(voice)}"><prosody rate="${sign(pct)}" pitch="${sign(pitch)}">${xml(text)}</prosody></voice></speak>`;
   let res: Response;
   try {
     res = await fetch(config.azure.url, {
