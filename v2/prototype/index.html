@@ -1455,7 +1455,8 @@ const pronHTML=labels=>{const ls=META.langs.length?META.langs:['fr'],vals=ls.map
 function savePron(oldLabels,labels){const l0=set.pron||[];let ch=false;const out=l0.slice();
   $('ebox').querySelectorAll('[data-pron]').forEach(x=>{const l=x.dataset.pron,p=x.value.trim(),avant=oldLabels[l]||oldLabels.fr,mot=labels[l]||labels.fr;
     for(let k=out.length-1;k>=0;k--){const e=out[k];if(e&&e.l===l&&(norm(e.m)===norm(avant||'')||norm(e.m)===norm(mot||''))){out.splice(k,1);ch=true}}
-    if(p&&mot&&norm(p)!==norm(mot)){out.push({m:mot,l,p});ch=true}});
+    // comparaison exacte (accents compris) : « Malöry » n'est pas « Malory », c'est justement l'accent qui change le son
+    if(p&&mot&&p.toLowerCase()!==mot.toLowerCase()){out.push({m:mot,l,p});ch=true}});
   if(!ch)return;set.pron=out;store.set('settings',set);
   const o={};for(const k of Object.keys(S0))if(!LOCAL.includes(k))o[k]=set[k];const body={settings:o};if(EPIN)body.pin=EPIN;else if(PIN)body.pin=PIN;
   api('PUT',`/api/profiles/${PROF.id}/settings`,body).catch(e=>showMsg('Prononciation gardée sur cette tablette, pas encore sur le serveur : '+e.message))}
