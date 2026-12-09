@@ -744,7 +744,10 @@ function drawCats(){if(EDIT)drawEbar();if(set.ecr==='home'&&!EDIT){const t=cur==
   const back=stack.length?`<button class="cat back" data-back="1"><span class="sym"><svg viewBox="0 0 24 24" width="30" fill="none" stroke="#17181c" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>Retour</button>`:'';
   $('cats').innerHTML=back+NAV.map(id=>{const p=PAGES[id];return `<button class="cat${EDIT&&!p.nav?' offnav':''}"${EDIT&&!p.nav?' title="Hors de la barre des pages"':''} data-cat="${id}" aria-pressed="${String(id)===String(cur)}">${p.img?`<img src="${src(p.img)}" data-k="${p.img}" alt="">`:''}${esc(L(p))}</button>`}).join('')+
   (EDIT?'<button class="cat addp" data-newpage="1">＋ Nouvelle page</button>':`<button class="cat" data-cat="hist" aria-pressed="${cur==='hist'}"><span class="sym"><svg viewBox="0 0 24 24" width="34" fill="none" stroke="#17181c" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg></span>Mes phrases</button>`);
+  if(garderBarre){const g=garderBarre;garderBarre=null;$('cats').scrollLeft=g.l;$('cats').scrollTop=g.t;return}
   const on=$('cats').querySelector('[aria-pressed=true]');if(on){on.scrollIntoView({inline:'nearest',block:'nearest'});flash(on)}}
+/* après un glisser-déposer d'onglet : la barre reste où elle était */
+var garderBarre=null; // var : lue par drawCats, même appelée avant cette ligne
 let sIdx=0,nSheets=1;
 /* case libre : un « + » en mode modification */
 const voidHTML=i=>EDIT?`<button class="tile add" data-i="${i}" aria-label="Ajouter dans cette case">+</button>`:'<span class="tile void"></span>';
@@ -1654,7 +1657,7 @@ function finCat(ok){const d=cdrag;cdrag=null;if(!d||!d.on)return;catEnd=Date.now
   (async()=>{try{await api('PUT',pbase()+'/page-order',{ids:tout});
       if(!set.ordrePages){set.ordrePages=true;garderReglages()}
       pushUndo({page:d.id,label:'changer la place de la page',ops:[['PUT',pbase()+'/page-order',{ids:[...avant,...Object.keys(PAGES).map(Number).filter(x=>!avant.includes(x))]}]]});
-      await reloadEdit(cur);drawCats()}catch(err){showMsg(err.message)}})()}
+      const bar=$('cats');garderBarre={l:bar.scrollLeft,t:bar.scrollTop};await reloadEdit(cur);drawCats()}catch(err){garderBarre=null;showMsg(err.message)}})()}
 addEventListener('pointerup',e=>{if(cdrag&&e.pointerId===cdrag.pid)finCat(true)});
 addEventListener('pointercancel',e=>{if(cdrag&&e.pointerId===cdrag.pid)finCat(false)});
 $('grid').addEventListener('pointerdown',e=>{if(!EDIT||e.button>0)return;const t=e.target.closest('.tile[data-i]');if(!t||t.disabled||t.classList.contains('add'))return;
