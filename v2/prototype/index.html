@@ -965,13 +965,19 @@ let run=0,vurl=null;
 const CHEVAUCHE=0.35; // secondes (temps réel) : la vidéo suivante démarre autant avant la fin de la précédente
 let VA=0;const lecteurs=()=>[$('sv'),$('sv2v')];
 function prechargerVideo(u){if(!u)return;const nv=lecteurs()[1-VA];if(nv.dataset.u===u)return;nv.dataset.u=u;nv.muted=true;nv.src=u;vitesse(nv);nv.load()}
-/* joue u sur le lecteur libre (déjà chargé si préparé) ; renvoie quand elle est presque finie (ou finie) */
+/* début et fin de chaque vidéo coupés (la personne immobile avant et après le signe) : 0,5 s, moins pour une vidéo courte */
+const COUPE=0.5,coupe=d=>isFinite(d)&&d>0?Math.min(COUPE,d*0.2):0;
+const metadonnees=x=>x.readyState>=1?Promise.resolve():new Promise(r=>{x.addEventListener('loadedmetadata',r,{once:true});setTimeout(r,8000)});
+/* joue u sur le lecteur libre (déjà chargé si préparé) ; renvoie quand elle est presque finie (fin coupée comprise) */
 async function jouerVideo(u,{muted=true}={}){const [a,b]=[lecteurs()[VA],lecteurs()[1-VA]];
-  if(b.dataset.u!==u){b.dataset.u=u;b.src=u}b.muted=muted;vitesse(b);b.currentTime=0;
+  if(b.dataset.u!==u){b.dataset.u=u;b.src=u}b.muted=muted;vitesse(b);
+  await metadonnees(b);const c=coupe(b.duration),fin=(isFinite(b.duration)?b.duration:99)-c;b.currentTime=c;
   await Promise.race([b.play(),wait(12000).then(()=>{throw new Error('lent')})]);
   b.classList.add('on');a.classList.remove('on');setTimeout(()=>{if(!a.classList.contains('on')){a.pause()}},300);VA=1-VA;
-  await new Promise(r=>{const t0=Date.now();const f=()=>{if(b.ended||Date.now()-t0>12000)return r();
-    const reste=(b.duration-b.currentTime)/(b.playbackRate||1);if(isFinite(reste)&&reste<=CHEVAUCHE&&b.currentTime>0.1)return r();requestAnimationFrame(f)};requestAnimationFrame(f)})}
+  // arrivée à la fin coupée : l'image s'arrête là (dernier mot de la phrase), sauf si la vidéo suivante a déjà pris le relais
+  const garde=()=>{if(b.paused||!b.classList.contains('on'))return;if(b.currentTime>=fin){b.pause();return}requestAnimationFrame(garde)};requestAnimationFrame(garde);
+  await new Promise(r=>{const t0=Date.now();const f=()=>{if(b.ended||b.paused&&b.currentTime>=fin||Date.now()-t0>12000)return r();
+    const reste=(fin-b.currentTime)/(b.playbackRate||1);if(reste<=CHEVAUCHE&&b.currentTime>c+0.1)return r();requestAnimationFrame(f)};requestAnimationFrame(f)})}
 function cacherVideos(){for(const x of lecteurs()){x.pause();x.classList.remove('on')}} // sans oublier la vidéo suivante déjà préparée
 function arreterVideos(){for(const x of lecteurs()){x.pause();x.classList.remove('on');x.removeAttribute('src');delete x.dataset.u}}const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---------- bulle des syllabes (avatar dessiné) ----------
